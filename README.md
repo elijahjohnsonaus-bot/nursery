@@ -5,13 +5,13 @@ An always-on screen for the nursery, built for an Amazon Echo Show 8 running Lin
 ## What it shows
 
 - **The baby app, built the way the Sprouty app works** (the Baby page, and `/#baby` on a phone): what is happening right now, one-tap logging, the leap calendar and a week by week guide, firsts with keepsake cards, play ideas for today, growth on the WHO charts, the vaccination schedule, temperatures and moods, a crying checklist, short reads, history and trends, and reminders sent straight to the phones. See The Baby page.
-- The temperature and what the baby should wear: TOG bag and layers, from the room sensor pod when it is reporting, otherwise the live outside temperature (Open-Meteo) plus an optional room adjustment.
+- The temperature and what the baby should wear: TOG bag and layers, from the room sensor pod when it is reporting, otherwise the live outside temperature (Open-Meteo).
 - A **Check now** button under the temperature that asks the sensor pod for a reading straight away (see Sensor pod).
 - **Camera**: its own page, the Owlet camera's picture on the Echo and on phones on the home Wi-Fi, through the video bridge running on the Echo (see Camera).
 - Sun, rain, air quality and tonight's temperatures.
 - A night look (dim amber) that switches on and off by itself. **Day look** or **Night look** in the menu changes it on that device until the next scheduled change (the morning or the evening), and it stays that way if the page reloads.
-- Night light and sounds (white, pink and brown noise, shushing, waves, heartbeat) with timers.
-- The last feed, the next feed and side, nappies, awake time and the next sleep on the Home and nursery screens, the week and the leap under the clock on Home, and a night feed screen for 3 am.
+- Sounds (white, pink and brown noise, shushing, waves, heartbeat) with timers.
+- The last feed, the next feed and side, nappies, awake time and the next sleep on the Home and nursery screens, and the week and the leap under the clock on Home.
 - Home: the family calendar, the photos, the weather and the baby at a glance, with the nursery screen one swipe away (see Pages).
 - The same settings on the Echo, a laptop and a phone (see Shared settings).
 
@@ -101,7 +101,7 @@ The **Camera** page (second page, or Camera in the menu) shows the Owlet camera'
 
 ## Pages
 
-The screen has four pages, in this order: **Baby** (the main page, where you log), **Camera**, **Home** (the clock and date, the week and the leap, the weather, the family calendar, a slideshow of the family photos and the baby at a glance) and the **nursery screen** (the temperature, TOG bag and layers, the baby band and tonight's temperatures). Swipe between them. The dots at the bottom show which page you are on and can be tapped, and on a laptop the arrow keys work too.
+The screen has four pages, in this order: **Baby** (the main page, where you log), **Home** (the clock and date, the week and the leap, the weather, the family calendar, a slideshow of the family photos and the baby at a glance) and the **nursery screen** (the temperature, TOG bag and layers, the baby band and tonight's temperatures) and **Camera** (last). Swipe between them. The dots at the bottom show which page you are on and can be tapped, and on a laptop the arrow keys work too.
 
 - **The main page** is where the app opens in the day look and where a screen left alone goes back to. It's the Baby page unless that device is set to Home in Settings, This screen, Main page (each device chooses for itself, so the Echo can stay on Home if you'd like).
 - The night look opens on the nursery screen, and the day look moves back to the main page when it starts. If someone is in the middle of using the screen when the look changes, the page is left where it is, and a phone never moves by itself.
@@ -135,7 +135,7 @@ To run it on a laptop: `npm install`, then `npx wrangler dev`, and open `http://
 
 Every device that opens the address uses the same settings, so there is nothing to set up on each one. Type the due date on a phone and the Echo already has it.
 
-What is shared: the baby's name, birthday and due date, what leaps count from, girl or boy, the bedtime to aim for, the daily reminders, the next feed gaps, the nappy targets and whether the 24 hour guide shows, the location, night start and end times, the room adjustment, which TOG bags are listed and how often the slideshow changes photo. What stays on each device: sounds, night light, "Logged as" (so each phone shows its own name), the automatic night feed screen, whether that screen can log, and which reminders that phone gets.
+What is shared: the baby's name, birthday and due date, what leaps count from, girl or boy, the bedtime to aim for, the daily reminders, the time between feeds, the nappy targets and whether the 24 hour guide shows, the location, night start and end times, which TOG bags are listed and how often the slideshow changes photo. What stays on each device: sounds, "Logged as" (so each phone shows its own name), whether that screen can log, the main page, and which reminders that phone gets.
 
 How it behaves:
 
@@ -189,9 +189,8 @@ Photos are kept in the Worker's private store, never in this repo. While the sit
 
 ## Logging
 
-Everything is logged on the Baby page (tap the baby band on Home or the nursery screen to get there), or on the night feed screen:
+Everything is logged on the Baby page (tap the baby band on Home or the nursery screen to get there):
 
-- **Night feed** (the controls bar, or by itself when a feed starts at night if that is ticked in Settings, This screen): a dim red screen with the time since the last feed, the next feed, and big buttons for Left and Right, Pause, Stop feed, Nappy, Bottle and Sleep. Nappy and finishing a bottle open the same small sheet as the Baby page.
 - Breast feeds run a timer for each side and switching banks the time. Only one feed runs at a time. Starting a feed picks the side to offer next.
 - **Pause** stops the timers while the baby comes off (a burp, a nappy change) and **Resume** carries on. Tapping a side while paused resumes on that side. Stopping a paused feed ends it at the moment you paused, so "since last feed" is right even if Stop is tapped later.
 - **Bottle** starts a timer just like a breast feed. Finishing it asks how many mL, expressed or formula.
@@ -202,7 +201,7 @@ Everything is logged on the Baby page (tap the baby band on Home or the nursery 
 
 **Since last feed** counts from when the baby last stopped feeding, not from when Stop was tapped. A feed saved before Pause existed whose side timers add up to far less than its start to finish (for example 16 minutes on the breast but closed an hour later) is counted from the end of the timers. Open the feed on the Baby page and save it to set the finish time yourself.
 
-**Next feed** is timed from when a feed *starts*, not when it ends: a feed that starts at 3:00 pm and runs until 3:30 pm still means the next one at 6:00 pm with the default 3 hour day gap. The last feed before the night time (12:00 am to begin with) is followed by the longer night gap (4 hours to begin with), so a 9:00 pm feed means the next one at 1:00 am; feeds after that go back to the day gap. It counts from any feed, breast or bottle, and a feed that starts within an hour of the one before it is treated as part of it, so the schedule stays with the first (a feed at 4:41 pm and another at 5:20 pm still means 7:41 pm). It shows on the nursery and Home bands, the night feed screen and the Baby page, turning red when it is due. Day gap, night gap and the night time are in Settings (Next feed) and on the Baby page under Settings, and are shared with every screen like the other settings.
+**Next feed** is timed from when a feed *starts*, not when it ends: a feed that starts at 3:00 pm and runs until 3:30 pm still means the next one at 6:00 pm with the default 3 hour gap. It's one gap, day and night. It counts from any feed, breast or bottle, and a feed that starts within an hour of the one before it is treated as part of it, so the schedule stays with the first (a feed at 4:41 pm and another at 5:20 pm still means 7:41 pm). It shows on the nursery and Home bands and the Baby page, turning red when it is due. The gap is in Settings (Next feed) and on the Baby page under Settings, and is shared with every screen like the other settings.
 
 The nappy guide is general (about one wet nappy per day of age for the first six days, then six wet and two dirty a day). It is a guide, not advice about your baby: check it with your midwife or child and family health nurse.
 

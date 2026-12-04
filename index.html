@@ -29,7 +29,7 @@
   sent straight to the phones. The words behind it are in guide.js.
 
   Everything shared (entries, settings, photos, reminders) is kept by the site's Cloudflare Worker (server/), so
-  every screen and phone sees the same. Sounds, the night light and "Logged as" stay on each device. If
+  every screen and phone sees the same. Sounds and "Logged as" stay on each device. If
   NURSERY_PASSCODE is set on the Worker the site is locked, and each device needs that passcode once (a #key=
   link or Settings). Preview helpers: ?night or ?day. Updates: the page checks every 5 minutes and reloads
   itself, but only while the day look is showing and nothing is playing or open.
@@ -224,17 +224,6 @@ body.night .sound span{color:var(--amber-dim)}
 .roomval{font-size:5vmin; font-weight:600; min-width:18vmin; text-align:center}
 .results button{display:block; width:100%; text-align:left; background:transparent; border:0; border-bottom:.25vmin solid var(--line); font-size:3.1vmin; padding:2vmin 0}
 
-/* ---------- night light ---------- */
-.light{position:fixed; top:0; right:0; bottom:0; left:0; z-index:30; display:none; background:#8c4d14}
-.light.on{display:block}
-.light-controls{position:absolute; left:0; right:0; bottom:0; padding:3vmin 5vmin 2vmin; background:rgba(0,0,0,.62); color:#FFD9A8; transition:opacity .4s ease}
-.light-controls.hide{opacity:0; pointer-events:none}
-.light-controls .lbl{color:#E7B98A}
-.light-controls .chip{border-color:rgba(255,217,168,.35)}
-.light-controls .chip.on{border-color:#FFD9A8}
-.light-controls input[type=range]::-webkit-slider-runnable-track{background:rgba(255,217,168,.3)}
-.light-controls input[type=range]::-webkit-slider-thumb{background:#FFB45C}
-
 /* ---------- the baby band: last feed, next feed, next side, last 24 hours, sleep ---------- */
 .pip{grid-area:pip; display:none}
 body.has-pip .pip{display:flex}
@@ -253,37 +242,7 @@ body.has-pip .pip{display:flex}
   body.has-pip .under{font-size:3vmin} body.has-pip .alt{font-size:2.6vmin}
 }
 
-/* ---------- night feed screen (dim red, for 3 am) ---------- */
-.feed{position:fixed; top:0; right:0; bottom:0; left:0; z-index:25; display:none; background:#000; color:#C8402A; cursor:pointer}
-.feed.on{display:block}
-.feed-inner{position:absolute; top:0; right:0; bottom:0; left:0; padding:4vmin 6vmin 3.6vmin; display:flex; flex-direction:column}
-.feed-top{display:flex; justify-content:space-between; align-items:baseline; font-size:3.4vmin; color:#A02A1A}
-.feed-clock{font-size:4.4vmin; font-weight:500}
-.feed-main{flex:1 1 auto; display:flex; flex-direction:column; justify-content:center; min-height:0}
-.feed-k{font-size:4vmin; color:#A02A1A}
-.feed-v{font-size:26vmin; font-weight:500; line-height:.95; letter-spacing:-.015em; white-space:nowrap; margin-top:1vmin}
-.feed.msg .feed-v{font-size:8vmin; white-space:normal; line-height:1.1}
-.feed-s{font-size:4vmin; margin-top:2.2vmin; color:#A02A1A}
-.feed-sides{display:flex; flex-wrap:wrap; margin-top:3.4vmin}
-.feed-side{font-size:4vmin; border:.4vmin solid #5A180E; border-radius:2vmin; padding:1.4vmin 3.4vmin; margin:0 2vmin 1vmin 0; color:#7A2214}
-.feed-side.next{border-color:#C8402A; color:#C8402A; font-weight:600}
-.feed-foot{display:flex; justify-content:space-between; font-size:3.4vmin; color:#A02A1A}
-.feed-hint{font-size:2.4vmin; margin-top:1.6vmin; color:#5A180E}
-.feed-next{font-size:4.4vmin; font-weight:500; margin-top:1.2vmin; color:#C8402A}
-.feed-next:empty{display:none}
-.feed-next.due{font-weight:700}
-
-/* ---------- night feed buttons and the undo toast ---------- */
-/* big buttons on the night feed screen (dim red) */
-.feed-act{display:none; margin:1.6vmin -1vmin 2.2vmin}
-.feed-act.on{display:flex}
-.fa{flex:1 1 0; margin:0 1vmin; min-height:15vmin; padding:1vmin; font-size:4.4vmin; font-weight:600; line-height:1.1; color:#C8402A; background:transparent; border:.4vmin solid #7A2214; border-radius:2.4vmin}
-.fa small{display:block; font-size:2.6vmin; font-weight:400; margin-top:.4vmin; color:#A02A1A}
-.fa.next{border-color:#C8402A}
-.fa.cur{background:#2A0B06; border-color:#C8402A}
-.fa.stop{flex:1.3 1 0; background:#3A0F08; border-color:#C8402A}
-
-/* confirmation + undo */
+/* ---------- the undo toast ---------- */
 .logtoast{position:fixed; left:50%; bottom:calc(3vmin + env(safe-area-inset-bottom, 0px)); transform:translateX(-50%); z-index:60; display:none; align-items:center; max-width:92vw;
   background:var(--ink); color:#fff; border-radius:2.4vmin; padding:1.6vmin 3vmin; font-size:3.4vmin; font-weight:500}
 .logtoast.on{display:flex}
@@ -428,9 +387,7 @@ body.night .dots .dot.on{opacity:.45}
   body.has-pip .stage{grid-template-rows:auto; grid-template-areas:"top" "reading" "outfit" "pip" "strip" "tip"}
   .pip .item.main{flex:1 1 100%} .pip .v.big{font-size:10vmin} .pip .item.msg .v.big{font-size:6vmin}
   .feed-top{font-size:4.4vmin} .feed-clock{font-size:6vmin} .feed-k, .feed-s, .feed-side, .feed-next{font-size:5vmin} .feed-v{font-size:19vmin}
-  .feed-act{flex-wrap:wrap} .fa{flex:1 1 40%; margin-bottom:2vmin; min-height:17vmin; font-size:5.6vmin} .fa small{font-size:3.6vmin}
-  .logtoast{font-size:4.6vmin} .logtoast button{font-size:4.2vmin; min-height:10vmin}
-  .feed.msg .feed-v{font-size:10vmin} .feed-foot{font-size:4.4vmin; flex-direction:column} .feed-hint{font-size:3.4vmin}
+    .feed.msg .feed-v{font-size:10vmin} .feed-foot{font-size:4.4vmin; flex-direction:column} .feed-hint{font-size:3.4vmin}
   .cal-key{font-size:3.8vmin} .cal-day{font-size:4.8vmin} .cal-none{font-size:4.2vmin}
   .cal-t{width:30vmin; font-size:4vmin} .cal-t small{font-size:3.2vmin} .cal-b b{font-size:4.6vmin} .cal-b small{font-size:3.6vmin}
   .frame-note{font-size:4.4vmin}
@@ -894,8 +851,7 @@ body.night .h-leap{color:var(--amber-dim)}
   .h-leap{font-size:4.2vmin; margin-top:1.4vmin}
 }
 @media (prefers-reduced-motion: reduce){
-  body, .bag-body, .controls, .light-controls{transition:none}
-}
+  body, .bag-body, .controls, }
 .cam-box{position:relative; width:100%; max-width:130vmin; padding-top:56.25%; background:#000; border-radius:2vmin; overflow:hidden; margin-bottom:2vmin}
 .cam-box iframe{position:absolute; top:0; left:0; width:100%; height:100%; border:0}
 a.btn{display:inline-flex; align-items:center; justify-content:center; text-decoration:none; color:inherit}
@@ -951,8 +907,6 @@ body.night .pill{background:transparent; border:.3vmin solid currentColor; color
 body.night .today{background:transparent; box-shadow:none; border-radius:0; border-top:.25vmin solid var(--line); padding:2vmin 0 0}
 body.night .cal-ev{background:transparent; box-shadow:inset 0 0 0 .25vmin var(--line)}
 body.night .dots .dot{background:var(--amber-dim)}
-.light-controls .chip, .light-controls .btn{background:transparent; border:.3vmin solid rgba(255,217,168,.35); box-shadow:none; color:inherit}
-.light-controls .chip.on{background:rgba(255,217,168,.14); border-color:#FFD9A8; color:inherit}
 .feed .btn, .feed .chip{box-shadow:none}
 
 /* the time, in the top bar of the Baby and Camera pages on the Echo */
@@ -1034,38 +988,6 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       <button class="b-menu" data-b="menu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </header>
     <div class="b-body" id="bBody"></div>
-  </div>
-</section>
-<section class="page" id="pageCam" aria-label="Camera">
-  <div class="baby cam" id="cam">
-    <header class="b-head">
-      <span class="b-av cam-av" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="13" height="10" rx="2.5"/><path d="M16 11l5-3v8l-5-3"/></svg></span>
-      <div class="b-who"><p class="b-name">Camera</p><p class="b-age" id="camState">Off</p></div>
-      <span class="b-clock" data-clock></span>
-      <button class="b-menu" id="camMenu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    </header>
-    <div class="b-body">
-      <div class="b-wide">
-        <div class="cam-box" id="camBox"><iframe id="camFrame" title="Camera" allow="local-network-access; local-network; loopback-network; autoplay; fullscreen" referrerpolicy="no-referrer"></iframe>
-          <div class="cam-off" id="camOff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="13" height="10" rx="2.5"/><path d="M16 11l5-3v8l-5-3"/></svg><span>The picture shows here</span></div>
-        </div>
-        <p class="b-msg" id="camMsg"></p>
-        <div class="b-stack"><button class="b-btn p" id="camBtn">Start camera</button><a class="b-btn" id="camOpen" href="#" target="_blank" rel="noopener" hidden>Open camera page</a></div>
-        <p class="b-hint"><b>Using the Owlet app?</b> The camera only talks to one thing at a time. Tap Stop camera (or swipe to another page), wait about 10 seconds, then open the Owlet app.</p>
-        <div class="b-set">
-          <h2>This screen</h2>
-          <div class="b-grp">
-            <div class="b-field"><label for="camFor">Keep watching for</label>
-              <select class="b-in" id="camFor"><option value="10">10 minutes</option><option value="60">1 hour</option><option value="0">Until I stop it</option></select>
-              <p class="b-hint">While it runs the Owlet app can&rsquo;t use the camera, so Until I stop it suits the Echo and a shorter time suits a phone.</p></div>
-            <div class="b-field"><label for="camAddr">Camera address</label>
-              <input class="b-in" type="text" id="camAddr" placeholder="http://127.0.0.1:1984/stream.html?src=NAME" autocomplete="off" autocapitalize="off" spellcheck="false">
-              <p class="b-hint">The address of the camera page on the Echo, typed once on each screen and kept only on that screen. On the Echo it starts with http://127.0.0.1:1984/stream.html?src= and on a phone on the home Wi-Fi it uses the Echo&rsquo;s address instead of 127.0.0.1. On a phone, tap Open camera page and log in once with the video login before using Start camera.</p>
-              <div class="b-stack"><button class="b-btn" id="camSave">Save</button></div></div>
-          </div>
-        </div>
-      </div>
-    </div>
   </div>
 </section>
 <section class="page" id="pageHome" aria-label="Home">
@@ -1165,55 +1087,50 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   </div>
  </div>
 </section>
+<section class="page" id="pageCam" aria-label="Camera">
+  <div class="baby cam" id="cam">
+    <header class="b-head">
+      <span class="b-av cam-av" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="13" height="10" rx="2.5"/><path d="M16 11l5-3v8l-5-3"/></svg></span>
+      <div class="b-who"><p class="b-name">Camera</p><p class="b-age" id="camState">Off</p></div>
+      <span class="b-clock" data-clock></span>
+      <button class="b-menu" id="camMenu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </header>
+    <div class="b-body">
+      <div class="b-wide">
+        <div class="cam-box" id="camBox"><iframe id="camFrame" title="Camera" allow="local-network-access; local-network; loopback-network; autoplay; fullscreen" referrerpolicy="no-referrer"></iframe>
+          <div class="cam-off" id="camOff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="13" height="10" rx="2.5"/><path d="M16 11l5-3v8l-5-3"/></svg><span>The picture shows here</span></div>
+        </div>
+        <p class="b-msg" id="camMsg"></p>
+        <div class="b-stack"><button class="b-btn p" id="camBtn">Start camera</button><a class="b-btn" id="camOpen" href="#" target="_blank" rel="noopener" hidden>Open camera page</a></div>
+        <p class="b-hint"><b>Using the Owlet app?</b> The camera only talks to one thing at a time. Tap Stop camera (or swipe to another page), wait about 10 seconds, then open the Owlet app.</p>
+        <div class="b-set">
+          <h2>This screen</h2>
+          <div class="b-grp">
+            <div class="b-field"><label for="camFor">Keep watching for</label>
+              <select class="b-in" id="camFor"><option value="10">10 minutes</option><option value="60">1 hour</option><option value="0">Until I stop it</option></select>
+              <p class="b-hint">While it runs the Owlet app can&rsquo;t use the camera, so Until I stop it suits the Echo and a shorter time suits a phone.</p></div>
+            <div class="b-field"><label for="camAddr">Camera address</label>
+              <input class="b-in" type="text" id="camAddr" placeholder="http://127.0.0.1:1984/stream.html?src=NAME" autocomplete="off" autocapitalize="off" spellcheck="false">
+              <p class="b-hint">The address of the camera page on the Echo, typed once on each screen and kept only on that screen. On the Echo it starts with http://127.0.0.1:1984/stream.html?src= and on a phone on the home Wi-Fi it uses the Echo&rsquo;s address instead of 127.0.0.1. On a phone, tap Open camera page and log in once with the video login before using Start camera.</p>
+              <div class="b-stack"><button class="b-btn" id="camSave">Save</button></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
 </div>
 <div class="dots" id="dots"></div>
 <div class="b-scrim" id="bScrim"></div>
 <div class="b-sheet" id="bSheet" role="dialog" aria-modal="true" aria-label="Baby"><div class="b-grab"></div><div id="bSheetBody"></div></div>
 
 <nav class="controls" id="controls" aria-label="Controls">
-  <button class="btn" data-act="feed" id="feedBtn" hidden>Night feed</button>
-  <button class="btn" data-act="light">Night light</button>
   <button class="btn" data-act="sounds">Sounds</button>
   <button class="btn" data-act="camera">Camera</button>
   <button class="btn" data-act="look" id="lookBtn">Night look</button>
   <button class="btn" data-act="settings">Settings</button>
 </nav>
 
-<div class="light" id="light">
-  <div class="light-controls" id="lightControls">
-    <div class="row">
-      <span class="lbl">Colour</span>
-      <button class="chip" data-colour="red">Red</button>
-      <button class="chip" data-colour="amber">Amber</button>
-      <button class="chip" data-colour="warm">Warm white</button>
-    </div>
-    <div class="row"><span class="lbl">Brightness</span><input type="range" id="lightLevel" min="5" max="100" step="1" aria-label="Brightness"></div>
-    <div class="row">
-      <span class="lbl">Turn off</span>
-      <button class="chip" data-off="15">In 15 min</button>
-      <button class="chip" data-off="30">In 30 min</button>
-      <button class="chip" data-off="60">In 1 hour</button>
-      <button class="chip" data-off="0">Stay on</button>
-    </div>
-    <div class="row end"><span id="lightEnds" class="lbl"></span><button class="btn" id="lightOff">Turn off now</button></div>
-  </div>
-</div>
-
-<section class="feed" id="feed" aria-label="Night feed">
-  <div class="feed-inner" id="feedInner">
-    <div class="feed-top"><span class="feed-clock" id="f-clock"></span><span id="f-env"></span></div>
-    <div class="feed-main">
-      <p class="feed-k" id="f-k"></p>
-      <p class="feed-v" id="f-v"></p>
-      <p class="feed-s" id="f-s"></p>
-      <p class="feed-next" id="f-next"></p>
-      <div class="feed-sides" id="f-sides"></div>
-    </div>
-    <div class="feed-act" id="f-act"></div>
-    <div class="feed-foot"><span id="f-foot-l"></span><span id="f-foot-r"></span></div>
-    <p class="feed-hint">Tap empty space to go back</p>
-  </div>
-</section>
 
 <div class="logtoast" id="logToast" role="status" aria-live="polite"><span id="lt-msg"></span><button id="lt-undo" hidden>Undo</button></div>
 
@@ -1254,7 +1171,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
 
     <div class="set" id="syncSet" hidden>
       <h3>Shared settings</h3>
-      <p class="hint">Every screen that opens this address (this one, a laptop, a phone) uses the same baby details, location, night times, room adjustment and bags, so you only type them once. Sounds, the night light and &ldquo;Logged as&rdquo; stay on each device.</p>
+      <p class="hint">Every screen that opens this address (this one, a laptop, a phone) uses the same baby details, location, night times and bags, so you only type them once. Sounds and &ldquo;Logged as&rdquo; stay on each device.</p>
       <p class="hint" id="syncStatus"></p>
       <div id="syncLock" hidden>
         <div class="row"><input type="password" id="syncPass" placeholder="Nursery passcode" autocomplete="off" aria-label="Nursery passcode"></div>
@@ -1266,8 +1183,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       <h3>This screen</h3>
       <div class="row"><span class="lbl">Logged as</span><input type="text" id="pipBy" placeholder="Nursery screen" autocomplete="off" aria-label="Name shown on entries logged here"><span class="muted">shown next to everything logged here</span></div>
       <div class="row"><span class="lbl">Logging</span><button class="chip" id="pipLog">Let this screen log feeds, nappies and sleep</button></div>
-      <div class="row"><span class="lbl">Night feed</span><button class="chip" id="pipAuto">Open the night feed screen by itself when a feed starts (night look only)</button></div>
-      <div class="row"><span class="lbl">Main page</span><button class="chip" data-main="baby">Baby</button><button class="chip" data-main="home">Home</button></div>
+            <div class="row"><span class="lbl">Main page</span><button class="chip" data-main="baby">Baby</button><button class="chip" data-main="home">Home</button></div>
     </div>
 
     <div class="set">
@@ -1275,21 +1191,6 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       <p class="hint" id="placeName"></p>
       <div class="row"><input type="text" id="placeQuery" placeholder="Suburb or town" autocomplete="off" aria-label="Suburb or town"><button class="btn" id="placeFind">Find</button></div>
       <div class="results" id="placeResults"></div>
-    </div>
-
-    <div class="set">
-      <h3>Room adjustment</h3>
-      <p class="hint">The advice goes by the outside temperature, and rooms are usually warmer. Check a room thermometer, set what it says here and tap Use this. The screen then adds the difference to the outside temperature.</p>
-      <div class="row">
-        <button class="btn" id="roomDown">Cooler</button>
-        <span class="roomval" id="roomVal"></span>
-        <button class="btn" id="roomUp">Warmer</button>
-        <span style="width:3vmin"></span>
-        <button class="btn primary" id="roomSave">Use this</button>
-        <span style="width:2vmin"></span>
-        <button class="btn" id="roomClear">Clear</button>
-      </div>
-      <p class="hint" id="roomNow"></p>
     </div>
 
     <div class="set">
@@ -1310,10 +1211,8 @@ body.night .appage .h-cal .cal-ev{background:transparent}
 
     <div class="set" id="feedSet">
       <h3>Next feed</h3>
-      <p class="hint">Feeds, breast or bottle, are timed from when they start, so a feed that starts at 3:00 pm and runs until 3:30 pm still means the next one at 6:00 pm with a 3 hour gap. A feed that starts within an hour of the one before it counts as part of it. The last feed before the time below is followed by the night gap instead, and feeds after that go back to the day gap. Shown on the nursery and Home screens, the night feed screen and the Baby page.</p>
-      <div class="row"><span class="lbl">Day gap</span><button class="btn" data-gap="gapDay" data-d="-15" aria-label="Shorter">&minus;</button><span class="gapval" id="gapDayV"></span><button class="btn" data-gap="gapDay" data-d="15" aria-label="Longer">+</button></div>
-      <div class="row"><span class="lbl">Night gap</span><button class="btn" data-gap="gapNight" data-d="-15" aria-label="Shorter">&minus;</button><span class="gapval" id="gapNightV"></span><button class="btn" data-gap="gapNight" data-d="15" aria-label="Longer">+</button></div>
-      <div class="row"><span class="lbl">Last feed before</span><input type="time" id="nightAt" aria-label="The night gap follows the last feed before this time"><span class="muted">is followed by the night gap</span></div>
+      <p class="hint">Feeds, breast or bottle, are timed from when they start, so a feed that starts at 3:00 pm and runs until 3:30 pm still means the next one at 6:00 pm with a 3 hour gap. A feed that starts within an hour of the one before it counts as part of it. The same gap day and night.</p>
+      <div class="row"><span class="lbl">Between feeds</span><button class="btn" data-gap="gapDay" data-d="-15" aria-label="Shorter">&minus;</button><span class="gapval" id="gapDayV"></span><button class="btn" data-gap="gapDay" data-d="15" aria-label="Longer">+</button></div>
     </div>
 
     <div class="set" id="photoSet">
@@ -1340,7 +1239,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
 (function () {
   'use strict';
 
-  var VERSION = '5 Dec 2026, v21';
+  var VERSION = '5 Dec 2026, v22';
 
   // ---------- small helpers ----------
   function $(id) { return document.getElementById(id); }
@@ -1374,7 +1273,6 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     return ((h + 11) % 12 + 1) + (h < 12 ? 'am' : 'pm');
   }
   function deg(v) { return Math.round(v) + '°'; }
-  function signed(v) { return (v > 0 ? '+' : '') + v.toFixed(1); }
   function startOfDay(d) { var x = new Date(d); x.setHours(0, 0, 0, 0); return x; }
 
   // ---------- settings (kept on the Echo) ----------
@@ -1382,15 +1280,13 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     place: { name: 'Oak Flats, New South Wales', lat: -34.56, lon: 150.82 },
     nightFrom: '18:30', nightTo: '06:30',
     slideSecs: 20,   // seconds each photo stays up in the Home slideshow and the full-screen frame
-    offset: 0,
     bags: { '0.2': true, '1.0': true, '2.5': true, '3.5': true },
     sound: { type: 'brown', volume: 30, timer: '60' },
-    light: { colour: 'amber', level: 45, off: '30' },
     // The baby's settings (named pip. for history: Pip was the tracker's first name). Shared by every screen except
     // auto, log and by, which stay on each device. due and basis decide what leaps, the weekly guide, sleep and growth
     // count from; sex picks the WHO growth chart; bed is a bedtime to aim for; daily is the daily care reminders.
     pip: { dob: '', due: '', basis: 'due', sex: '', auto: false, log: true, by: 'Nursery screen', baby: '', wet: 6, dirty: 2, guide: true,
-      gapDay: 180, gapNight: 240, nightAt: '00:00', bed: '', daily: [] }   // next feed: minutes between feeds by day, the longer gap after the last feed before nightAt
+      gapDay: 180, bed: '', daily: [] }   // next feed: minutes between feeds, day and night
   };
   function withDefaults(s) {
     var out = JSON.parse(JSON.stringify(DEFAULTS));
@@ -1428,11 +1324,10 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     garments: $('garments'), bagbox: $('bagbox'), bagline: $('bagline'), under: $('under'), alt: $('alt'), note: $('note'), basis: $('basis'),
     today: $('today'), tonight: $('tonight'), tlTitle: $('tl-title'), tlNote: $('tl-note'), tl: $('tl'), tip: $('tip'),
     controls: $('controls'), lookBtn: $('lookBtn'),
-    light: $('light'), lightControls: $('lightControls'), lightLevel: $('lightLevel'), lightEnds: $('lightEnds'),
     sounds: $('sounds'), vol: $('vol'), playBtn: $('playBtn'), soundStatus: $('soundStatus'),
     settings: $('settings'), placeName: $('placeName'), placeQuery: $('placeQuery'), placeResults: $('placeResults'),
-    roomVal: $('roomVal'), roomNow: $('roomNow'), nightFrom: $('nightFrom'), nightTo: $('nightTo'), about: $('about'),
-    pip: $('pip'), feed: $('feed'), feedInner: $('feedInner'), feedBtn: $('feedBtn'), pipBy: $('pipBy'), logToast: $('logToast'),
+    nightFrom: $('nightFrom'), nightTo: $('nightTo'), about: $('about'),
+    pip: $('pip'), pipBy: $('pipBy'), logToast: $('logToast'),
     syncPass: $('syncPass'), syncStatus: $('syncStatus'),
     frame: $('frame'), fNote: $('fNote'),
     pager: $('pager'), dots: $('dots'), home: $('home'), hClock: $('hClock'), hDate: $('hDate'), hWx: $('hWx'),
@@ -1645,7 +1540,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     if (swap) alts.push('Or ' + blanketText(swap));
     return { zone: state.zone, tog: main.bag, wear: main.wear, under: underText(main.wear), note: note, alts: alts };
   }
-  function adviceTemp(r) { return r.source === 'pod' ? r.temp : r.temp + (settings.offset || 0); }
+  function adviceTemp(r) { return r.temp; }
 
   // ---------- drawings ----------
   var BAG = 'M50 16 L70 16 Q100 42 130 16 L150 16 C151 48 162 70 178 84 C188 120 188 204 172 234 ' +
@@ -1822,7 +1717,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     var span = between(list, start, end).slice(0, 14);
     var live = reading(now, true);
     if (span.length && live && live.source === 'outside') span[0] = { ms: span[0].ms, temp: live.temp }; // "Now" matches the big number
-    var adj = podMode ? 0 : (settings.offset || 0);
+    var adj = 0;
     // With the room sensor live, start from the real room temperature and let it follow the forecast part of the way.
     var rd = reading(now), fromRoom = !podMode && rd && rd.source === 'pod' && live && live.source === 'outside';
     var guess = function (v) { return fromRoom ? rd.temp + ROOM_FOLLOW * (v - live.temp) : v + adj; };
@@ -1859,7 +1754,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   var tipIndex = 0;
   var TIPS = [
     'Check bub’s tummy: it should feel warm. Cool hands and feet are normal.',
-    'Tap anywhere for the night light, sounds and settings.'
+    'Tap anywhere for sounds, the camera and settings.'
   ];
 
   function render() {
@@ -1915,9 +1810,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     setText(el.kicker, r.source === 'pod' ? 'Room now' : 'Outside now');
     setText(el.tnum, (Math.round(r.temp * 10) / 10).toFixed(1));
     setText(el.trend, r.source === 'pod' ? '' : trendText(now, r.temp));
-    var adj = r.source === 'outside' && settings.offset;
-    if (adj) setText(el.room, 'Room about ' + deg(t));
-    show(el.room, !!adj);
+    show(el.room, false);
     if (r.hum !== null && r.hum !== undefined) setText(el.hum, (r.source === 'pod' ? 'Humidity ' : 'Outside humidity ') + Math.round(r.hum) + '%');
     show(el.hum, r.hum !== null && r.hum !== undefined);
     if (!r.live && weather) setText(el.updated, 'Forecast figure, last updated ' + clockText(new Date(weather.at)));
@@ -1937,8 +1830,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     show(el.note, !!o.note);
     if (o.note) setText(el.note, o.note);
     if (r.source === 'outside') {
-      setText(el.basis, adj ? 'Going by your room estimate (outside ' + signed(settings.offset) + '°).'
-        : 'Going by outside temp. Rooms are usually warmer.');
+      setText(el.basis, 'Going by outside temp. Rooms are usually warmer.');
     }
     show(el.basis, r.source === 'outside');
 
@@ -1978,9 +1870,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     if (!b) return;
     var act = b.getAttribute('data-act');
     showControls(false);
-    if (act === 'light') Light.open();
-    else if (act === 'feed') Feed.open();
-    else if (act === 'sounds') openPanel(el.sounds);
+    if (act === 'sounds') openPanel(el.sounds);
     else if (act === 'camera') Pager.go(P_CAM);
     else if (act === 'settings') openPanel(el.settings);
     else if (act === 'look') {
@@ -2167,48 +2057,6 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   }
   el.checkBtn.addEventListener('click', checkNow);
 
-  // ---------- night light ----------
-  var LIGHT_COLOURS = { red: [255, 52, 18], amber: [255, 140, 36], warm: [255, 214, 168] };
-  var Light = {
-    on: false, offTimer: null, endsAt: null, hideTimer: null,
-    paint: function () {
-      var c = LIGHT_COLOURS[settings.light.colour] || LIGHT_COLOURS.amber, l = clamp(settings.light.level, 5, 100) / 100;
-      el.light.style.background = 'rgb(' + Math.round(c[0] * l) + ',' + Math.round(c[1] * l) + ',' + Math.round(c[2] * l) + ')';
-      var chips = el.light.querySelectorAll('[data-colour]');
-      for (var i = 0; i < chips.length; i++) chips[i].classList.toggle('on', chips[i].getAttribute('data-colour') === settings.light.colour);
-      var offs = el.light.querySelectorAll('[data-off]');
-      for (var j = 0; j < offs.length; j++) offs[j].classList.toggle('on', offs[j].getAttribute('data-off') === String(settings.light.off));
-      el.lightLevel.value = settings.light.level;
-      setText(el.lightEnds, this.endsAt ? 'Turns off at ' + clockText(new Date(this.endsAt)) : 'Stays on');
-    },
-    schedule: function () {
-      clearTimeout(this.offTimer); this.endsAt = null;
-      var mins = +settings.light.off;
-      if (mins > 0) {
-        this.endsAt = Date.now() + mins * 60000;
-        this.offTimer = setTimeout(function () { Light.close(); }, mins * 60000);
-      }
-    },
-    open: function () { this.on = true; el.light.classList.add('on'); this.schedule(); this.paint(); this.peek(); },
-    close: function () { this.on = false; clearTimeout(this.offTimer); clearTimeout(this.hideTimer); this.endsAt = null; el.light.classList.remove('on'); render(); },
-    peek: function () {
-      el.lightControls.classList.remove('hide');
-      clearTimeout(this.hideTimer);
-      this.hideTimer = setTimeout(function () { el.lightControls.classList.add('hide'); }, 6000);
-    }
-  };
-  el.light.addEventListener('click', function (e) {
-    var b = e.target.closest ? e.target.closest('button') : null;
-    Light.peek();
-    if (!b) return;
-    if (b.id === 'lightOff') { Light.close(); return; }
-    if (b.hasAttribute('data-colour')) settings.light.colour = b.getAttribute('data-colour');
-    if (b.hasAttribute('data-off')) { settings.light.off = b.getAttribute('data-off'); Light.schedule(); }
-    saveSettings(); Light.paint();
-  });
-  el.lightLevel.addEventListener('input', function () { settings.light.level = +el.lightLevel.value; Light.paint(); Light.peek(); });
-  el.lightLevel.addEventListener('change', saveSettings);
-
   // ---------- sounds (made on the Echo, no downloads) ----------
   var SOUND_NAMES = { white: 'White noise', pink: 'Pink noise', brown: 'Brown noise', shush: 'Shushing', ocean: 'Ocean waves', heart: 'Heartbeat' };
   var Sound = (function () {
@@ -2365,23 +2213,14 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   el.vol.addEventListener('change', saveSettings);
 
   // ---------- settings panel ----------
-  var roomDraft = null;
-  function outsideTemp() { var r = reading(new Date(), true); return r && r.source === 'outside' ? r.temp : null; }
   function syncSettings() {
     setText(el.placeName, 'Using ' + settings.place.name + '.');
     el.nightFrom.value = settings.nightFrom; el.nightTo.value = settings.nightTo;
-    setText($('gapDayV'), gapText(gapSetting('gapDay'))); setText($('gapNightV'), gapText(gapSetting('gapNight'))); $('nightAt').value = nightAtText();
+    setText($('gapDayV'), gapText(gapSetting('gapDay')));
     var chips = el.settings.querySelectorAll('[data-bag]');
     for (var i = 0; i < chips.length; i++) chips[i].classList.toggle('on', !!settings.bags[chips[i].getAttribute('data-bag')]);
     var schips = el.settings.querySelectorAll('[data-slide]');
     for (var q = 0; q < schips.length; q++) schips[q].classList.toggle('on', +schips[q].getAttribute('data-slide') * 1000 === slideMs());
-    var out = outsideTemp();
-    if (roomDraft === null && out !== null) roomDraft = Math.round((out + (settings.offset || 0)) * 2) / 2;
-    setText(el.roomVal, roomDraft === null ? '--' : roomDraft.toFixed(1) + '°');
-    ['roomDown', 'roomUp', 'roomSave'].forEach(function (id) { $(id).disabled = out === null; });
-    setText(el.roomNow, settings.offset
-      ? 'Now going by outside ' + signed(settings.offset) + '°.' + (out !== null ? ' Outside is ' + out.toFixed(1) + '°.' : '')
-      : 'Now going by the outside temperature' + (out !== null ? ' (' + out.toFixed(1) + '°).' : '.'));
     setText(el.about, 'Updates itself when a new version is published. Version ' + VERSION + '.');
     syncScreen();
     syncUi();
@@ -2389,12 +2228,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   el.settings.addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('button') : null;
     if (!b || b.hasAttribute('data-close')) return;
-    var out = outsideTemp();
-    if (b.id === 'roomDown' && roomDraft !== null) roomDraft = Math.max(-10, roomDraft - 0.5);
-    else if (b.id === 'roomUp' && roomDraft !== null) roomDraft = Math.min(45, roomDraft + 0.5);
-    else if (b.id === 'roomSave' && roomDraft !== null && out !== null) { settings.offset = Math.round((roomDraft - out) * 10) / 10; state = null; }
-    else if (b.id === 'roomClear') { settings.offset = 0; roomDraft = null; state = null; }
-    else if (b.hasAttribute('data-slide')) {
+    if (b.hasAttribute('data-slide')) {
       settings.slideSecs = +b.getAttribute('data-slide');
       if (Tile.on) Tile.next();     // the new pace starts now, not after the photo already showing
       if (Frame.on) Frame.next();
@@ -2406,7 +2240,6 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     } else if (b.hasAttribute('data-gap')) { gapStep(b.getAttribute('data-gap'), +b.getAttribute('data-d') || 0); refresh();
     } else if (b.id === 'syncSave') { syncConnect(); return; }
     else if (b.id === 'syncOff') { syncDisconnect(); return; }
-    else if (b.id === 'pipAuto') { settings.pip.auto = !settings.pip.auto; }
     else if (b.hasAttribute('data-main')) { save('nursery.main', b.getAttribute('data-main')); syncScreen(); return; }
     else if (b.id === 'pipLog') { settings.pip.log = settings.pip.log === false; }
     else if (b.id === 'placeFind') { findPlace(); return; }
@@ -2444,9 +2277,6 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   }
   el.nightFrom.addEventListener('change', onTime);
   el.nightTo.addEventListener('change', onTime);
-  $('nightAt').addEventListener('change', function () {
-    if (timeOk(this.value)) { settings.pip.nightAt = this.value; saveSettings(); refresh(); } else syncSettings();
-  });
 
   // ---------- the baby's entries: last feed, next side, nappies, sleep, and logging ----------
   // Kept by this site (/api/sync) and shared by every screen and phone. Each device keeps its own copy and an outbox,
@@ -2543,10 +2373,6 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       pip.at = Date.now();
       pip.status = 'ok';
       pipStore();   // every entry is kept, because the Baby page shows the whole history
-      var run = pipStats(Date.now()).runFeed;
-      if (pip.seenRun !== undefined && run && run.id !== pip.seenRun && settings.pip.auto &&
-          modeNow(new Date()) === 'night' && !Feed.on && !Light.on && !openOverlay && !Baby.sheet) Feed.open();
-      pip.seenRun = run ? run.id : null;
     }).catch(function () {
       clearTimeout(timer);
       pip.status = 'offline'; pip.code = 0;
@@ -2571,7 +2397,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   }
 
   var ANCHOR_WINDOW = 60 * 60000;   // a feed (breast or bottle) within this long of the previous one's start belongs to it
-  // What the bands, the night feed screen and the Baby page show: the last feed, what is running, the next side, the last 24 hours.
+  // What the bands and the Baby page show: the last feed, what is running, the next side, the last 24 hours.
   function pipStats(ms) {
     var list = pipList();
     var s = { feed: null, runFeed: null, runSleep: null, lastSleep: null, next: null, anchor: null, anchorDone: false, c: { feeds: 0, wet: 0, dirty: 0, sleepMs: 0 } };
@@ -2657,41 +2483,31 @@ body.night .appage .h-cal .cal-ev{background:transparent}
 
   // ---- when the next feed is due
   // Feeds (breast or bottle) are timed from the START of the last one: a feed that starts at 3:00 pm is followed
-  // by one at 6:00 pm (a 3 hour gap) even if it runs until 3:30 pm. The last feed before the night time (12:00 am to begin with) gets the longer night
-  // gap instead, so the first stretch of the night can be longer. Feeds after that go back to the day gap.
+  // by one at 6:00 pm (a 3 hour gap) even if it runs until 3:30 pm. One gap, day and night (it's kept as pip.gapDay).
   function timeOk(v) { return /^([01]\d|2[0-3]):[0-5]\d$/.test(v); }
   function gapSetting(k) {
     var v = settings.pip[k];
     return typeof v === 'number' && v >= 30 && v <= 720 ? Math.round(v) : DEFAULTS.pip[k];
   }
-  function nightAtText() { return timeOk(settings.pip.nightAt) ? settings.pip.nightAt : DEFAULTS.pip.nightAt; }
   function gapText(m) {
     var h = Math.floor(m / 60), r = m % 60;
     return h ? h + (r ? ' h ' + r + ' min' : (h === 1 ? ' hour' : ' hours')) : r + ' min';
   }
   // One tap on a minus or plus: a quarter of an hour either way, between 1 and 10 hours.
   function gapStep(k, d) {
-    if (k !== 'gapDay' && k !== 'gapNight') return;
+    if (k !== 'gapDay') return;
     settings.pip[k] = Math.max(60, Math.min(600, Math.round((gapSetting(k) + d) / 15) * 15));
     saveSettings();
   }
-  // The gap that follows a feed starting at startMs: the night gap if the day gap would carry the next feed to or past
-  // the night time (so this is the last feed before it), otherwise the day gap.
-  function feedGap(startMs) {
-    var day = gapSetting('gapDay'), night = gapSetting('gapNight'), at = hm(nightAtText());
-    var cut = new Date(startMs);
-    cut.setHours(Math.floor(at / 60), at % 60, 0, 0);
-    if (cut.getTime() <= startMs) cut.setDate(cut.getDate() + 1);
-    return startMs + day * MIN >= cut.getTime() ? night : day;
-  }
-  function feedDue(e) { return e.start + feedGap(e.start) * MIN; }
+  function feedGap() { return gapSetting('gapDay'); }
+  function feedDue(e) { return e.start + feedGap() * MIN; }
   function feedNextView(e, ms) {
     var due = feedDue(e), rem = due - ms;
     return { k: 'Next feed', v: clockText(new Date(due)), due: rem < MIN,
       s: rem >= MIN ? 'in ' + pdur(rem) : rem > -MIN ? 'due now' : pdur(-rem) + ' overdue' };
   }
 
-  // Everything the band and the night feed screen show, worked out once.
+  // Everything the bands show, worked out once.
   function pipView(now) {
     var ms = now.getTime(), st = pip.status;
     if (st === 'pass') return { msg: 'This site needs its passcode', sub: 'Enter it in Settings, Shared settings' };
@@ -2746,7 +2562,6 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   function renderPip(now) {
     var on = pipOn();
     document.body.classList.toggle('has-pip', on);
-    show(el.feedBtn, on);
     if (!on) { pip.fast = false; return; }
     var v = pipView(now), main = $('p-main');
     el.pip.classList.toggle('stale', !!v.stale);
@@ -2802,7 +2617,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     var last = pipLastBottle();
     return { ml: last ? Math.min(400, last.ml) : 60, kind: last && last.kind === 'formula' ? 'formula' : 'expressed' };
   }
-  function refresh() { render(); if (Feed.on) Feed.paint(); Baby.paint(); }
+  function refresh() { render(); Baby.paint(); }
   function pipSoon() { clearTimeout(pip.soon); pip.soon = setTimeout(pipLoad, 400); }
 
   // Save one entry locally and queue it to send.
@@ -2843,7 +2658,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   function toast(msg, canUndo) {
     setText($('lt-msg'), msg);
     show($('lt-undo'), !!canUndo && !!undo);
-    el.logToast.classList.toggle('red', document.body.classList.contains('night') || Feed.on);
+    el.logToast.classList.toggle('red', document.body.classList.contains('night'));
     el.logToast.classList.add('on');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { el.logToast.classList.remove('on'); undo = null; }, canUndo ? 8000 : 2500);
@@ -2896,12 +2711,6 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       return 'Bottle saved, ' + ml + ' mL';
     });
   }
-  // The Bottle button on every screen: start one, or finish the one that is running (which asks how many mL).
-  function bottleTap() {
-    var b = pipLive('bottle');
-    if (b) { bFinish(b.id); return; }
-    startBottle();
-  }
   function startBreast(side) {
     if (!logReady()) return;
     fresh(function () {
@@ -2941,18 +2750,6 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       });
     });
   }
-  function stopFeed() {
-    if (!logReady()) return;
-    fresh(function () {
-      var e = pipLive('breast');
-      if (!e) return;
-      var now = Date.now();
-      doLog(function (a) {
-        a.edit(e, function (x) { feedFinish(x, now); });
-        return 'Feed saved, ' + pdur((e.leftMs || 0) + (e.rightMs || 0));
-      });
-    });
-  }
   // Sleep: one tap starts it (asleep now) and one tap ends it. settle starts it as settling instead, and a tap on
   // Asleep marks when the baby actually dropped off, so the app knows how long settling took.
   function toggleSleep(settle) {
@@ -2977,86 +2774,9 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   }
   $('lt-undo').addEventListener('click', undoLast);
 
-  // ---------- night feed screen ----------
-  var feedKey = '';
-  var Feed = {
-    on: false, idle: null, actKey: '',
-    open: function () { this.on = true; el.feed.classList.add('on'); this.actKey = ''; this.poke(); this.paint(); },
-    close: function () { this.on = false; clearTimeout(this.idle); el.feed.classList.remove('on'); render(); },
-    poke: function () { clearTimeout(this.idle); this.idle = setTimeout(function () { Feed.close(); }, 30 * MIN); },
-    paint: function () {
-      var now = new Date(), v = pipView(now), ready = logReady();
-      setText($('f-clock'), clockText(now));
-      setText($('f-env'), lastEnv ? lastEnv.k + ' ' + lastEnv.t.toFixed(1) + '° · ' + lastEnv.tog + ' TOG' : '');
-      el.feed.classList.toggle('msg', !!v.msg);
-      show($('f-sides'), !ready);
-      this.paintAct(v, ready);
-      if (v.msg) {
-        setText($('f-k'), 'Baby'); setText($('f-v'), v.msg); setText($('f-s'), v.sub); setText($('f-next'), '');
-        setText($('f-foot-l'), ''); setText($('f-foot-r'), '');
-        if (feedKey !== 'msg') { $('f-sides').innerHTML = ''; feedKey = 'msg'; }
-        return;
-      }
-      setText($('f-k'), v.main.k); setText($('f-v'), v.main.v); setText($('f-s'), v.main.s);
-      setText($('f-next'), v.next ? 'Next feed ' + v.next.v + ' · ' + v.next.s : '');
-      $('f-next').classList.toggle('due', !!(v.next && v.next.due));
-      var html = v.pills ? v.pills.map(function (p) { return '<span class="feed-side' + (p.on ? ' next' : '') + '">' + p.t + '</span>'; }).join('') : '';
-      if (html !== feedKey) { $('f-sides').innerHTML = html; feedKey = html; }
-      setText($('f-foot-l'), v.c24.v + ' · ' + v.c24.s);
-      setText($('f-foot-r'), v.sleep ? v.sleep.k + ' ' + v.sleep.v : '');
-    },
-    // Big buttons under the timer: start or switch a side, stop, or log a nappy, bottle or sleep.
-    paintAct: function (v, ready) {
-      var box = $('f-act'), run = ready && !v.msg ? pipLive('breast') : null, sleep = ready ? pipLive('sleep') : null;
-      var bot = ready && !v.msg && !run ? pipLive('bottle') : null;
-      var key = !ready || v.msg ? 'off' : run ? 'run|' + run.id + '|' + run.side + '|' + (run.paused ? 1 : 0) : bot ? 'bottle|' + bot.id : 'idle|' + nextSideNow() + '|' + (sleep ? 1 : 0);
-      if (key !== this.actKey) {
-        this.actKey = key;
-        var h = '';
-        if (bot) {
-          h += '<button class="fa stop" data-fa="bottle">End bottle<small><span id="fa-bt"></span></small></button>';
-        } else if (key !== 'off') {
-          var next = nextSideNow();
-          ['left', 'right'].forEach(function (side) {
-            var w = side === 'left' ? 'Left' : 'Right';
-            h += '<button class="fa' + (run && run.side === side ? ' cur' : '') + (!run && next === side ? ' next' : '') + '" data-fa="side" data-v="' + side + '">' + w +
-              '<small>' + (run ? '<span id="fa-t' + side[0] + '"></span>' : (next === side ? 'Next' : '&nbsp;')) + '</small></button>';
-          });
-          if (run) h += '<button class="fa' + (run.paused ? ' cur' : '') + '" data-fa="pause">' + (run.paused ? 'Resume' : 'Pause') + '<small>&nbsp;</small></button>' +
-            '<button class="fa stop" data-fa="stop">Stop feed<small>&nbsp;</small></button>';
-          else h += '<button class="fa" data-fa="nappy">Nappy<small>&nbsp;</small></button>' +
-            '<button class="fa" data-fa="bottle">Bottle<small>&nbsp;</small></button>' +
-            '<button class="fa' + (sleep ? ' cur' : '') + '" data-fa="sleep">' + (sleep ? 'End sleep' : 'Sleep') + '<small>' + (sleep ? '<span id="fa-sl"></span>' : '&nbsp;') + '</small></button>';
-        }
-        box.innerHTML = h;
-        box.classList.toggle('on', key !== 'off');
-      }
-      if (run) {
-        var ms = Date.now(), n;
-        if ((n = $('fa-tl'))) setText(n, pclock((run.leftMs || 0) + (run.side === 'left' && run.sideStart ? ms - run.sideStart : 0)));
-        if ((n = $('fa-tr'))) setText(n, pclock((run.rightMs || 0) + (run.side === 'right' && run.sideStart ? ms - run.sideStart : 0)));
-      }
-      if (sleep && (n = $('fa-sl'))) setText(n, pdur(Date.now() - sleep.start));
-      if (bot && (n = $('fa-bt'))) setText(n, pclock(Date.now() - bot.start));
-    }
-  };
-  el.feed.addEventListener('click', function (e) {
-    var b = e.target.closest ? e.target.closest('[data-fa]') : null;
-    Feed.poke();
-    if (!b) { Feed.close(); return; }          // anywhere else goes back
-    var a = b.getAttribute('data-fa'), v = b.getAttribute('data-v');
-    if (a === 'side') { if (pipLive('breast')) switchSide(v); else startBreast(v); }
-    else if (a === 'pause') pauseFeed();
-    else if (a === 'stop') stopFeed();
-    else if (a === 'nappy') bNappySheet();
-    else if (a === 'bottle') bottleTap();
-    else if (a === 'sleep') toggleSleep();
-  });
-
-  // ---------- this screen: logged as, logging, the night feed screen ----------
+  // ---------- this screen: logged as, logging, main page ----------
   function syncScreen() {
     if (!pip.dirty) el.pipBy.value = settings.pip.by || '';
-    $('pipAuto').classList.toggle('on', !!settings.pip.auto);
     $('pipLog').classList.toggle('on', settings.pip.log !== false);
     var m = mainPage() === P_HOME ? 'home' : 'baby', cs = document.querySelectorAll('[data-main]');
     for (var i = 0; i < cs.length; i++) cs[i].classList.toggle('on', cs[i].getAttribute('data-main') === m);
@@ -3072,10 +2792,10 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   // The same settings on every device (this Echo, a laptop, a phone), kept by the server (/api/settings).
   // Opening the site is enough: a device asks the server and joins by itself, so a due date typed on a phone is
   // already on the Echo. If NURSERY_PASSCODE is set on the Worker the site is locked instead, and each device needs
-  // the passcode once. Sounds, the night light and the "Logged as" name stay on each device. Each setting carries the
+  // the passcode once. Sounds and the "Logged as" name stay on each device. Each setting carries the
   // time the server last saw it change, so two devices changing different settings never overwrite each other.
-  var SYNC_KEYS = ['place', 'nightFrom', 'nightTo', 'offset', 'bags', 'slideSecs', 'pip.dob', 'pip.due', 'pip.basis', 'pip.sex', 'pip.baby', 'pip.wet', 'pip.dirty', 'pip.guide',
-    'pip.gapDay', 'pip.gapNight', 'pip.nightAt', 'pip.bed', 'pip.daily'];
+  var SYNC_KEYS = ['place', 'nightFrom', 'nightTo', 'bags', 'slideSecs', 'pip.dob', 'pip.due', 'pip.basis', 'pip.sex', 'pip.baby', 'pip.wet', 'pip.dirty', 'pip.guide',
+    'pip.gapDay', 'pip.bed', 'pip.daily'];
   var HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
   var BAG_KEYS = ['0.2', '1.0', '2.5', '3.5'];
   function okStr(v, n) { return typeof v === 'string' && v.length <= n; }
@@ -3085,7 +2805,6 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     place: function (v) { return !!v && typeof v === 'object' && okStr(v.name, 120) && okNum(v.lat, 90) && okNum(v.lon, 180); },
     nightFrom: function (v) { return typeof v === 'string' && HHMM.test(v); },
     nightTo: function (v) { return typeof v === 'string' && HHMM.test(v); },
-    offset: function (v) { return okNum(v, 40); },
     bags: function (v) {
       if (!v || typeof v !== 'object' || Array.isArray(v)) return false;
       var any = false;
@@ -3105,8 +2824,6 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     'pip.dirty': function (v) { return typeof v === 'number' && v % 1 === 0 && v >= 0 && v <= 20; },
     'pip.guide': function (v) { return typeof v === 'boolean'; },
     'pip.gapDay': function (v) { return typeof v === 'number' && v % 1 === 0 && v >= 30 && v <= 720; },
-    'pip.gapNight': function (v) { return typeof v === 'number' && v % 1 === 0 && v >= 30 && v <= 720; },
-    'pip.nightAt': function (v) { return typeof v === 'string' && HHMM.test(v); }
   };
   function skGet(k) { return k.indexOf('pip.') === 0 ? settings.pip[k.slice(4)] : settings[k]; }
   function skSet(k, v) { if (k.indexOf('pip.') === 0) settings.pip[k.slice(4)] = v; else settings[k] = v; }
@@ -3165,7 +2882,6 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     if (flags.place) { weather = null; air = null; state = null; tlKey = ''; drawnKey = ''; loadWeather(); loadAir(); }
     if (flags.bags) { drawnKey = ''; tlKey = ''; }
     if (flags.nightFrom || flags.nightTo) setOverride(null);
-    if (flags.offset) { state = null; roomDraft = null; }
     if (flags.pip) { Baby.html = ''; Remind.soon(); }
     saveSettings(); syncSettings(); render(); Baby.paint();
   }
@@ -3683,8 +3399,8 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   // The night look always starts on the nursery screen, and the day look comes back to Home when nobody has
   // touched the screen for a couple of minutes.
   var HOME_RETURN = 2 * 60000;
-  var PAGES = [{ id: 'pageBaby', name: 'Baby', hash: 'baby' }, { id: 'pageCam', name: 'Camera', hash: 'camera' }, { id: 'pageHome', name: 'Home', hash: 'home' }, { id: 'pageNursery', name: 'Nursery', hash: 'nursery' }];
-  var P_BABY = 0, P_CAM = 1, P_HOME = 2, P_NURSERY = 3;
+  var PAGES = [{ id: 'pageBaby', name: 'Baby', hash: 'baby' }, { id: 'pageHome', name: 'Home', hash: 'home' }, { id: 'pageNursery', name: 'Nursery', hash: 'nursery' }, { id: 'pageCam', name: 'Camera', hash: 'camera' }];
+  var P_BABY = 0, P_HOME = 1, P_NURSERY = 2, P_CAM = 3;
   // The main page: where the screen opens in the day look and goes back to once it's left alone. The Baby page,
   // unless this device has been set to Home (Settings, This screen).
   function mainPage() { return load('nursery.main') === 'home' ? P_HOME : P_BABY; }
@@ -3731,7 +3447,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   // Arrow keys, for a laptop.
   document.addEventListener('keydown', function (e) {
     var t = e.target && e.target.tagName;
-    if (openOverlay || Frame.on || Feed.on || Light.on || Baby.sheet || t === 'INPUT' || t === 'TEXTAREA' || t === 'SELECT') return;
+    if (openOverlay || Frame.on || Baby.sheet || t === 'INPUT' || t === 'TEXTAREA' || t === 'SELECT') return;
     if (e.key === 'ArrowLeft') Pager.go(Pager.at - 1);
     else if (e.key === 'ArrowRight') Pager.go(Pager.at + 1);
   });
@@ -3878,7 +3594,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   Tile.onEmpty = function () { Tile.retryAt = Date.now() + 60000; tileSay('No photos yet. Add some in Settings, Photos.'); };
   // Only while Home is showing in the day look and nothing else has the screen.
   function tileWanted() {
-    return Pager.at === P_HOME && lastMode === 'day' && document.visibilityState !== 'hidden' && !Frame.on && !Feed.on && !Light.on;
+    return Pager.at === P_HOME && lastMode === 'day' && document.visibilityState !== 'hidden' && !Frame.on;
   }
   function tileCheck() {
     if (!tileWanted()) { if (Tile.on) { Tile.stop(); tileSay(''); } return; }
@@ -5076,9 +4792,8 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       bGrp('Sleep', '<div class="b-field"><label for="bBed">Bedtime to aim for</label><input class="b-in" id="bBed" type="time" value="' + bEsc(settings.pip.bed || '') + '">' +
         '<p class="b-hint">Leave it empty and the app works it out from the sleeps you log (from about 3 months it suggests 7 pm until it has learnt). Awake times come from ' + bEsc(say('{her}')) + ' age, adjusted to the sleeps you log.</p>' +
         (settings.pip.bed ? '<button class="b-btn g" data-b="bed-clear">Work it out for me</button>' : '') + '</div>') +
-      bGrp('Next feed', bGapField('gapDay', 'Day gap') + bGapField('gapNight', 'Night gap') +
-        '<div class="b-field"><label for="bNightAt">The night gap follows the last feed before</label><input class="b-in" id="bNightAt" type="time" value="' + bEsc(nightAtText()) + '"></div>' +
-        '<p class="b-hint">Feeds, breast or bottle, are timed from when they start, so a feed that starts at 3:00 pm and runs until 3:30 pm still means the next one at 6:00 pm with a 3 hour gap. A feed that starts within an hour of the one before it counts as part of it. The last feed before the time above is followed by the night gap, and feeds after it go back to the day gap.</p>') +
+      bGrp('Next feed', bGapField('gapDay', 'Time between feeds') +
+        '<p class="b-hint">Feeds, breast or bottle, are timed from when they start, so a feed that starts at 3:00 pm and runs until 3:30 pm still means the next one at 6:00 pm with a 3 hour gap. A feed that starts within an hour of the one before it counts as part of it. The same gap day and night.</p>') +
       bDailyHtml() +
       bGrp('Nappy guide', '<div class="b-chips"><button class="b-chip" data-b="guide-toggle" aria-pressed="' + guide + '">Show the 24 hour guide</button></div>' +
         '<div class="b-r2"><div class="b-field"><label for="bWet">Wet nappies a day</label><input class="b-in" id="bWet" type="number" min="0" max="20" inputmode="numeric" value="' + settings.pip.wet + '"></div>' +
@@ -5892,7 +5607,6 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     else if (id === 'bBed') { settings.pip.bed = timeOk(v) ? v : ''; }
     else if (id === 'bWet') settings.pip.wet = clamp(Math.round(+v || 0), 0, 20);
     else if (id === 'bDirty') settings.pip.dirty = clamp(Math.round(+v || 0), 0, 20);
-    else if (id === 'bNightAt') { if (!timeOk(v)) { Baby.html = ''; Baby.paint(); return; } settings.pip.nightAt = v; }
     else return;
     saveSettings(); render(); Baby.html = ''; Remind.soon();
     // Redraw once focus has landed on whatever was tapped next (the next field, say), so it isn't swapped out from under it.
@@ -5921,7 +5635,6 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     var dx = Math.round(Math.random() * 8 - 4), dy = Math.round(Math.random() * 8 - 4);
     el.stage.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
     el.home.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
-    el.feedInner.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
   }
   // When a new version is published (GitHub to Cloudflare), reload to pick it up, but only in the
   // day look with nothing playing or open, so it never interrupts the night.
@@ -5932,7 +5645,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       var tag = r.headers.get('etag') || r.headers.get('last-modified');
       if (!r.ok || !tag) return;
       if (pageTag === null) { pageTag = tag; return; }
-      var busy = Sound.playing || Light.on || Feed.on || Frame.on || openOverlay || el.controls.classList.contains('show') || Baby.sheet || bTyping();
+      var busy = Sound.playing || Frame.on || openOverlay || el.controls.classList.contains('show') || Baby.sheet || bTyping();
       if (tag !== pageTag && !busy && modeNow(new Date()) === 'day') location.reload();
     }).catch(function () { /* offline; try again later */ });
   }
@@ -5966,7 +5679,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   setInterval(function () { syncSoon(0); }, 60000);
   setTimeout(function () { Remind.check(); }, 2500);
   setInterval(function () { if (Date.now() - Remind.checked > 15 * 60000) Remind.check(); else Remind.soon(0); }, 5 * 60000);
-  setInterval(function () { if (pip.fast) { renderPip(new Date()); homePipRender(new Date()); } if (Feed.on) Feed.paint(); Baby.tick(); }, 1000);
+  setInterval(function () { if (pip.fast) { renderPip(new Date()); homePipRender(new Date()); } Baby.tick(); }, 1000);
   setInterval(loadWeather, 15 * 60000);
   setInterval(loadAir, 30 * 60000);
   if (podMode) setInterval(readPod, 30000);
