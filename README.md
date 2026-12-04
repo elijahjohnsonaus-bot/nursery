@@ -7,14 +7,12 @@ An always-on screen for the nursery, built for an Amazon Echo Show 8 running Lin
 - **The baby app, built the way the Sprouty app works** (the Baby page, and `/#baby` on a phone): what is happening right now, one-tap logging, the leap calendar and a week by week guide, firsts with keepsake cards, play ideas for today, growth on the WHO charts, the vaccination schedule, temperatures and moods, a crying checklist, short reads, history and trends, and reminders sent straight to the phones. See The Baby page.
 - The temperature and what the baby should wear: TOG bag and layers, from the room sensor pod when it is reporting, otherwise the live outside temperature (Open-Meteo) plus an optional room adjustment.
 - A **Check now** button under the temperature that asks the sensor pod for a reading straight away (see Sensor pod).
-- **Going out**: what to dress the baby in for a walk or the car (see Going out).
-- **Camera**: the Owlet camera's picture on the Echo and on phones on the home Wi-Fi, through the video bridge running on the Echo (see Camera).
+- **Camera**: its own page, the Owlet camera's picture on the Echo and on phones on the home Wi-Fi, through the video bridge running on the Echo (see Camera).
 - Sun, rain, air quality and tonight's temperatures.
 - A night look (dim amber) that switches on and off by itself. **Day look** or **Night look** in the menu changes it on that device until the next scheduled change (the morning or the evening), and it stays that way if the page reloads.
 - Night light and sounds (white, pink and brown noise, shushing, waves, heartbeat) with timers.
 - The last feed, the next feed and side, nappies, awake time and the next sleep on the Home and nursery screens, the week and the leap under the clock on Home, and a night feed screen for 3 am.
 - Home: the family calendar, the photos, the weather and the baby at a glance, with the nursery screen one swipe away (see Pages).
-- Family: the next two weeks of everyone's calendars, one colour per person, and a full screen photo frame you start by tapping the Home photo.
 - The same settings on the Echo, a laptop and a phone (see Shared settings).
 
 ## The Baby page
@@ -92,30 +90,26 @@ The bag and layers follow the ergoPouch Room Thermometer and What To Wear Guide,
 
 Blankets are not on the card. The rule used is that one light cotton or muslin blanket stands in for a 0.2 TOG layer, so a 0.2 TOG growsuit (or a long-sleeve bodysuit) can be a short-sleeve bodysuit plus a light blanket, tucked in firmly. Red Nose says blankets over a sleeping bag are not generally needed and can add to overheating or cover the face, so the bag and layers are the first choice. Only the bags ticked in Settings are used, and the rows and rules are in `STATES` in `index.html`.
 
-## Going out
-
-The controls bar has a **Going out** button. It opens a panel with two tabs, **Outside** (a walk, the pram) and **In the car**, each showing what to dress the baby in, an "Or" option where there is one, and a few reminders. It goes by the live outside temperature (never the room sensor), and adds a UV reminder when the UV in the next few hours is 3 or more and a rain reminder when rain is likely.
-
-These rows are not from the ergoPouch card, which only covers sleep. They use the same layers as the sleep guide and the usual Australian advice: dress for the weather, check bub's tummy or the back of the neck, keep babies under 12 months out of direct sun when the UV is 3 or more (Cancer Council), no blanket draped over a pram (Red Nose), and in the car nothing bulky under the harness, with any blanket going over the buckled straps afterwards. The rows are `OUT_BANDS` and `CAR_BANDS` in `index.html` (hottest first), and the reminders are in `GO_TIPS`. Change the wording there to suit.
-
 ## Camera
 
-The controls bar has a **Camera** button. It opens a panel that shows the Owlet camera's live picture, using a small video bridge that runs on the Echo itself (in Termux). The bridge talks to the camera and serves a page at `http://127.0.0.1:1984/stream.html?src=NAME` on the Echo, and at the Echo's address on port 1984 for phones on the home Wi-Fi. It asks for a login (user `viewer`) from anything that is not the Echo itself.
+The **Camera** page (second page, or Camera in the menu) shows the Owlet camera's live picture, using a small video bridge that runs on the Echo itself (in Termux). The bridge talks to the camera and serves a page at `http://127.0.0.1:1984/stream.html?src=NAME` on the Echo, and at the Echo's address on port 1984 for phones on the home Wi-Fi. It asks for a login (user `viewer`) from anything that is not the Echo itself.
 
 - **The address is typed on each screen** (Camera, Camera address) and kept only on that screen. It is never synced and never sits in this file or the repo. The Echo uses `127.0.0.1`; a phone uses the Echo's address.
-- **It only runs when asked.** The camera takes one connection at a time, so the picture starts when you tap **Start camera** and stops on **Stop camera**, **Done**, after the time chosen under **Keep watching**, or when the app is left. The choice is per screen: 10 minutes (the default), 1 hour, or **Until I stop it**, which suits the Echo. While it runs the Owlet app can't use the camera, so stop here, wait about 10 seconds, then open the Owlet app. The panel says this too.
-- **Home Wi-Fi only.** Nothing is exposed to the internet. Away from home the panel just shows no picture.
-- **If the picture is blank in the panel**, **Open camera page** opens the same page on its own. Do that once on a phone to log in, then come back. Chrome 142 and later may ask whether this site can reach devices on your network; allow it. The code for this is the `Camera` block in `index.html` (search for `camera`).
+- **It only runs when asked.** The camera takes one connection at a time, so the picture starts when you tap **Start camera** and stops on **Stop camera**, when you swipe to another page, after the time chosen under **Keep watching**, or when the app is left. The choice is per screen: 10 minutes (the default), 1 hour, or **Until I stop it**, which suits the Echo. While it runs the Owlet app can't use the camera, so stop here, wait about 10 seconds, then open the Owlet app. The page says this too. The screen doesn't wander back to the main page while the camera is on.
+- **Home Wi-Fi only.** Nothing is exposed to the internet. Away from home the page just shows no picture.
+- **If the picture is blank**, **Open camera page** opens the same page on its own. Do that once on a phone to log in, then come back. Chrome 142 and later may ask whether this site can reach devices on your network; allow it. The code for this is the `Camera` block in `index.html` (search for `camera`).
 
 ## Pages
 
-The screen has three pages. It opens on **Home**: the clock and date, the week and the leap, the weather now and for the day, what is coming up on the family calendar, a shuffled slideshow of the family photos, and the baby at a glance. **Swipe left once** for the nursery screen (the temperature, TOG bag and layers, the baby band and tonight's temperatures). **Swipe left again** for the **Baby** page. Swipe right to go back. The dots at the bottom show which page you are on and can be tapped, and on a laptop the arrow keys work too.
+The screen has four pages, in this order: **Baby** (the main page, where you log), **Camera**, **Home** (the clock and date, the week and the leap, the weather, the family calendar, a slideshow of the family photos and the baby at a glance) and the **nursery screen** (the temperature, TOG bag and layers, the baby band and tonight's temperatures). Swipe between them. The dots at the bottom show which page you are on and can be tapped, and on a laptop the arrow keys work too.
 
-- The night look opens on the nursery screen, and the day look moves back to Home when it starts. If someone is in the middle of using the screen when the look changes, the page is left where it is.
-- In the day look, the nursery and Baby pages go back to Home after 2 minutes without a touch (not while a Baby sheet is open, and not on a phone held upright).
+- **The main page** is where the app opens in the day look and where a screen left alone goes back to. It's the Baby page unless that device is set to Home in Settings, This screen, Main page (each device chooses for itself, so the Echo can stay on Home if you'd like).
+- The night look opens on the nursery screen, and the day look moves back to the main page when it starts. If someone is in the middle of using the screen when the look changes, the page is left where it is, and a phone never moves by itself.
+- In the day look, the other pages go back to the main page after 2 minutes without a touch (not while a sheet is open or the camera is on, and not on a phone held upright).
+- On the Echo the Baby and Camera pages show the time in the top bar.
 - The photo slideshow runs in its corner of Home all day in the day look, and full screen only starts when you tap it.
 - Tap the photo on Home to see it full screen, the baby band or the leap line to go to the Baby page, or anywhere else for the buttons.
-- `/#home`, `/#nursery` and `/#baby` open a particular page. On a phone `/#baby` is the one to add to the home screen.
+- `/#baby`, `/#camera`, `/#home` and `/#nursery` open a particular page.
 - Home only shows the calendar and photos when the site's sharing is working (see Shared settings), and says what is missing when it is not.
 
 ## Putting it online
@@ -163,7 +157,7 @@ or type it into Settings, Shared settings, and tap Connect. Delete the secret to
 
 ## Family calendar and photos
 
-The Family button (next to Settings) opens the next two weeks of the family's calendars and a photo frame. It works on any device that has shared settings (above), which is every device that opens the site. If the site is locked, the screen needs the passcode first.
+What's coming up on the family's calendars shows on Home, and the family photos run in its corner. They work on any device that has shared settings (above), which is every device that opens the site. If the site is locked, the screen needs the passcode first.
 
 ### Calendar
 
@@ -189,7 +183,7 @@ Add and remove photos in the app itself: Settings, then **Photos** (on the Echo 
 
 The photos show as a shuffled slideshow in the corner of the Home page, all day in the day look, so the time, weather and calendar stay on screen. Under Photos, **Changes every** sets how long each photo stays up: 5, 10, 20 or 30 seconds, or 1 minute. It applies to the Home slideshow and to full screen, and every screen shares it. Each lap through the photos is shuffled again, and a lap never starts with the photo that has just been shown. With no photos, Home says so and points here.
 
-Full screen is only ever started by you: tap the photo on Home, or use Family, then Photo frame (a blurred backdrop so nothing is cropped). Tap anywhere to close it. It also closes by itself when the night look starts. Nothing starts it automatically.
+Full screen is only ever started by you: tap the photo on Home (a blurred backdrop so nothing is cropped). Tap anywhere to close it. It also closes by itself when the night look starts. Nothing starts it automatically.
 
 Photos are kept in the Worker's private store, never in this repo. While the site is open, anyone who has the site's address can see, add and delete photos, so lock it if you want them private.
 
