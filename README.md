@@ -10,7 +10,7 @@ An always-on screen for the nursery, built for an Amazon Echo Show 8 running Lin
 - **Going out**: what to dress the baby in for a walk or the car (see Going out).
 - **Camera**: the Owlet camera's picture on the Echo and on phones on the home Wi-Fi, through the video bridge running on the Echo (see Camera).
 - Sun, rain, air quality and tonight's temperatures.
-- A night look (dim amber) that switches on and off by itself.
+- A night look (dim amber) that switches on and off by itself. **Day look** or **Night look** in the menu changes it on that device until the next scheduled change (the morning or the evening), and it stays that way if the page reloads.
 - Night light and sounds (white, pink and brown noise, shushing, waves, heartbeat) with timers.
 - The last feed, the next feed and side, nappies, awake time and the next sleep on the Home and nursery screens, the week and the leap under the clock on Home, and a night feed screen for 3 am.
 - Home: the family calendar, the photos, the weather and the baby at a glance, with the nursery screen one swipe away (see Pages).
@@ -19,13 +19,13 @@ An always-on screen for the nursery, built for an Amazon Echo Show 8 running Lin
 
 ## The Baby page
 
-Swipe to it on the Echo, or open `/#baby` on a phone and add it to the home screen. On a phone the tabs sit along the bottom like an app; on the Echo they are along the top.
+Swipe to it on the Echo, or open `/#baby` on a phone and add it to the home screen. On a phone the tabs sit along the bottom like an app; on the Echo they are in the bar along the top. The day look is a pale canvas with white cards and one colour for each kind of entry (honey for feeds, slate for sleep, sage for nappies, lavender for leaps); the night look is the same layout in dim amber on black. The phone's status bar takes the colour of the top of the page.
 
 ### Today
 
 Everything that matters right now, in order:
 
-- **Since the last feed**, the **next feed** (see Next feed), and which side to offer.
+- **Since the last feed** inside a ring that fills up toward the **next feed** (see Next feed) and turns rose once it's due, and which side to offer. While a feed is running the ring shows its timer.
 - **Sleep**: how long the baby has been awake and when the next sleep should be, how many naps are left and roughly when bedtime is, or how long the current sleep has been going. Tap **Sleep** to start one, or to **start settling** first and tap **Asleep** when the baby drops off (so the app learns how long settling takes). At night it just says to keep things dark and quiet. Awake times start from the usual range for the age and adjust to the sleeps you log over the last week.
 - **Quick log**: Breast, Bottle, Nappy, Sleep, Pump and More (mood, temperature, measurement, medicine, a first, a vaccination, a note). Breast and bottle run a timer; finishing a bottle asks how many mL.
 - **How's she going?**: one tap logs a mood (happy, calm, fussy, crying).

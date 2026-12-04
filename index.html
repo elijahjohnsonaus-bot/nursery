@@ -2,7 +2,7 @@
 <html lang="en-AU">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -282,9 +282,11 @@ body.has-pip .pip{display:flex}
 .fa.stop{flex:1.3 1 0; background:#3A0F08; border-color:#C8402A}
 
 /* confirmation + undo */
-.logtoast{position:fixed; left:50%; bottom:3vmin; transform:translateX(-50%); z-index:60; display:none; align-items:center; max-width:92vw;
+.logtoast{position:fixed; left:50%; bottom:calc(3vmin + env(safe-area-inset-bottom, 0px)); transform:translateX(-50%); z-index:60; display:none; align-items:center; max-width:92vw;
   background:var(--ink); color:#fff; border-radius:2.4vmin; padding:1.6vmin 3vmin; font-size:3.4vmin; font-weight:500}
 .logtoast.on{display:flex}
+.logtoast{width:-webkit-max-content; width:max-content}
+html body.b-sheet-on .logtoast{top:calc(env(safe-area-inset-top, 0px) + 3vmin); bottom:auto}
 .logtoast button{margin-left:3vmin; min-height:7vmin; padding:.8vmin 2.4vmin; font-size:3.2vmin; font-weight:600; background:transparent; border:.3vmin solid currentColor; border-radius:1.6vmin}
 .logtoast.red{background:#1C0704; color:#E04A2E; border:.3vmin solid #7A2214}
 
@@ -351,7 +353,7 @@ body.night .frame{filter:brightness(.35) sepia(1) saturate(2.2) hue-rotate(-18de
 .pager{position:fixed; top:0; right:0; bottom:0; left:0; display:flex; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain; scrollbar-width:none}
 .pager::-webkit-scrollbar{display:none}
 .page{position:relative; flex:0 0 100%; width:100%; height:100%; overflow:hidden; scroll-snap-align:start; scroll-snap-stop:always}
-.dots{position:fixed; left:0; right:0; bottom:.8vmin; z-index:6; display:flex; justify-content:center; pointer-events:none}
+.dots{position:fixed; left:0; right:0; bottom:calc(.8vmin + env(safe-area-inset-bottom, 0px)); z-index:6; display:flex; justify-content:center; pointer-events:none}
 .dots .dot{position:relative; width:1.7vmin; height:1.7vmin; margin:0 1.1vmin; padding:0; border:0; border-radius:50%; background:var(--ink-soft); opacity:.28; pointer-events:auto}
 .dots .dot::before{content:""; position:absolute; top:-2.2vmin; right:-1.5vmin; bottom:-2.2vmin; left:-1.5vmin}
 .dots .dot.on{opacity:.85}
@@ -445,323 +447,455 @@ body.night .dots .dot.on{opacity:.45}
   .cal-t{width:30vmin; font-size:4vmin} .cal-t small{font-size:3.2vmin} .cal-b b{font-size:4.6vmin} .cal-b small{font-size:3.6vmin}
   .frame-note{font-size:4.4vmin}
 }
-/* ---------- Baby: the tracker, the third page ---------- */
-.baby, .b-sheet{--card:var(--paper); --t-breast:#B07A1E; --t-bottle:#2E72B2; --t-pump:#7A5BB5; --t-nappy:#2D8251; --t-sleep:#4A63A0; --t-other:#A5564C; --good:#2D8251; --warn:#B4621A; --bad:#B5412D}
-.baby{position:absolute; top:0; right:0; bottom:0; left:0; display:flex; flex-direction:column; font-size:clamp(15px,2.35vmin,27px); line-height:1.35}
-body.night .baby, body.night .b-sheet{--card:transparent; --t-breast:var(--amber-dim); --t-bottle:var(--amber-dim); --t-pump:var(--amber-dim); --t-nappy:var(--amber-dim); --t-sleep:var(--amber-dim); --t-other:var(--amber-dim); --good:var(--amber); --warn:var(--amber); --bad:#C8402A}
+/* ---------- Baby: the app ----------
+   Day: a cool, pale nursery-wall canvas, white surfaces and deep navy ink, with one colour for each kind of entry
+   (honey for feeds, slate for sleep, sage for nappies, lavender for leaps, sky for bottles, plum for pumping and
+   rose for health). Night: the night-light amber on black, the same as the nursery screen, kept dim for 3 am.
+   Type: Fredoka for names, numbers and titles, and the phone's own font for everything you read. */
+.baby, .b-sheet{
+  --bg:#EDF0F4; --sf:#FFFFFF; --sf2:#F3F5F8; --track:rgba(27,36,51,.065); --hair:rgba(27,36,51,.09); --ink:#1B2433; --mute:#5F6A7A; --faint:#8C95A3;
+  --honey:#B97618; --honey-t:#FBEFDC; --slate:#4A63A6; --slate-t:#E7ECF8; --sage:#3B8660; --sage-t:#E2F1E8;
+  --lav:#7459B4; --lav-t:#EEE9F8; --sky:#2C74B2; --sky-t:#E2EDF8; --plum:#8C58A6; --plum-t:#F3E9F7; --rose:#B4504A; --rose-t:#F9E7E5;
+  --warn:#B0620E; --warn-t:#FCEEDB; --good:#3B8660; --bad:#B4504A;
+  --t-breast:var(--honey); --t-bottle:var(--sky); --t-pump:var(--plum); --t-nappy:var(--sage); --t-sleep:var(--slate); --t-other:var(--rose); --t-leap:var(--lav);
+  --primary:#1B2433; --on-primary:#FFFFFF; --shadow:0 1px 2px rgba(27,36,51,.06), 0 3px 12px rgba(27,36,51,.05);
+  --fd:"Fredoka", ui-rounded, system-ui, sans-serif; --ft:-apple-system, BlinkMacSystemFont, "SF Pro Text", Roboto, "Segoe UI", system-ui, sans-serif;
+  --r1:.8em; --r2:1.15em;
+}
+body.night .baby, body.night .b-sheet{
+  --bg:#000; --sf:#110A04; --sf2:#1A1007; --track:#110A04; --hair:rgba(194,112,36,.22); --ink:#C27024; --mute:#8E5820; --faint:#6E441A;
+  --honey:#C27024; --honey-t:#1E1207; --slate:#B8692A; --slate-t:#1A1007; --sage:#B8692A; --sage-t:#1A1007;
+  --lav:#B8692A; --lav-t:#1A1007; --sky:#B8692A; --sky-t:#1A1007; --plum:#B8692A; --plum-t:#1A1007; --rose:#D0482C; --rose-t:#1F0905;
+  --warn:#D0482C; --warn-t:#1F0905; --good:#C27024; --bad:#D0482C; --primary:#C27024; --on-primary:#000; --shadow:none;
+}
+.baby{position:absolute; top:0; right:0; bottom:0; left:0; display:flex; flex-direction:column; background:var(--bg); color:var(--ink);
+  padding:0 env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
+  font-family:var(--ft); font-size:clamp(15px,2.2vmin,25px); line-height:1.4; -webkit-font-smoothing:antialiased}
 .baby button, .b-sheet button{font:inherit; color:inherit; touch-action:manipulation}
 .baby input, .baby textarea, .b-sheet input, .b-sheet textarea{-webkit-user-select:text; user-select:text; font:inherit; font-size:max(16px,1em); color:inherit}
-.b-soft, .b-age, .b-hl, .b-hs, .b-rwhat, .b-note, .b-tt, .b-tb small, .b-count span, .b-stat span, .b-sh span, .b-field label, .b-hint, .b-bar span, .b-cap, .b-val em{color:var(--ink-soft)}
-body.night .b-soft, body.night .b-age, body.night .b-hl, body.night .b-hs, body.night .b-rwhat, body.night .b-note, body.night .b-tt, body.night .b-tb small, body.night .b-count span, body.night .b-stat span,
-body.night .b-sh span, body.night .b-field label, body.night .b-hint, body.night .b-bar span, body.night .b-cap, body.night .b-val em{color:var(--amber-dim)}
+.baby :focus-visible, .b-sheet :focus-visible{outline:2px solid var(--honey); outline-offset:2px}
+.b-soft, .b-hint, .b-cap, .b-note{color:var(--mute)}
+.b-ht, .b-name, .b-sh h2, .b-card > b, .b-sheet h3, .b-count b, .b-stat b, .b-val, .b-dl, .b-gl b, .b-lln, .b-av, .b-set h2, .b-lh b{font-family:var(--fd)}
 
-.b-head{flex:none; display:flex; align-items:center; flex-wrap:wrap; gap:.5em .9em; padding:.8em 1.4em .5em}
-.b-who{min-width:0; margin-right:auto}
-.b-name{font-size:1.45em; font-weight:600; line-height:1.15}
-.b-age{font-size:.85em}
-.b-tabs{flex:none; display:flex; gap:.4em; padding:0 1.4em .5em; overflow-x:auto; scrollbar-width:none}
-.b-tabs::-webkit-scrollbar{display:none}
-.b-tab{display:flex; align-items:center; gap:.4em; padding:.45em 1em; min-height:2.5em; border:.12em solid var(--line); border-radius:999px; background:transparent; white-space:nowrap}
-.b-tab svg{width:1.15em; height:1.15em; flex:none}
-.b-tab[aria-current="page"]{background:var(--ink); border-color:var(--ink); color:#fff; font-weight:600}
-body.night .b-tab[aria-current="page"]{background:var(--amber); border-color:var(--amber); color:#000}
-.b-pill{display:flex; align-items:center; gap:.5em; padding:.35em .85em; min-height:2.3em; border:.12em solid var(--line); border-radius:999px; background:transparent; font-size:.85em}
-.b-pill i{width:.6em; height:.6em; border-radius:50%; background:var(--good)}
+/* the top bar: who, the tabs (on a phone they move to the bottom), the sync state and the menu */
+.b-head{flex:none; display:flex; align-items:center; gap:.75em; padding:.8em 1.25em .6em}
+.b-av{flex:none; width:2.5em; height:2.5em; border-radius:50%; display:flex; align-items:center; justify-content:center; background:var(--honey-t); color:var(--honey); font-size:1.05em; font-weight:600}
+.b-who{flex:1 1 auto; min-width:0}
+.b-name{font-size:1.3em; font-weight:600; line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.b-age{font-size:.84em; color:var(--mute); line-height:1.3; margin-top:.05em}
+.b-pill{flex:none; display:flex; align-items:center; gap:.45em; padding:.35em .2em; border:0; background:none; font-size:.82em; color:var(--mute); white-space:nowrap}
+.b-pill i{width:.55em; height:.55em; border-radius:50%; background:var(--good)}
 .b-pill.wait i{background:var(--warn)}
+.b-pill:not(.bad) span{display:none}
+.b-pill.bad{color:var(--bad); font-weight:600}
 .b-pill.bad i{background:var(--bad)}
-.b-body{flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; padding:.4em 1.4em 3.6em}
-.b-today{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,.95fr); column-gap:2.2em; align-items:start}
+.b-menu{flex:none; width:2.5em; height:2.5em; padding:0; border-radius:50%; border:0; background:var(--sf); box-shadow:var(--shadow); display:flex; align-items:center; justify-content:center}
+.b-menu svg{width:1.25em; height:1.25em}
+body.night .b-menu{box-shadow:inset 0 0 0 1px var(--hair)}
+.b-tabs{flex:none; display:flex; gap:.2em; padding:.25em; background:var(--track); border-radius:999px; margin:0 .4em}
+.b-tab{display:flex; align-items:center; gap:.45em; padding:.45em .95em; min-height:2.45em; border:0; border-radius:999px; background:transparent; color:var(--mute); font-weight:600; font-size:.92em; white-space:nowrap}
+.b-tab svg{width:1.15em; height:1.15em; flex:none}
+.b-tab[aria-current="page"]{background:var(--sf); color:var(--ink); box-shadow:var(--shadow)}
+body.night .b-tab[aria-current="page"]{background:var(--sf2); box-shadow:inset 0 0 0 1px var(--hair)}
+.b-body{flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; padding:.4em 1.25em 3em}
+.b-body.fade > *{animation:bfade .2s ease-out}
+@keyframes bfade{from{opacity:0; transform:translateY(.4em)} to{opacity:1; transform:none}}
+.b-today{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:2.4em; align-items:start}
+.b-wide{max-width:44em; margin:0 auto}
+.b-wide.x{max-width:none}
 
-.b-hero{text-align:center; padding:.5em 0 .9em}
-.b-hl{font-size:.9em}
-.b-ht{font-size:4.2em; font-weight:500; line-height:1.05; letter-spacing:-.02em; font-variant-numeric:tabular-nums}
-.b-ht.none{opacity:.3}
-.b-ht small{font-size:.38em; font-weight:400; margin-left:.05em; color:var(--ink-soft)}
-.b-hs{font-size:.9em; min-height:1.4em}
-.b-nx{font-size:.95em; margin-top:.35em}
-.b-nx b{font-weight:600}
-.b-nx.due, .b-nx.due b{color:var(--bad)}
-.b-gap{display:flex; align-items:center; gap:.8em; max-width:24em}
-.b-gap .b-sq{width:2.6em; height:2.6em}
-.b-gv{flex:1; text-align:center; font-weight:600; font-size:1.15em}
-.b-sides{display:flex; gap:.5em; justify-content:center; margin-top:.7em}
-.b-side{min-width:5.2em; padding:.3em .9em; border:.12em solid var(--line); border-radius:999px; text-align:center; color:var(--ink-soft); font-size:.85em}
-.b-side b{display:block; font-size:1.3em; color:var(--ink)}
-.b-side.next{border-color:var(--ink); color:var(--ink)}
-body.night .b-side b, body.night .b-side.next{color:var(--amber)}
-body.night .b-side.next{border-color:var(--amber)}
+/* section headings */
+.b-sh{display:flex; align-items:baseline; gap:.6em; margin:1.7em 0 .6em}
+.b-sh:first-child, .b-r > .b-sh:first-child{margin-top:.3em}
+.b-sh h2{font-size:1.15em; font-weight:600}
+.b-sh span{margin-left:auto; font-size:.85em; color:var(--mute); text-align:right}
 
-.b-run{border:.12em solid var(--line); border-radius:1em; background:var(--card); margin-bottom:.9em; overflow:hidden}
-.b-rtop{display:flex; align-items:center; gap:.8em; padding:.8em 1em}
-.b-rwhat{font-size:.85em}
-.b-rel{font-size:1.9em; font-weight:500; line-height:1.1; font-variant-numeric:tabular-nums}
-.b-rtop .b-btn{margin-left:auto}
-.b-rbtns{margin-left:auto; display:flex; gap:.6em}
-.b-rbtns .b-btn{margin-left:0}
-.b-sw{display:flex; border-top:.1em solid var(--line)}
-.b-sw button{flex:1; padding:.8em 0; background:none; border:0; border-right:.1em solid var(--line)}
-.b-sw button:last-child{border-right:0}
-.b-sw button[aria-pressed="true"]{font-weight:700; background:var(--ink); color:#fff}
-body.night .b-sw button[aria-pressed="true"]{background:var(--amber); color:#000}
-.b-sw span{font-variant-numeric:tabular-nums; font-size:.85em; margin-left:.4em; opacity:.8}
+/* the hero: time since the last feed, inside a ring that fills up toward the next feed */
+.b-hero{display:flex; align-items:center; gap:1.3em; padding:.3em 0 1.2em}
+.b-ring{position:relative; flex:none; width:9.4em; height:9.4em}
+.b-ring svg{position:absolute; top:0; left:0; width:100%; height:100%; transform:rotate(-90deg)}
+.b-ring .trk{fill:none; stroke:var(--track); stroke-width:6.5}
+.b-ring .arc{fill:none; stroke:var(--honey); stroke-width:6.5; stroke-linecap:round}
+.b-ring.due .arc{stroke:var(--rose)}
+.b-ringin{position:absolute; top:0; right:0; bottom:0; left:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center}
+.b-ht{font-size:2.15em; font-weight:500; line-height:1; letter-spacing:-.01em; font-variant-numeric:tabular-nums; white-space:nowrap}
+.b-ht small{font-size:.5em; font-weight:500; color:var(--mute); margin:0 .06em 0 .02em}
+.b-ht.none{color:var(--faint)}
+.b-hl{font-size:.78em; color:var(--mute); margin-top:.4em}
+.b-hside{flex:1; min-width:0}
+.b-nx span{display:block; font-size:.82em; color:var(--mute)}
+.b-nx b{display:block; font-family:var(--fd); font-size:1.6em; font-weight:600; line-height:1.15}
+.b-nx small{display:block; font-size:.88em; color:var(--mute)}
+.b-nx.due b, .b-nx.due small{color:var(--rose)}
+.b-hs{font-size:.85em; color:var(--mute); margin-top:.6em; line-height:1.35}
+.b-sides{display:flex; flex-wrap:wrap; gap:.4em; margin-top:.7em}
+.b-side{display:flex; align-items:center; gap:.45em; padding:.25em .8em .25em .25em; border-radius:999px; background:var(--sf); font-size:.8em; color:var(--mute); box-shadow:var(--shadow)}
+.b-side b{width:1.8em; height:1.8em; border-radius:50%; display:flex; align-items:center; justify-content:center; background:var(--sf2); color:var(--ink); font-family:var(--fd); font-weight:600}
+.b-side.next{color:var(--ink); font-weight:600}
+.b-side.next b{background:var(--honey); color:#fff}
+body.night .b-side{box-shadow:inset 0 0 0 1px var(--hair)}
+body.night .b-side.next b{color:#000}
 
-.b-btn{padding:.7em 1.2em; min-height:2.9em; border:.14em solid currentColor; border-radius:.8em; background:transparent; font-weight:500}
-.b-btn.p{background:var(--ink); border-color:var(--ink); color:#fff}
-body.night .b-btn.p{background:var(--amber); border-color:var(--amber); color:#000}
-.b-btn.d{color:var(--bad); border-color:var(--bad)}
-.b-btn.g{border-color:var(--line)}
-.b-btn:disabled{opacity:.4}
-.b-acts{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.6em; margin-bottom:1.1em}
-.b-act{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.35em; min-height:4.8em; padding:.6em .3em; border:.12em solid var(--line); border-radius:1em; background:var(--card); font-weight:500}
-.b-act svg{width:1.7em; height:1.7em; color:var(--tc,var(--ink))}
-.b-act[data-t="breast"]{--tc:var(--t-breast)} .b-act[data-t="bottle"]{--tc:var(--t-bottle)} .b-act[data-t="pump"]{--tc:var(--t-pump)}
-.b-act[data-t="nappy"]{--tc:var(--t-nappy)} .b-act[data-t="sleep"]{--tc:var(--t-sleep)} .b-act[data-t="more"]{--tc:var(--t-other)}
-.b-act.on{border-color:currentColor; box-shadow:inset 0 0 0 .1em currentColor}
-.b-act:active, .b-btn:active, .b-chip:active{transform:scale(.97)}
+/* surfaces: white on the day canvas, a hairline at night */
+.b-run, .b-zz, .b-act, .b-cry, .b-card, .b-play, .b-counts, .b-rows, .b-ll, .b-vl, .b-help, .b-stat, .b-chart, .b-rh, .b-grp, .b-chip, .b-sq{background:var(--sf); box-shadow:var(--shadow)}
+body.night .b-run, body.night .b-zz, body.night .b-act, body.night .b-cry, body.night .b-card, body.night .b-play, body.night .b-counts, body.night .b-rows, body.night .b-ll,
+body.night .b-vl, body.night .b-help, body.night .b-stat, body.night .b-chart, body.night .b-rh, body.night .b-grp, body.night .b-chip, body.night .b-sq{box-shadow:inset 0 0 0 1px var(--hair)}
 
-.b-sh{display:flex; align-items:baseline; gap:.6em; margin:1.1em 0 .5em}
-.b-sh:first-child{margin-top:.2em}
-.b-sh h2{font-size:1.05em; font-weight:600}
-.b-sh span{margin-left:auto; font-size:.85em; text-align:right}
-.b-counts{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); border:.12em solid var(--line); border-radius:1em; overflow:hidden; background:var(--card)}
-.b-count{padding:.7em .3em; text-align:center; border-right:.1em solid var(--line)}
-.b-count:last-child{border-right:0}
-.b-count b{display:block; font-size:1.7em; font-weight:500; line-height:1.15; font-variant-numeric:tabular-nums}
-.b-count span{font-size:.78em}
-.b-count.met b{color:var(--good)}
-.b-count.low b{color:var(--warn)}
-.b-note{font-size:.78em; margin:.6em 0 0; line-height:1.5}
+/* running timers */
+.b-run{border-radius:var(--r2); margin-bottom:.8em; overflow:hidden}
+.b-rtop{display:flex; align-items:center; gap:.8em; padding:.85em 1em}
+.b-rwhat{font-size:.85em; color:var(--mute)}
+.b-rhead{font-family:var(--fd); font-size:1.15em; font-weight:600; line-height:1.2}
+.b-rel{font-family:var(--fd); font-size:1.9em; font-weight:500; line-height:1.1; font-variant-numeric:tabular-nums}
+.b-rbtns{margin-left:auto; display:flex; gap:.5em}
+.b-sw{display:flex; gap:.4em; padding:0 .6em .6em}
+.b-sw button{flex:1; padding:.6em 0; border:0; border-radius:.7em; background:var(--sf2); font-weight:600}
+.b-sw button[aria-pressed="true"]{background:var(--honey-t); color:var(--honey)}
+.b-sw span{font-variant-numeric:tabular-nums; font-weight:500; margin-left:.45em; opacity:.85}
 
-.b-list{list-style:none}
-.b-ti{display:flex; gap:.8em; width:100%; text-align:left; padding:.7em 0 .7em .8em; border:0; border-bottom:.1em solid var(--line); background:none; position:relative}
-.b-ti::before{content:""; position:absolute; left:0; top:.7em; bottom:.7em; width:.22em; border-radius:.1em; background:var(--rc,var(--ink-soft))}
-.b-ti[data-t="breast"]{--rc:var(--t-breast)} .b-ti[data-t="bottle"]{--rc:var(--t-bottle)} .b-ti[data-t="pump"]{--rc:var(--t-pump)}
-.b-ti[data-t="nappy"]{--rc:var(--t-nappy)} .b-ti[data-t="sleep"]{--rc:var(--t-sleep)}
-.b-tt{flex:none; width:4.8em; font-variant-numeric:tabular-nums}
-.b-tb{flex:1; min-width:0}
-.b-tb b{font-weight:500}
-.b-tb small{display:block; font-size:.85em; word-break:break-word}
-.b-live{font-size:.78em; font-weight:700; color:var(--t-breast); margin-left:.4em}
-.b-none{border:.1em dashed var(--line); border-radius:1em; padding:1.4em; text-align:center; color:var(--ink-soft)}
-body.night .b-none{color:var(--amber-dim)}
-
-.b-dn{display:flex; align-items:center; gap:.7em; margin-bottom:.8em}
-.b-dn > div{margin-right:auto}
-.b-dl{font-size:1.15em; font-weight:600}
-.b-sq{flex:none; width:2.9em; height:2.9em; border:.12em solid var(--line); border-radius:.8em; background:transparent; font-size:1.1em}
-.b-sq:disabled{opacity:.35}
-.b-wide{max-width:46em; margin:0 auto}
-.b-stats{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.6em; margin-bottom:1em}
-.b-stat{border:.12em solid var(--line); border-radius:1em; padding:.8em 1em; background:var(--card)}
-.b-stat b{display:block; font-size:1.6em; font-weight:500; line-height:1.2}
-.b-stat span{font-size:.85em}
-.b-charts{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.8em; margin-bottom:1em}
-.b-chart{border:.12em solid var(--line); border-radius:1em; padding:.9em 1em; background:var(--card)}
-.b-chart h2{font-size:1em; font-weight:600; margin-bottom:.6em}
-.b-bars{display:flex; align-items:flex-end; gap:.4em; height:7em}
-.b-bar{flex:1; min-width:0; height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center}
-.b-bar i{display:block; width:72%; min-height:.15em; background:var(--bc); border-radius:.2em .2em 0 0}
-.b-bar span{font-size:.72em; margin-top:.3em}
-.b-bar em{font-style:normal; font-size:.72em; margin-bottom:.15em}
-.b-bar.zero i{opacity:.25}
-.b-line{position:relative; height:7em; margin-top:.4em}
-.b-line svg{position:absolute; top:0; left:0; width:100%; height:100%; overflow:visible}
-.b-line b{position:absolute; width:.7em; height:.7em; margin:-.35em 0 0 -.35em; border-radius:50%; background:var(--t-nappy)}
-.b-cap{font-size:.78em; margin-top:.6em}
-
-.b-set{max-width:46em; margin:0 auto}
-.b-set h2{font-size:1.05em; font-weight:600; margin:1.3em 0 .5em}
-.b-set h2:first-child{margin-top:.2em}
-.b-field{margin-bottom:.9em}
-.b-field label{display:block; font-size:.85em; margin-bottom:.3em}
-.b-in{width:100%; padding:.55em .8em; min-height:2.8em; border:.12em solid var(--line); border-radius:.7em; background:transparent; margin:0}
-textarea.b-in{min-height:5.5em; line-height:1.45; resize:vertical}
-.b-r2{display:grid; grid-template-columns:1fr 1fr; gap:.8em}
-.b-hint{font-size:.82em; line-height:1.5; margin:.3em 0 .8em}
-.b-stack{display:flex; flex-wrap:wrap; gap:.6em; margin-bottom:.8em}
-.b-chips{display:flex; flex-wrap:wrap; gap:.5em; margin-bottom:.9em}
-.b-chip{padding:.5em 1.1em; min-height:2.6em; border:.12em solid var(--line); border-radius:999px; background:transparent}
-.b-chip[aria-pressed="true"]{border-color:currentColor; font-weight:700; box-shadow:inset 0 0 0 .1em currentColor}
-.b-ask{border:.12em solid var(--line); border-radius:1em; padding:.9em 1em; margin:.2em 0 1em; background:var(--card)}
-.b-ask p{margin-bottom:.5em}
-.b-ask .b-in{width:auto; min-width:10em; margin-right:.5em}
-.b-msg{font-size:.88em; margin:.2em 0 .8em; line-height:1.5}
-
-.b-scrim{position:fixed; top:0; right:0; bottom:0; left:0; z-index:24; background:rgba(0,0,0,.5); display:none}
-.b-scrim.open{display:block}
-.b-sheet{position:fixed; left:0; right:0; bottom:var(--kb,0px); z-index:25; max-width:34em; margin:0 auto; background:var(--paper); color:var(--ink); border-radius:1.2em 1.2em 0 0;
-  padding:.6em 1.3em 1.4em; max-height:calc(94vh - var(--kb,0px)); overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
-  transform:translateY(105%); visibility:hidden; transition:transform .2s ease, visibility 0s .2s; font-size:clamp(15px,2.35vmin,27px); line-height:1.35; -webkit-user-select:none; user-select:none}
-.b-sheet.open{transform:none; visibility:visible; transition:transform .2s ease}
-body.night .b-sheet{background:#000; color:var(--amber); border:.12em solid var(--line); border-bottom:0}
-.b-grab{width:2.6em; height:.28em; border-radius:.2em; background:var(--line); margin:0 auto .9em}
-.b-sheet h3{font-size:1.25em; font-weight:600; margin-bottom:.8em}
-.b-step{display:flex; align-items:center; gap:.8em; margin:.2em 0 .8em}
-.b-step .b-sq{width:3.2em; height:3.2em; border:.14em solid currentColor; font-size:1.2em}
-.b-val{flex:1; text-align:center; font-size:2.2em; font-weight:500; font-variant-numeric:tabular-nums}
-.b-val em{font-size:.45em; font-style:normal; margin-left:.2em}
-.b-sheet .b-row{display:flex; gap:.6em; margin-top:.4em}
-.b-sheet .b-row .b-btn{flex:1}
-
-@media (max-aspect-ratio: 1/1){
-  .baby, .b-sheet{font-size:clamp(15px,4.1vmin,22px)}
-  .b-head{padding:.7em 1em .3em; flex-wrap:nowrap; align-items:flex-start}
-  .b-who{flex:1 1 auto}
-  .b-name{font-size:1.3em}
-  .b-age{font-size:.8em; line-height:1.3}
-  .b-head .b-pill, .b-head .b-btn{flex:none; min-height:2.3em; padding:.3em .75em}
-  /* the tabs become an app bar along the bottom */
-  .b-tabs{order:3; gap:0; padding:.25em .3em max(.35em, env(safe-area-inset-bottom)); border-top:.1em solid var(--line); background:var(--bar)}
-  .b-tab{flex:1 1 0; flex-direction:column; gap:.15em; padding:.35em 0 .2em; min-height:3.4em; border:0; border-radius:.8em; font-size:.72em; justify-content:center}
-  .b-tab svg{width:1.75em; height:1.75em}
-  .b-tab[aria-current="page"]{background:transparent; color:var(--ink); font-weight:700}
-  .b-tab[aria-current="page"] svg{stroke-width:2.2}
-  .b-tab:not([aria-current="page"]){color:var(--ink-soft)}
-  body.night .b-tab[aria-current="page"]{background:transparent; color:var(--amber)}
-  body.on-baby .dots{display:none}
-  .b-body{order:2; padding:.4em 1em 2em}
-  .b-today{display:block}
-  .b-ht{font-size:3.6em}
-  .b-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .b-charts{grid-template-columns:minmax(0,1fr)}
-}
-
-/* ---------- Baby: the Sprouty side ---------- */
-.baby, .b-sheet{--t-leap:#7A5BB5; --t-leap-soft:rgba(122,91,181,.1); --t-sleep-soft:rgba(74,99,160,.1); --t-warn-soft:rgba(180,98,26,.12); --t-bad-soft:rgba(181,65,45,.1)}
-body.night .baby, body.night .b-sheet{--t-leap:var(--amber-dim); --t-leap-soft:transparent; --t-sleep-soft:transparent; --t-warn-soft:transparent; --t-bad-soft:transparent}
-.b-card{display:block; width:100%; text-align:left; border:.12em solid var(--line); border-radius:1em; padding:.85em 1em; background:var(--card); margin-bottom:.9em}
-.b-card > b{display:block; font-size:1.12em; font-weight:600; line-height:1.25}
-.b-card > span{display:block; margin-top:.25em}
-.b-card .b-soft{font-size:.9em; line-height:1.45}
-.b-wk{font-size:.8em; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:var(--t-leap)}
-.b-card > .b-wk{margin:0 0 .2em}
-.b-go{font-size:.9em; font-weight:600; color:var(--t-leap); margin-top:.5em !important}
-.b-leap{border-left:.35em solid var(--t-leap)}
-.b-leap.storm{background:linear-gradient(0deg,var(--t-leap-soft),var(--t-leap-soft)),var(--card)}
-.b-leap.soon{border-left-style:dashed}
-.b-sig{font-size:.88em; line-height:1.45; padding:.45em .7em; border-radius:.6em; background:var(--t-leap-soft); margin-top:.5em !important}
-.b-vaxc{border-left:.35em solid var(--t-nappy)}
-.b-vaxc .b-go{color:var(--t-nappy)}
-.b-vaxc.due{border-left-color:var(--warn)}
-.b-zz{display:flex; align-items:center; gap:.8em; border:.12em solid var(--line); border-radius:1em; padding:.7em .9em; margin-bottom:.9em; background:var(--card)}
+/* sleep: awake time against the usual awake time for the age */
+.b-zz{display:flex; flex-wrap:wrap; align-items:center; gap:.2em .8em; padding:.8em .9em; border-radius:var(--r2); margin-bottom:.9em}
 .b-zz > div{flex:1; min-width:0}
 .b-zz b{display:block; font-weight:600; line-height:1.25}
-.b-zz small{display:block; font-size:.86em; color:var(--ink-soft); line-height:1.35; margin-top:.1em}
-.b-zz .b-btn{flex:none; padding:.55em .9em; min-height:2.6em}
-.b-zi{flex:none; width:2.3em; height:2.3em; border-radius:50%; display:flex; align-items:center; justify-content:center; background:var(--t-sleep-soft); color:var(--t-sleep)}
-.b-zi svg{width:1.3em; height:1.3em}
-.b-zz.on{background:linear-gradient(0deg,var(--t-sleep-soft),var(--t-sleep-soft)),var(--card); border-color:var(--t-sleep)}
-.b-zz.due{border-color:var(--warn)}
+.b-zz small{display:block; font-size:.84em; color:var(--mute); line-height:1.35; margin-top:.1em}
+.b-zz .b-btn{flex:none; min-height:2.4em; padding:.45em .95em}
+.b-zi{flex:none; width:2.3em; height:2.3em; border-radius:50%; display:flex; align-items:center; justify-content:center; background:var(--slate-t); color:var(--slate)}
+.b-zi svg{width:1.2em; height:1.2em}
+.b-zbar{flex:1 0 100%; height:.3em; border-radius:999px; background:var(--track); overflow:hidden; margin-top:.6em}
+.b-zbar i{display:block; height:100%; border-radius:999px; background:var(--slate)}
+.b-zz.due .b-zbar i{background:var(--warn)}
 .b-zz.due b{color:var(--warn)}
-.b-acts .b-act[data-t="sleep"].on{color:var(--t-sleep)}
-.b-moods{display:flex; align-items:center; gap:.45em; margin:-.3em 0 .9em; flex-wrap:wrap}
-.b-moods > span{flex:1 1 100%; font-size:.85em}
-.b-mood{flex:1 1 0; display:flex; flex-direction:column; align-items:center; gap:.15em; padding:.45em .2em; min-height:3.6em; border:.12em solid var(--line); border-radius:.9em; background:var(--card); color:var(--ink-soft)}
-.b-mood svg{width:1.6em; height:1.6em}
-.b-mood small{font-size:.78em}
-.b-mood.on{color:var(--ink); border-color:currentColor; box-shadow:inset 0 0 0 .1em currentColor}
-.b-moods.big{margin:.2em 0 .9em}
-.b-cry{display:flex; align-items:center; justify-content:center; gap:.6em; width:100%; padding:.75em 1em; min-height:3em; border:.12em solid var(--line); border-radius:1em; background:var(--card); font-weight:500; margin-bottom:1em}
-.b-cry svg{width:1.4em; height:1.4em; color:var(--t-other)}
-.b-play{border:.12em solid var(--line); border-radius:1em; overflow:hidden; background:var(--card); margin-bottom:.9em}
-.b-pi{display:flex; gap:.8em; width:100%; text-align:left; padding:.75em .9em; border:0; border-bottom:.1em solid var(--line); background:none; align-items:flex-start}
-.b-pi:last-child{border-bottom:0}
-.b-pi i{flex:none; width:1.5em; height:1.5em; border-radius:50%; border:.14em solid var(--line); display:flex; align-items:center; justify-content:center; font-style:normal; font-weight:700; font-size:.95em; margin-top:.05em}
-.b-pi.done i{background:var(--t-nappy); border-color:var(--t-nappy); color:#fff}
-.b-pi.done b{text-decoration:line-through; text-decoration-color:var(--ink-soft); color:var(--ink-soft)}
-.b-pi b{display:block; font-weight:500}
-.b-pi small{display:block; font-size:.85em; color:var(--ink-soft); line-height:1.4; margin-top:.1em}
-.b-cheer{font-size:.95em; font-style:italic; color:var(--ink-soft); text-align:center; margin:.2em .5em 1.1em; line-height:1.45}
-.b-basis{margin:.2em 0 .6em}
-.b-basis .b-soft{font-size:.85em}
-.b-basis .b-chips{margin:.3em 0 0}
+.b-zz.on{background:var(--slate-t); box-shadow:none}
+.b-zz.on .b-zi{background:var(--slate); color:#fff}
+body.night .b-zz.on .b-zi{color:#000}
+
+/* quick log */
+.b-acts{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.6em; margin-bottom:1em}
+.b-act{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.45em; min-height:5.6em; padding:.7em .3em; border:0; border-radius:var(--r2); font-weight:600; font-size:.95em}
+.b-ic{width:2.45em; height:2.45em; border-radius:50%; display:flex; align-items:center; justify-content:center; background:var(--tt); color:var(--tc)}
+.b-ic svg{width:1.3em; height:1.3em}
+.b-act[data-t="breast"]{--tc:var(--honey); --tt:var(--honey-t)} .b-act[data-t="bottle"]{--tc:var(--sky); --tt:var(--sky-t)} .b-act[data-t="pump"]{--tc:var(--plum); --tt:var(--plum-t)}
+.b-act[data-t="nappy"]{--tc:var(--sage); --tt:var(--sage-t)} .b-act[data-t="sleep"]{--tc:var(--slate); --tt:var(--slate-t)} .b-act[data-t="more"]{--tc:var(--mute); --tt:var(--sf2)}
+body.night .b-act.on, .b-act.on{background:var(--tt); box-shadow:inset 0 0 0 2px var(--tc); color:var(--tc)}
+.b-act.on .b-ic{background:var(--tc); color:#fff}
+body.night .b-act.on .b-ic{color:#000}
+.b-act:active, .b-btn:active, .b-chip:active, .b-mood:active, .b-pi:active, .b-ti:active, .b-cry:active, .b-card:active, .b-lli:active, .b-vi:active, .b-sq:active{transform:scale(.98)}
+
+/* mood */
+.b-moods{display:flex; align-items:center; gap:.3em; margin:0 0 1em}
+.b-moods > span{flex:1 1 auto; font-size:.9em; color:var(--mute)}
+.b-mood{flex:none; display:flex; flex-direction:column; align-items:center; gap:.1em; width:3.7em; padding:.35em 0; border:0; border-radius:.9em; background:transparent; color:var(--mute)}
+.b-mood svg{width:1.7em; height:1.7em}
+.b-mood small{font-size:.7em; font-weight:600}
+.b-mood.on{background:var(--sf); color:var(--ink); box-shadow:var(--shadow)}
+body.night .b-mood.on{box-shadow:inset 0 0 0 1px var(--ink)}
+.b-moods.big{justify-content:space-between; gap:.5em; margin:.4em 0 1em}
+.b-moods.big .b-mood{width:auto; flex:1; padding:.6em 0; background:var(--sf2)}
+.b-moods.big .b-mood.on{background:var(--ink); color:var(--sf)}
+
+/* a row that leads somewhere */
+.b-cry{display:flex; align-items:center; gap:.75em; width:100%; padding:.75em .9em; border:0; border-radius:var(--r2); text-align:left; font-weight:600; margin-bottom:1em}
+.b-cry > svg:first-child{flex:none; width:2.3em; height:2.3em; padding:.45em; border-radius:50%; background:var(--rose-t); color:var(--rose)}
+.b-cry span{flex:1}
+.b-chev{flex:none; width:1.1em; height:1.1em; color:var(--faint); margin-left:auto}
+
+/* cards: the leap, vaccines due, a temperature, the week */
+.b-card{display:block; width:100%; text-align:left; border:0; border-radius:var(--r2); padding:1em 1.05em; margin-bottom:.9em; color:inherit}
+.b-card > b{display:block; font-size:1.2em; font-weight:600; line-height:1.2}
+.b-card > span{display:block; margin-top:.3em}
+.b-card .b-soft{font-size:.9em; line-height:1.45}
+.b-lh{display:flex !important; align-items:flex-start; gap:.6em; margin:0 !important}
+.b-lh b{flex:1; font-size:1.2em; font-weight:600; line-height:1.2}
+.b-lh em{flex:none; font-style:normal; font-size:.78em; font-weight:600; color:var(--lav); background:var(--lav-t); padding:.25em .7em; border-radius:999px; margin-top:.1em}
+.b-go{display:flex !important; align-items:center; gap:.25em; font-size:.9em; font-weight:600; color:var(--lav); margin-top:.75em !important}
+.b-go svg{width:1em; height:1em}
+.b-leap{background:var(--lav-t); box-shadow:none}
+.b-leap .b-lh em{background:var(--sf)}
+.b-leap.calm{background:var(--sf); box-shadow:var(--shadow)}
+.b-leap.calm .b-lh em{background:var(--lav-t)}
+body.night .b-leap{box-shadow:inset 0 0 0 1px var(--hair)}
+.b-leap.storm, body.night .b-leap.storm{box-shadow:inset 0 0 0 2px var(--lav)}
+.b-lt{position:relative; height:.45em; border-radius:999px; background:rgba(116,89,180,.18); margin:.85em 0 .3em !important; overflow:hidden}
+body.night .b-lt{background:var(--sf2)}
+.b-lt i{position:absolute; top:0; bottom:0; left:0; border-radius:999px; background:var(--lav)}
+.b-ltl{display:flex !important; justify-content:space-between; font-size:.75em; color:var(--mute); margin-top:0 !important}
+.b-sig{font-size:.88em; line-height:1.45; padding:.55em .75em; border-radius:.8em; background:var(--sf); margin-top:.75em !important}
+.b-leap.calm .b-sig, .b-sheet .b-sig{background:var(--lav-t)}
+.b-vaxc{display:flex; align-items:flex-start; gap:.85em; background:var(--sage-t); box-shadow:none}
+.b-vaxc > svg{flex:none; width:2.3em; height:2.3em; padding:.45em; border-radius:50%; background:var(--sf); color:var(--sage)}
+.b-vaxc > span{flex:1; min-width:0; margin:0 !important}
+.b-vaxc b{display:block; font-family:var(--fd); font-size:1.05em; font-weight:600; line-height:1.25}
+.b-vaxc small{display:block; font-size:.84em; color:var(--mute); line-height:1.35; margin-top:.1em}
+.b-vaxc .b-go{color:var(--sage); margin-top:.55em !important}
+.b-vaxc.due{background:var(--warn-t)}
+.b-vaxc.due > svg, .b-vaxc.due .b-go{color:var(--warn)}
+.b-week p{margin:.5em 0 .7em; line-height:1.5}
+.b-week dl{margin:0; border-top:1px solid var(--hair); padding-top:.2em}
+.b-week dt{font-size:.82em; font-weight:600; color:var(--lav); margin-top:.7em}
+.b-week dd{margin:.1em 0 0; line-height:1.45}
+
+/* play today: a list you tick off */
+.b-play{border-radius:var(--r2); overflow:hidden; margin-bottom:.9em}
+.b-pi{display:flex; gap:.8em; width:100%; text-align:left; padding:.8em .95em; border:0; background:none; align-items:flex-start; position:relative}
+.b-pi + .b-pi::before{content:""; position:absolute; top:0; left:3.15em; right:0; border-top:1px solid var(--hair)}
+.b-pi i{flex:none; width:1.5em; height:1.5em; border-radius:50%; box-shadow:inset 0 0 0 2px var(--hair); display:flex; align-items:center; justify-content:center; font-style:normal; font-weight:700; font-size:.9em; margin-top:.1em; color:#fff}
+body.night .b-pi i{color:#000}
+.b-pi.done i{background:var(--sage); box-shadow:none}
+.b-pi b{display:block; font-weight:600}
+.b-pi.done b{color:var(--mute); text-decoration:line-through; text-decoration-thickness:1px}
+.b-pi b em{display:inline-block; font-style:normal; font-size:.72em; font-weight:600; color:var(--lav); background:var(--lav-t); padding:.12em .55em; border-radius:999px; margin-left:.45em; vertical-align:.12em}
+.b-pi small{display:block; font-size:.86em; color:var(--mute); line-height:1.4; margin-top:.15em}
+.b-cheer{display:flex; gap:.6em; align-items:flex-start; font-size:.92em; color:var(--mute); line-height:1.45; margin:.2em .2em 1.2em}
+.b-cheer svg{flex:none; width:1.15em; height:1.15em; color:var(--rose); margin-top:.12em}
+
+/* the last 24 hours */
+.b-counts{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); border-radius:var(--r2); overflow:hidden}
+.b-count{padding:.85em .3em .75em; text-align:center; position:relative}
+.b-count + .b-count::before{content:""; position:absolute; top:.9em; bottom:.9em; left:0; border-left:1px solid var(--hair)}
+.b-count b{display:block; font-size:1.65em; font-weight:500; line-height:1.1; font-variant-numeric:tabular-nums}
+.b-count span{font-size:.8em; color:var(--mute)}
+.b-count.met b{color:var(--good)}
+.b-count.low b{color:var(--warn)}
+.b-note{font-size:.8em; margin:.6em .2em 0; line-height:1.5}
+
+/* the day's entries, as a timeline */
+.b-list{list-style:none}
+.b-ti{display:flex; gap:.75em; width:100%; text-align:left; padding:.5em 0; border:0; background:none; align-items:flex-start; color:inherit; overflow:visible}
+.b-tt{flex:none; width:4.7em; font-size:.86em; color:var(--mute); font-variant-numeric:tabular-nums; padding-top:.15em; text-align:right; white-space:nowrap}
+.b-dot{flex:none; position:relative; width:.8em; align-self:stretch}
+.b-dot::before{content:""; position:absolute; left:.1em; top:.45em; width:.6em; height:.6em; border-radius:50%; background:var(--rc,var(--faint)); box-shadow:0 0 0 .22em var(--bg)}
+.b-dot::after{content:""; position:absolute; left:.36em; top:1.2em; bottom:-1.5em; width:2px; border-radius:1px; background:var(--hair)}
+.b-list li:last-child .b-dot::after{display:none}
+.b-ti[data-t="breast"]{--rc:var(--honey)} .b-ti[data-t="bottle"]{--rc:var(--sky)} .b-ti[data-t="pump"]{--rc:var(--plum)}
+.b-ti[data-t="nappy"]{--rc:var(--sage)} .b-ti[data-t="sleep"]{--rc:var(--slate)} .b-ti[data-t="first"], .b-ti[data-t="mood"], .b-ti[data-t="growth"]{--rc:var(--lav)}
+.b-ti[data-t="temp"], .b-ti[data-t="med"], .b-ti[data-t="vax"]{--rc:var(--rose)}
+.b-tb{flex:1; min-width:0; padding-bottom:.3em}
+.b-tb b{font-weight:600}
+.b-tb small{display:block; font-size:.86em; color:var(--mute); word-break:break-word; line-height:1.35}
+.b-by{flex:none; max-width:7.5em; font-size:.78em; color:var(--faint); padding-top:.2em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.b-live{font-size:.72em; font-weight:700; color:var(--honey); margin-left:.5em; padding:.12em .55em; border-radius:999px; background:var(--honey-t); vertical-align:.1em}
+.b-none{border-radius:var(--r2); padding:1.2em; text-align:center; color:var(--mute); border:1.5px dashed rgba(27,36,51,.15)}
+body.night .b-none{border-color:var(--hair)}
+/* grouped rows (short reads, coming up, reminders): no timeline */
+.b-rows, .b-ll, .b-vl, .b-help{list-style:none; border-radius:var(--r2); overflow:hidden; margin-bottom:.9em}
+.b-rows li + li, .b-ll li + li, .b-vl li + li, .b-help li + li{border-top:1px solid var(--hair)}
+.b-rows .b-ti{padding:.8em .95em; align-items:center}
+.b-rows .b-tt{width:auto; min-width:4.5em; text-align:left; padding-top:0; color:var(--lav); font-weight:600}
+.b-rows .b-tb{padding-bottom:0}
+.b-rows .b-btn{min-height:2.3em; padding:.35em .8em}
+
+/* prompts */
+.b-ask{border-radius:var(--r2); padding:1em 1.05em; margin:.2em 0 1em; background:var(--honey-t)}
+.b-ask p{margin-bottom:.5em}
+.b-ask p b{font-family:var(--fd); font-size:1.15em; font-weight:600}
+.baby .b-ask .b-in{background:var(--sf)}
+.baby .b-ask > .b-in{width:auto; min-width:10em; margin:0 .5em .5em 0}
+body.night .b-ask{box-shadow:inset 0 0 0 1px var(--hair)}
+
+/* buttons, chips and fields */
+.b-btn{display:inline-flex; align-items:center; justify-content:center; gap:.45em; padding:.65em 1.15em; min-height:2.9em; border:0; border-radius:var(--r1); background:var(--sf); box-shadow:var(--shadow); font-weight:600; color:var(--ink); text-decoration:none}
+.b-grp .b-btn, .b-zz .b-btn, .b-run .b-btn, .b-sheet .b-btn, .b-ask .b-btn, .b-rows .b-btn{background:var(--sf2); box-shadow:none}
+.b-btn.p{background:var(--primary); color:var(--on-primary); box-shadow:none}
+.b-btn.d{background:var(--rose-t); color:var(--rose); box-shadow:none}
+.b-btn.g{background:transparent; box-shadow:inset 0 0 0 1.5px var(--hair)}
+.b-btn:disabled{opacity:.4}
+body.night .b-btn{box-shadow:inset 0 0 0 1px var(--hair)}
+body.night .b-btn.p{box-shadow:none}
+.b-btn svg{width:1.25em; height:1.25em; flex:none}
+.b-stack{display:flex; flex-wrap:wrap; gap:.5em; margin-bottom:.8em}
+.b-chips{display:flex; flex-wrap:wrap; gap:.4em; margin-bottom:.9em}
+.b-chip{padding:.5em 1em; min-height:2.5em; border:0; border-radius:999px; font-weight:500}
+.b-chip[aria-pressed="true"]{background:var(--ink); color:var(--sf); box-shadow:none; font-weight:600}
+body.night .b-chip[aria-pressed="true"]{color:#000; box-shadow:none}
 .b-chip:disabled{opacity:.4}
-.b-tl{margin:.2em 0 .8em}
-.b-tl svg{display:block; width:100%; height:2.4em}
-.b-tlb{fill:var(--line)}
-.b-tls{fill:var(--t-leap); opacity:.75}
-.b-tls.c{opacity:.4}
-.b-tln{fill:var(--ink)}
-.b-tll{display:flex; justify-content:space-between; font-size:.75em; color:var(--ink-soft); margin-top:.2em}
-.b-ll{list-style:none; margin-bottom:.6em}
-.b-lli{display:flex; gap:.8em; width:100%; align-items:center; text-align:left; padding:.55em 0; border:0; border-bottom:.1em solid var(--line); background:none}
-.b-lln{flex:none; width:2em; height:2em; border-radius:50%; display:flex; align-items:center; justify-content:center; border:.14em solid var(--t-leap); color:var(--t-leap); font-weight:600; font-size:.9em}
-.b-lli b{display:block; font-weight:500}
-.b-lli small{display:block; font-size:.85em; color:var(--ink-soft)}
-.b-lli.now .b-lln{background:var(--t-leap); color:#fff}
-.b-lli.now b{font-weight:700}
-.b-lli.past{opacity:.55}
-.b-lli.c .b-lln{border-style:dashed}
-.b-week p{margin:.35em 0 .5em; line-height:1.45}
-.b-week dl{margin:0}
-.b-week dt{font-size:.8em; font-weight:600; color:var(--ink-soft); margin-top:.55em}
-.b-week dd{margin:.1em 0 0; line-height:1.4}
-.b-gl{margin:.2em 0 .6em}
-.b-gl b{font-size:1.3em; font-weight:600; margin-right:.2em}
-.b-gch{position:relative; height:13em; margin:.3em 1.6em .2em 0}
-.b-gch svg{position:absolute; top:0; left:0; width:100%; height:100%; overflow:visible}
-.b-gc{fill:none; stroke:var(--line); stroke-width:1.4}
-.b-gc.p50{stroke:var(--ink-soft); stroke-width:1.6}
-.b-gc.p3, .b-gc.p97{stroke-dasharray:4 3}
-.b-gm{fill:none; stroke:var(--t-nappy); stroke-width:2.4; stroke-linejoin:round; stroke-linecap:round}
-.b-gt{fill:var(--t-leap); opacity:.5}
-.b-gch b{position:absolute; width:.7em; height:.7em; margin:-.35em 0 0 -.35em; border-radius:50%; background:var(--t-nappy); border:.12em solid var(--card)}
-.b-gch em{position:absolute; right:-1.7em; font-style:normal; font-size:.7em; color:var(--ink-soft); transform:translateY(-50%)}
-.b-gx{display:flex; justify-content:space-between; font-size:.75em; color:var(--ink-soft); margin:0 1.6em 0 8%}
-.b-vl{list-style:none; border:.12em solid var(--line); border-radius:1em; overflow:hidden; background:var(--card); margin-bottom:.8em}
-.b-vi{display:flex; gap:.8em; width:100%; text-align:left; align-items:center; padding:.7em .9em; border:0; border-bottom:.1em solid var(--line); background:none}
-.b-vl li:last-child .b-vi{border-bottom:0}
-.b-vi > span{flex:1; min-width:0}
-.b-vi b{display:block; font-weight:500}
-.b-vi small{display:block; font-size:.82em; color:var(--ink-soft); line-height:1.35}
-.b-vi em{flex:none; font-style:normal; font-size:.82em; font-weight:600; padding:.25em .6em; border-radius:999px; border:.1em solid var(--line); color:var(--ink-soft)}
-.b-vi.done em{color:var(--good); border-color:var(--good)}
-.b-vi.due em{color:var(--warn); border-color:var(--warn)}
-.b-vi.late em{color:var(--bad); border-color:var(--bad)}
-.b-temp b{font-size:1.6em}
-.b-temp.fever, .b-temp.low{border-color:var(--warn); background:linear-gradient(0deg,var(--t-warn-soft),var(--t-warn-soft)),var(--card)}
-.b-temp.urgent{border-color:var(--bad); background:linear-gradient(0deg,var(--t-bad-soft),var(--t-bad-soft)),var(--card)}
-.b-temp.urgent b, .b-temp.urgent span{color:var(--bad)}
-.b-help{list-style:none; border:.12em solid var(--line); border-radius:1em; overflow:hidden; background:var(--card); margin-bottom:.8em}
-.b-help a{display:flex; justify-content:space-between; gap:1em; padding:.7em .9em; color:inherit; text-decoration:none; border-bottom:.1em solid var(--line)}
-.b-help li:last-child a{border-bottom:0}
-.b-help b{font-weight:600; white-space:nowrap; color:var(--t-bottle)}
-.b-rh{border:.12em solid var(--line); border-radius:1em; padding:.8em .9em .6em; background:var(--card); margin-bottom:1em}
-.b-rr{display:flex; align-items:center; gap:.6em; margin-bottom:.35em}
-.b-rr > span{flex:none; width:2.4em; font-size:.8em; color:var(--ink-soft)}
-.b-rl{position:relative; flex:1; height:1.3em; background:var(--wash); border-radius:.3em; overflow:hidden}
+.b-chips.big .b-chip{flex:1; min-height:3.6em; font-size:1.05em; font-weight:600}
+.b-grp .b-chip, .b-ask .b-chip{background:var(--sf2); box-shadow:none}
+.b-ask .b-chip{background:var(--sf)}
+.b-grp .b-chip[aria-pressed="true"], .b-ask .b-chip[aria-pressed="true"]{background:var(--ink)}
+.b-field{margin-bottom:.95em}
+.b-field label{display:block; font-size:.85em; color:var(--mute); margin-bottom:.35em}
+.b-field label.b-btn{display:inline-flex; color:var(--ink); font-size:1em; margin-bottom:0}
+.baby .b-in, .b-sheet .b-in{width:100%; min-width:0; font-size:max(16px,1em); padding:.6em .85em; min-height:2.9em; border:1px solid var(--hair); border-radius:var(--r1); background:var(--sf2); margin:0; outline:none; -webkit-appearance:none; appearance:none}
+.baby .b-in:focus, .b-sheet .b-in:focus{border-color:var(--honey); box-shadow:0 0 0 3px var(--honey-t)}
+textarea.b-in{min-height:5.5em; line-height:1.45; resize:vertical}
+.b-r2{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:.8em}
+.b-hint{font-size:.85em; line-height:1.5; margin:.3em 0 .9em}
+.b-msg{font-size:.9em; margin:.2em 0 .8em; line-height:1.5}
+.b-sq{flex:none; width:2.9em; height:2.9em; padding:0; border:0; border-radius:var(--r1); font-size:1.15em; font-weight:600; display:inline-flex; align-items:center; justify-content:center}
+.b-sq svg{width:1.1em; height:1.1em}
+.b-sq:disabled{opacity:.35}
+
+/* History */
+.b-dn{display:flex; align-items:center; gap:.5em; margin-bottom:.9em}
+.b-dn > div{margin-right:auto; min-width:0}
+.b-dl{font-size:1.3em; font-weight:600}
+.b-stats{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.6em; margin-bottom:1em}
+.b-stat{border-radius:var(--r2); padding:.85em 1em}
+.b-stat b{display:block; font-size:1.45em; font-weight:500; line-height:1.2}
+.b-stat span{font-size:.82em; color:var(--mute); line-height:1.3; display:block; margin-top:.15em}
+.b-charts{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.7em; margin-bottom:1em}
+.b-chart{border-radius:var(--r2); padding:.95em 1.05em}
+.b-chart h2{font-family:var(--fd); font-size:1.02em; font-weight:600; margin-bottom:.7em}
+.b-bars{display:flex; align-items:flex-end; gap:.45em; height:7em}
+.b-bar{flex:1; min-width:0; height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center}
+.b-bar i{display:block; width:70%; min-height:.15em; background:var(--bc); border-radius:.35em .35em .1em .1em}
+.b-bar span{font-size:.72em; color:var(--mute); margin-top:.35em}
+.b-bar em{font-style:normal; font-size:.72em; color:var(--mute); margin-bottom:.2em; font-variant-numeric:tabular-nums}
+.b-bar.zero i{opacity:.25}
+.b-cap{font-size:.8em; margin-top:.6em; line-height:1.45}
+.b-rh{border-radius:var(--r2); padding:.95em 1em .7em; margin-bottom:1em}
+.b-rr{display:flex; align-items:center; gap:.6em; margin-bottom:.4em}
+.b-rr > span{flex:none; width:2.4em; font-size:.8em; color:var(--mute)}
+.b-rl{position:relative; flex:1; height:1.35em; background:var(--sf2); border-radius:.45em; overflow:hidden}
 .b-rl i{position:absolute; top:0; bottom:0}
-.b-rl i.s{background:var(--t-sleep); opacity:.55}
-.b-rl i.f{width:.2em; margin-left:-.1em; background:var(--t-breast)}
-.b-rl i.n{top:35%; bottom:35%; width:.3em; margin-left:-.15em; border-radius:50%; background:var(--t-nappy)}
-.b-rx{position:relative; flex:1; display:flex; justify-content:space-between; font-size:.7em; color:var(--ink-soft)}
+.b-rl i.s{background:var(--slate); opacity:.5}
+.b-rl i.f{width:.2em; margin-left:-.1em; background:var(--honey)}
+.b-rl i.n{top:35%; bottom:35%; width:.32em; margin-left:-.16em; border-radius:50%; background:var(--sage)}
+.b-rx{position:relative; flex:1; display:flex; justify-content:space-between; font-size:.7em; color:var(--mute)}
 .b-rx em{font-style:normal}
-.b-rh .b-cap i{display:inline-block; width:.8em; height:.8em; border-radius:.2em; margin:0 .25em 0 .8em; vertical-align:-.05em}
+.b-rh .b-cap i{display:inline-block; width:.8em; height:.8em; border-radius:.2em; margin:0 .3em 0 .9em; vertical-align:-.05em}
 .b-rh .b-cap i:first-child{margin-left:0}
-.b-rh .b-cap i.s{background:var(--t-sleep); opacity:.55} .b-rh .b-cap i.f{background:var(--t-breast)} .b-rh .b-cap i.n{background:var(--t-nappy); border-radius:50%}
-.b-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
-.b-wide.x{max-width:none}
-.b-grid{display:grid; grid-template-columns:1fr 1fr; gap:.6em; margin-bottom:.8em}
-.b-sheet h4{font-size:1em; font-weight:600; margin:1em 0 .3em}
-.b-sheet p{line-height:1.5; margin-bottom:.6em}
-.b-sheet a{color:inherit}
-.b-ul{margin:0 0 .6em 1.2em; line-height:1.45}
-.b-ul li{margin-bottom:.2em}
-.b-cl{list-style:none; margin-bottom:.6em}
-.b-cl li{border:.12em solid var(--line); border-radius:.9em; padding:.6em .8em; margin-bottom:.5em}
-.b-cl b{display:block; font-weight:600}
-.b-cl span{display:block; font-size:.92em; margin-top:.1em}
-.b-cl small{display:block; font-size:.85em; color:var(--ink-soft); line-height:1.4; margin-top:.2em}
-.b-cl li.s3{border-color:var(--warn); background:var(--t-warn-soft)}
-.b-cl li.s2{border-color:var(--warn)}
-.b-cl li.s0{opacity:.7}
-.b-fph{margin:.2em 0 .8em; border-radius:1em; overflow:hidden; min-height:3em; display:flex; align-items:center; justify-content:center; background:var(--wash)}
+.b-rh .b-cap i.s{background:var(--slate); opacity:.5} .b-rh .b-cap i.f{background:var(--honey)} .b-rh .b-cap i.n{background:var(--sage); border-radius:50%}
+
+/* Leaps tab */
+.b-basis{margin:.1em 0 .9em}
+.b-basis .b-soft{font-size:.85em; display:block; margin-bottom:.4em}
+.b-basis .b-chips{margin:0}
+.b-tl{margin:.2em 0 .9em}
+.b-tl svg{display:block; width:100%; height:2.2em}
+.b-tlb{fill:var(--track)}
+.b-tls{fill:var(--lav); opacity:.6}
+.b-tls.c{opacity:.3}
+.b-tln{fill:var(--ink)}
+.b-tll{display:flex; justify-content:space-between; font-size:.75em; color:var(--mute); margin-top:.25em}
+.b-lli{display:flex; gap:.85em; width:100%; align-items:center; text-align:left; padding:.7em .95em; border:0; background:none; color:inherit}
+.b-lln{flex:none; width:2.1em; height:2.1em; border-radius:50%; display:flex; align-items:center; justify-content:center; background:var(--lav-t); color:var(--lav); font-weight:600; font-size:.95em}
+.b-lli b{display:block; font-weight:600}
+.b-lli small{display:block; font-size:.84em; color:var(--mute)}
+.b-lli > span:nth-child(2){flex:1; min-width:0}
+.b-lli.now{background:var(--lav-t)}
+.b-lli.now .b-lln{background:var(--lav); color:#fff}
+body.night .b-lli.now .b-lln{color:#000}
+.b-lli.past .b-lln, .b-lli.past b{opacity:.5}
+.b-lli.c .b-lln{background:transparent; box-shadow:inset 0 0 0 2px var(--lav-t)}
+
+/* Health */
+.b-gl{margin:.3em 0 .7em}
+.b-gl b{font-size:1.5em; font-weight:600; margin-right:.25em}
+.b-gch{position:relative; height:13em; margin:.2em 1.8em .2em 0}
+.b-gch svg{position:absolute; top:0; left:0; width:100%; height:100%; overflow:visible}
+.b-gc{fill:none; stroke:var(--hair); stroke-width:1.5}
+.b-gc.p50{stroke:var(--faint); stroke-width:1.6}
+.b-gc.p3, .b-gc.p97{stroke-dasharray:4 3}
+.b-gm{fill:none; stroke:var(--sage); stroke-width:2.6; stroke-linejoin:round; stroke-linecap:round}
+.b-gt{fill:var(--lav); opacity:.4}
+.b-gch b{position:absolute; width:.75em; height:.75em; margin:-.375em 0 0 -.375em; border-radius:50%; background:var(--sage); box-shadow:0 0 0 .18em var(--sf)}
+.b-gch em{position:absolute; right:-1.8em; font-style:normal; font-size:.7em; color:var(--mute); transform:translateY(-50%)}
+.b-gx{display:flex; justify-content:space-between; font-size:.75em; color:var(--mute); margin:0 1.8em 0 8%}
+.b-vi{display:flex; gap:.8em; width:100%; text-align:left; align-items:center; padding:.8em .95em; border:0; background:none; color:inherit}
+.b-vi > span{flex:1; min-width:0}
+.b-vi b{display:block; font-weight:600}
+.b-vi small{display:block; font-size:.82em; color:var(--mute); line-height:1.35}
+.b-vi em{flex:none; font-style:normal; font-size:.8em; font-weight:600; padding:.3em .7em; border-radius:999px; background:var(--sf2); color:var(--mute)}
+.b-vi.done em{color:var(--sage); background:var(--sage-t)}
+.b-vi.due em{color:var(--warn); background:var(--warn-t)}
+.b-vi.late em{color:var(--rose); background:var(--rose-t)}
+.b-temp b{display:block; font-size:1.7em; font-weight:600}
+.b-temp.fever, .b-temp.low{background:var(--warn-t); box-shadow:none}
+.b-temp.urgent{background:var(--rose-t); box-shadow:inset 0 0 0 2px var(--rose)}
+.b-temp.urgent b, .b-temp.urgent span{color:var(--rose)}
+.b-help a{display:flex; justify-content:space-between; align-items:center; gap:1em; padding:.8em .95em; color:inherit; text-decoration:none}
+.b-help b{font-weight:600; white-space:nowrap; color:var(--sky); font-variant-numeric:tabular-nums}
+
+/* Settings: grouped like a phone's own settings */
+.b-set{max-width:40em; margin:0 auto}
+.b-set h2{font-size:1.1em; font-weight:600; margin:1.7em .1em .55em}
+.b-set h2:first-child{margin-top:.3em}
+.b-grp{border-radius:var(--r2); padding:1em 1.05em}
+.b-grp > :last-child, .b-grp > .b-field:last-child > :last-child{margin-bottom:0}
+.b-gap{display:flex; align-items:center; gap:.8em; max-width:24em}
+.b-gap .b-sq{background:var(--sf2); box-shadow:none}
+.b-gv{flex:1; text-align:center; font-weight:600; font-size:1.1em}
+.b-ver{text-align:center; margin-top:1.4em}
+
+/* sheets */
+.b-scrim{position:fixed; top:0; right:0; bottom:0; left:0; z-index:40; background:rgba(12,17,26,.42); display:none; animation:bscrim .22s ease-out}
+.b-scrim.open{display:block}
+@keyframes bscrim{from{opacity:0}}
+body.night .b-scrim{background:rgba(0,0,0,.72)}
+.b-sheet{position:fixed; left:0; right:0; bottom:var(--kb,0px); z-index:41; max-width:34em; margin:0 auto; background:var(--sf); color:var(--ink); border-radius:1.5em 1.5em 0 0;
+  padding:.6em 1.35em max(1.4em, env(safe-area-inset-bottom, 0px)); max-height:calc(92vh - var(--kb,0px)); overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
+  transform:translateY(105%); visibility:hidden; transition:transform .28s cubic-bezier(.2,.8,.2,1), visibility 0s .28s;
+  font-family:var(--ft); font-size:clamp(15px,2.2vmin,24px); line-height:1.45; -webkit-user-select:none; user-select:none; box-shadow:0 -10px 34px rgba(12,17,26,.16)}
+.b-sheet.open{transform:none; visibility:visible; transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+body.night .b-sheet{box-shadow:none; border:1px solid var(--hair); border-bottom:0}
+.b-grab{width:2.6em; height:.3em; border-radius:.2em; background:var(--hair); margin:0 auto 1em}
+.b-sheet h3{font-size:1.35em; font-weight:600; line-height:1.2; margin-bottom:.7em}
+.b-sheet h4{font-family:var(--fd); font-size:1.02em; font-weight:600; margin:1.1em 0 .35em}
+.b-sheet p{line-height:1.5; margin-bottom:.65em}
+.b-sheet a{color:var(--sky)}
+.b-sheet .b-card, .b-sheet .b-chip, .b-sheet .b-sq{box-shadow:none}
+.b-sheet .b-week{padding:0; background:none}
+.b-sheet .b-chip{background:var(--sf2)}
+.b-sheet .b-chip[aria-pressed="true"]{background:var(--ink)}
+body.night .b-sheet .b-chip, body.night .b-sheet .b-sq{box-shadow:inset 0 0 0 1px var(--hair)}
+.b-step{display:flex; align-items:center; gap:.8em; margin:.2em 0 .9em}
+.b-step .b-sq{width:3.3em; height:3.3em; font-size:1.3em; background:var(--sf2)}
+.b-val{flex:1; text-align:center; font-size:2.4em; font-weight:500; font-variant-numeric:tabular-nums}
+.b-val em{font-size:.42em; font-style:normal; color:var(--mute); margin-left:.25em}
+.b-sheet .b-row{display:flex; gap:.6em; margin-top:.5em}
+.b-sheet .b-row .b-btn{flex:1}
+.b-grid{display:grid; grid-template-columns:1fr 1fr; gap:.55em; margin-bottom:.8em}
+.b-grid .b-btn{justify-content:flex-start; min-height:3.3em; text-align:left}
+.b-grid .b-btn svg{color:var(--mute)}
+.b-ul{margin:0 0 .7em 1.2em; line-height:1.5}
+.b-ul li{margin-bottom:.25em}
+.b-cl{list-style:none; margin-bottom:.7em}
+.b-cl li{border-radius:var(--r1); padding:.7em .85em; margin-bottom:.5em; background:var(--sf2)}
+.b-cl b{display:block; font-family:var(--fd); font-weight:600; font-size:1.02em}
+.b-cl span{display:block; font-size:.92em; margin-top:.15em}
+.b-cl small{display:block; font-size:.86em; color:var(--mute); line-height:1.45; margin-top:.25em}
+.b-cl li.s3{background:var(--warn-t); box-shadow:inset 3px 0 0 var(--warn)}
+.b-cl li.s2{box-shadow:inset 3px 0 0 var(--warn)}
+.b-cl li.s0{opacity:.75}
+.b-fph{margin:.2em 0 .9em; border-radius:var(--r2); overflow:hidden; min-height:3em; display:flex; align-items:center; justify-content:center; background:var(--sf2)}
 .b-fph img{display:block; width:100%; height:auto}
-.b-hint.b-bad{color:var(--bad); font-weight:500}
-.b-chips.big .b-chip{flex:1; min-height:3.4em; font-size:1.1em}
-.b-scrim{z-index:40}
-.b-sheet{z-index:41}
-.b-r .b-sh:first-child{margin-top:.2em}
+.b-hint.b-bad{color:var(--bad); font-weight:600}
+.b-r > .b-card:first-child{margin-top:.3em}
+
+/* a landscape screen that isn't very wide */
+@media (min-aspect-ratio: 1/1) and (max-width: 1100px){
+  .b-tab{padding:.45em .75em}
+}
+/* a phone: the tabs become a frosted app bar along the bottom, and the page scrolls under it */
+@media (max-aspect-ratio: 1/1){
+  .baby, .b-sheet{font-size:clamp(15px,4.1vmin,19px)}
+  .b-head{padding:.7em 1.1em .45em}
+  .b-tabs{position:absolute; left:0; right:0; bottom:0; z-index:5; margin:0; gap:0; border-radius:0; padding:.3em .4em max(.45em, env(safe-area-inset-bottom, 0px));
+    background:rgba(255,255,255,.93); -webkit-backdrop-filter:saturate(180%) blur(18px); backdrop-filter:saturate(180%) blur(18px); box-shadow:0 -1px 0 var(--hair)}
+  body.night .b-tabs{background:#000}
+  .b-tab{flex:1 1 0; flex-direction:column; gap:.15em; padding:.3em 0 .1em; min-height:3.4em; font-size:.7em; justify-content:center; color:var(--faint)}
+  .b-tab svg{width:1.85em; height:1.85em; padding:.2em .6em; box-sizing:content-box; border-radius:999px}
+  .b-tab[aria-current="page"], body.night .b-tab[aria-current="page"]{background:transparent; box-shadow:none; color:var(--ink)}
+  .b-tab[aria-current="page"] svg{background:var(--honey-t); color:var(--honey)}
+  body.night .b-tab[aria-current="page"] svg{background:var(--sf2)}
+  body.on-baby .dots{display:none}
+  body.on-baby .logtoast{bottom:calc(4.8rem + env(safe-area-inset-bottom, 0px)); font-family:var(--ft, system-ui); font-size:15px; border-radius:14px; padding:12px 14px 12px 18px; box-shadow:0 8px 26px rgba(12,17,26,.22)}
+  body.on-baby .logtoast button{font-size:14px; min-height:34px; margin-left:16px; padding:4px 14px; border-radius:10px}
+  .b-body{padding:.2em 1.1em calc(6.2em + env(safe-area-inset-bottom, 0px))}
+  .b-stack > .b-btn{flex:1 1 auto}
+  .b-today{display:block}
+  .b-ring{width:8.6em; height:8.6em}
+  .b-ht{font-size:1.95em}
+  .b-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .b-charts{grid-template-columns:minmax(0,1fr)}
+  .b-gch{height:11em}
+}
+@media (prefers-reduced-motion: reduce){
+  .b-body.fade > *, .b-scrim{animation:none}
+  .b-sheet, .b-sheet.open{transition:none}
+}
+
 /* Home: the week and the leap under the clock */
 .h-top{flex-wrap:wrap}
 .h-leap{flex:1 0 100%; order:3; font-size:2.8vmin; font-weight:500; color:var(--ink-soft); margin-top:.6vmin; cursor:pointer}
@@ -769,8 +903,6 @@ body.night .baby, body.night .b-sheet{--t-leap:var(--amber-dim); --t-leap-soft:t
 body.night .h-leap{color:var(--amber-dim)}
 @media (max-aspect-ratio: 1/1){
   .h-leap{font-size:4.2vmin; margin-top:1.4vmin}
-  .b-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .b-gch{height:11em}
 }
 @media (prefers-reduced-motion: reduce){
   body, .bag-body, .controls, .light-controls{transition:none}
@@ -870,11 +1002,12 @@ button,[role=button],a,label{touch-action:manipulation}
 <section class="page" id="pageBaby" aria-label="Baby">
   <div class="baby" id="baby">
     <header class="b-head">
+      <span class="b-av" id="bAv" aria-hidden="true">B</span>
       <div class="b-who"><p class="b-name" id="bName">Baby</p><p class="b-age" id="bAge"></p></div>
+      <nav class="b-tabs" id="bTabs" aria-label="Baby"></nav>
       <button class="b-pill" id="bPill" data-b="pill" aria-label="Sync now"><i></i><span id="bPillT">Connecting</span></button>
-      <button class="b-btn g" data-b="menu">Menu</button>
+      <button class="b-menu" data-b="menu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </header>
-    <nav class="b-tabs" id="bTabs" aria-label="Baby"></nav>
     <div class="b-body" id="bBody"></div>
   </div>
 </section>
@@ -1115,7 +1248,7 @@ button,[role=button],a,label{touch-action:manipulation}
 (function () {
   'use strict';
 
-  var VERSION = '5 Dec 2026, v18';
+  var VERSION = '5 Dec 2026, v19';
 
   // ---------- small helpers ----------
   function $(id) { return document.getElementById(id); }
@@ -1494,11 +1627,17 @@ button,[role=button],a,label{touch-action:manipulation}
     if (d <= now) d.setDate(d.getDate() + 1);
     return d;
   }
-  var override = null; // { mode, until }
+  // A look chosen with the Day look or Night look button stays until the next scheduled change (the morning, or the
+  // evening), on this device only, and is remembered if the page reloads.
+  var override = (function () {
+    var o = load('nursery.look');
+    return o && (o.mode === 'day' || o.mode === 'night') && +o.until > Date.now() ? { mode: o.mode, until: new Date(+o.until) } : null;
+  })();
+  function setOverride(o) { override = o; save('nursery.look', o ? { mode: o.mode, until: o.until.getTime() } : null); }
   function modeNow(now) {
     if (forced) return forced;
     if (override && now < override.until) return override.mode;
-    override = null;
+    if (override) setOverride(null);
     return scheduledMode(now);
   }
   function applyBrightness(mode) {
@@ -1513,6 +1652,7 @@ button,[role=button],a,label{touch-action:manipulation}
     if (z === lastZone) return;
     document.body.classList.remove('zone-' + lastZone);
     document.body.classList.add('zone-' + z);
+    themeColour();
     lastZone = z;
   }
 
@@ -1640,13 +1780,14 @@ button,[role=button],a,label{touch-action:manipulation}
       // Decided before the photo frame closes, because closing it counts as a touch. A frame showing means nobody was using the screen.
       var left = !firstDraw && (!!(Frame && Frame.on) || Date.now() - frameTouch.at >= 2 * 60000 || Date.now() - lookTapAt < 3000);
       document.body.classList.toggle('night', mode === 'night');
+      themeColour();
       applyBrightness(mode);
       if (mode === 'night' && Frame && Frame.on) Frame.close();   // the photo frame gives way when the night look starts
       if (mode === 'day') frameTouched();   // the photo frame waits its full time after the day look starts
       lastMode = mode;
       tlKey = '';
       // night is the nursery screen, day is Home, unless someone is in the middle of using the screen (a phone mid-feed)
-      if (left) Pager.go(mode === 'night' ? 1 : 0, true);
+      if (left && window.innerWidth > window.innerHeight) Pager.go(mode === 'night' ? 1 : 0, true);
     }
     setText(el.clock, clockText(now));
     setText(el.date, dateText(now) + pipAge());
@@ -1758,8 +1899,7 @@ button,[role=button],a,label{touch-action:manipulation}
     else if (act === 'look') {
       lookTapAt = Date.now();
       var now = new Date();
-      if (modeNow(now) === 'night') override = { mode: 'day', until: new Date(now.getTime() + 2 * 60000) };
-      else override = { mode: 'night', until: nextSwitch(now) };
+      setOverride({ mode: modeNow(now) === 'night' ? 'day' : 'night', until: nextSwitch(now) });
       render();
     }
   });
@@ -2313,7 +2453,7 @@ button,[role=button],a,label{touch-action:manipulation}
   function onTime() {
     if (el.nightFrom.value) settings.nightFrom = el.nightFrom.value;
     if (el.nightTo.value) settings.nightTo = el.nightTo.value;
-    override = null; saveSettings(); render();
+    setOverride(null); saveSettings(); render();
   }
   el.nightFrom.addEventListener('change', onTime);
   el.nightTo.addEventListener('change', onTime);
@@ -3035,7 +3175,7 @@ button,[role=button],a,label{touch-action:manipulation}
     if (!any) return;
     if (flags.place) { weather = null; air = null; state = null; tlKey = ''; drawnKey = ''; loadWeather(); loadAir(); }
     if (flags.bags) { drawnKey = ''; tlKey = ''; }
-    if (flags.nightFrom || flags.nightTo) override = null;
+    if (flags.nightFrom || flags.nightTo) setOverride(null);
     if (flags.offset) { state = null; roomDraft = null; }
     if (flags.pip) { Baby.html = ''; Remind.soon(); }
     saveSettings(); syncSettings(); render(); Baby.paint();
@@ -3619,6 +3759,7 @@ button,[role=button],a,label{touch-action:manipulation}
       if (Pager.at === 0) { homeRender(new Date()); homeCalCheck(); }
       if (Pager.at === 2) Baby.paint(true);
       document.body.classList.toggle('on-baby', Pager.at === 2);
+      themeColour();
       tileCheck();
       try { history.replaceState(null, '', location.pathname + location.search + '#' + PAGES[Pager.at].hash); } catch (e) { /* not allowed here */ }   // so a home-screen shortcut made now opens this page
     }
@@ -3638,6 +3779,14 @@ button,[role=button],a,label{touch-action:manipulation}
     if (e.key === 'ArrowLeft') Pager.go(Pager.at - 1);
     else if (e.key === 'ArrowRight') Pager.go(Pager.at + 1);
   });
+  // The phone's status bar (and Android's title bar) takes the colour of whatever is at the top of the screen.
+  var themeMeta = document.querySelector('meta[name="theme-color"]'), WASH = { cold: '#E4DEF6', cool: '#D8E8F6', mild: '#DDEFE1', warm: '#FBE6CF', hot: '#F8D5CE' };
+  function themeColour() {
+    if (!themeMeta) return;
+    var b = document.body, z = (/(?:^|\s)zone-(\w+)/.exec(b.className) || [])[1];
+    var c = b.classList.contains('night') ? '#000000' : b.classList.contains('on-baby') ? '#EDF0F4' : WASH[z] || '#E6E8EA';
+    if (themeMeta.getAttribute('content') !== c) themeMeta.setAttribute('content', c);
+  }
   // Where the screen starts: a page asked for in the address (#home, #nursery), otherwise by the look.
   // #home, #nursery or page=nursery, alone or after the setup parts (#key=...&nursery).
   function pageIn(hash) {
@@ -3839,7 +3988,7 @@ button,[role=button],a,label{touch-action:manipulation}
   var BNAMES = { breast: 'Breast feed', bottle: 'Bottle', pump: 'Pump', nappy: 'Nappy', sleep: 'Sleep', growth: 'Measurement', med: 'Medicine', note: 'Note',
     mood: 'Mood', temp: 'Temperature', vax: 'Vaccination', first: 'A first', play: 'Play' };
   var BICON = {
-    breast: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    breast: '<path d="M12 3.5s6 6.4 6 10.6a6 6 0 0 1-12 0c0-4.2 6-10.6 6-10.6z"/><path d="M9.3 14.6a2.8 2.8 0 0 0 2.1 2.3"/>',
     bottle: '<path d="M10 2h4v3l1.5 2A3 3 0 0 1 16 9v11a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V9a3 3 0 0 1 .5-2L10 5z"/><path d="M8 13h8"/>',
     pump: '<path d="M7 3h10l-1 5H8z"/><path d="M8 8v5a4 4 0 0 0 4 4 4 4 0 0 0 4-4V8"/><path d="M12 17v4"/>',
     nappy: '<path d="M3 6h18l-2 6a7 7 0 0 1-14 0z"/><path d="M3 6c3 1 6 1.5 9 1.5S18 7 21 6"/>',
@@ -3854,13 +4003,23 @@ button,[role=button],a,label{touch-action:manipulation}
     happy: '<circle cx="12" cy="12" r="9"/><path d="M8 14c1 1.6 2.4 2.4 4 2.4s3-.8 4-2.4"/><path d="M9 9.5h.01M15 9.5h.01"/>',
     calm: '<circle cx="12" cy="12" r="9"/><path d="M8.5 15h7"/><path d="M8 10c.6-.6 1.4-.6 2 0M14 10c.6-.6 1.4-.6 2 0"/>',
     fussy: '<circle cx="12" cy="12" r="9"/><path d="M8.5 16c1-1 2.2-1.5 3.5-1.5s2.5.5 3.5 1.5"/><path d="M8 9l2 1M16 9l-2 1"/>',
-    crying: '<circle cx="12" cy="12" r="9"/><path d="M9 16.5c.8-.9 1.8-1.3 3-1.3s2.2.4 3 1.3"/><path d="M8 9.5h2M14 9.5h2"/><path d="M8.5 11.5v2"/>'
+    crying: '<circle cx="12" cy="12" r="9"/><path d="M9 16.5c.8-.9 1.8-1.3 3-1.3s2.2.4 3 1.3"/><path d="M8 9.5h2M14 9.5h2"/><path d="M8.5 11.5v2"/>',
+    chev: '<path d="M9 6l6 6-6 6"/>',
+    chevl: '<path d="M15 6l-6 6 6 6"/>',
+    vax: '<path d="M12 3l7 3v5c0 4.4-2.9 8-7 10-4.1-2-7-5.6-7-10V6z"/><path d="M9 12l2 2 4-4"/>',
+    mood: '<circle cx="12" cy="12" r="9"/><path d="M8 14c1 1.6 2.4 2.4 4 2.4s3-.8 4-2.4"/><path d="M9 9.5h.01M15 9.5h.01"/>',
+    temp: '<path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/><path d="M12 11v6"/>',
+    growth: '<path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/>',
+    med: '<path d="M10.5 20.5a5 5 0 0 1-7-7l6-6a5 5 0 0 1 7 7z"/><path d="M8.5 8.5l7 7"/>',
+    first: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+    note: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>',
+    vaxpick: '<path d="M12 3l7 3v5c0 4.4-2.9 8-7 10-4.1-2-7-5.6-7-10V6z"/><path d="M9 12l2 2 4-4"/>'
   };
   var MOODS = [['happy', 'Happy'], ['calm', 'Calm'], ['fussy', 'Fussy'], ['crying', 'Crying']];
   var TABS = [['today', 'Today'], ['leaps', 'Leaps'], ['health', 'Health'], ['history', 'History'], ['settings', 'Settings']];
   var Baby = { tab: 'today', hist: 'day', grow: 'w', day: Date.now(), html: '', hero: '', sleepHtml: '', stale: true, sheet: false, bt: null, confirm: '', confirmTimer: null,
     minute: 0, press: false, late: false, pressTimer: 0, imp: { busy: false, rmsg: '' }, more: false };
-  var bEl = { body: $('bBody'), name: $('bName'), age: $('bAge'), pill: $('bPill'), pillT: $('bPillT'), scrim: $('bScrim'), sheet: $('bSheet'), sheetBody: $('bSheetBody'), tabs: $('bTabs') };
+  var bEl = { body: $('bBody'), av: $('bAv'), name: $('bName'), age: $('bAge'), pill: $('bPill'), pillT: $('bPillT'), scrim: $('bScrim'), sheet: $('bSheet'), sheetBody: $('bSheetBody'), tabs: $('bTabs') };
   bEl.tabs.innerHTML = TABS.map(function (t) {
     return '<button class="b-tab" data-b="tab" data-v="' + t[0] + '"' + (t[0] === 'today' ? ' aria-current="page"' : '') + '>' +
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + BICON[t[0]] + '</svg><span>' + t[1] + '</span></button>';
@@ -3868,6 +4027,7 @@ button,[role=button],a,label{touch-action:manipulation}
 
   function bEsc(s) { return esc(s === null || s === undefined ? '' : s); }
   function bIcon(k) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + BICON[k] + '</svg>'; }
+  function bChev() { return '<svg class="b-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + BICON.chev + '</svg>'; }
   function bPad(n) { return (n < 10 ? '0' : '') + n; }
   function bAt(ms) { return clockText(new Date(ms)); }
   function bDay0(ms) { return startOfDay(new Date(ms)).getTime(); }
@@ -3925,7 +4085,7 @@ button,[role=button],a,label{touch-action:manipulation}
     var a = ageNow();
     if (a.born === null) return a.days !== null ? ageText(a.days, a.from) + ' from the due date' : '';
     var t = ageText(a.born, a.dob);
-    if (a.byDue && a.early > 0 && a.days !== null) t += ' · corrected ' + (a.days < 0 ? 'newborn' : ageText(a.days, a.from));
+    if (a.byDue && a.early > 0 && a.days !== null) t += ', corrected ' + (a.days < 0 ? 'newborn' : ageText(a.days, a.from));
     return t;
   }
 
@@ -4452,32 +4612,32 @@ button,[role=button],a,label{touch-action:manipulation}
         bits = [pdur((e.leftMs || 0) + (e.rightMs || 0))];
         if (e.leftMs) bits.push('L ' + pdur(e.leftMs));
         if (e.rightMs) bits.push('R ' + pdur(e.rightMs));
-        return { t: 'Breast feed', d: bits.join(' · ') };
+        return { t: 'Breast feed', d: bits.join(', ') };
       case 'bottle':
         if (e.running) return { t: 'Bottle', d: 'feeding now' };
-        return { t: 'Bottle', d: (e.ml || 0) + ' mL · ' + (e.kind === 'formula' ? 'formula' : 'expressed') };
+        return { t: 'Bottle', d: (e.ml || 0) + ' mL ' + (e.kind === 'formula' ? 'formula' : 'expressed') };
       case 'pump':
         if (e.running) return { t: 'Pump', d: 'pumping now' };
         tot = (e.leftMl || 0) + (e.rightMl || 0);
-        return { t: 'Pump', d: [tot ? tot + ' mL' : '', e.end ? pdur(e.end - e.start) : ''].filter(Boolean).join(' · ') || '–' };
+        return { t: 'Pump', d: [tot ? tot + ' mL' : '', e.end ? pdur(e.end - e.start) : ''].filter(Boolean).join(' in ') || '–' };
       case 'nappy':
         bits = [];
         if (e.wet) bits.push('wet');
         if (e.dirty) bits.push('dirty');
-        return { t: 'Nappy', d: bits.join(' + ') + (e.colour ? ' · ' + e.colour : '') };
+        return { t: 'Nappy', d: bits.join(' and ') + (e.colour ? ', ' + e.colour : '') };
       case 'sleep':
         if (e.running) return { t: 'Sleep', d: e.settling ? 'settling now' : 'asleep now' };
-        return { t: 'Sleep', d: e.end ? pdur(sleepLen(e)) + (e.fell ? ' · settled in ' + pdur(e.fell - e.start) : '') : 'still going' };
+        return { t: 'Sleep', d: e.end ? pdur(sleepLen(e)) + (e.fell ? ', settled in ' + pdur(e.fell - e.start) : '') : 'still going' };
       case 'growth':
         bits = [];
         if (e.weightG) bits.push((e.weightG / 1000).toFixed(3) + ' kg');
         if (e.lengthCm) bits.push(e.lengthCm + ' cm');
         if (e.headCm) bits.push('head ' + e.headCm + ' cm');
-        return { t: 'Measurement', d: bits.join(' · ') };
+        return { t: 'Measurement', d: bits.join(', ') };
       case 'med': return { t: e.name || 'Medicine', d: e.dose || '' };
       case 'note': return { t: 'Note', d: e.text || '' };
-      case 'mood': return { t: 'Mood', d: moodName(e.mood) + (e.text ? ' · ' + e.text : '') };
-      case 'temp': return { t: 'Temperature', d: (+e.c || 0).toFixed(1) + '°C' + (e.c >= 38 ? ' · fever' : e.c < 36 ? ' · low' : '') };
+      case 'mood': return { t: 'Mood', d: moodName(e.mood) + (e.text ? ', ' + e.text : '') };
+      case 'temp': return { t: 'Temperature', d: (+e.c || 0).toFixed(1) + '°C' + (e.c >= 38 ? ', fever' : e.c < 36 ? ', low' : '') };
       case 'vax': return { t: vaxName(e.key), d: e.text || 'given' };
       case 'first': return { t: say(e.title || firstTitle(e.key) || 'A first'), d: e.text || '' };
       case 'play': return { t: 'Play', d: say(e.name || '') };
@@ -4485,15 +4645,16 @@ button,[role=button],a,label{touch-action:manipulation}
     }
   }
   function bRow(e) {
-    var d = bDesc(e);
-    return '<li><button class="b-ti" data-t="' + bEsc(e.type) + '" data-b="edit" data-v="' + bEsc(e.id) + '"><span class="b-tt">' + bAt(e.start) + '</span><span class="b-tb"><b>' + bEsc(d.t) + '</b>' +
-      (e.running ? '<span class="b-live">' + (e.paused ? 'paused' : 'live') + '</span>' : '') + (d.d ? '<small>' + bEsc(d.d) + '</small>' : '') + (e.by ? '<small>' + bEsc(e.by) + '</small>' : '') + '</span></button></li>';
+    var d = bDesc(e), by = e.by === 'Nursery screen' ? 'Nursery' : e.by;
+    return '<li><button class="b-ti" data-t="' + bEsc(e.type) + '" data-b="edit" data-v="' + bEsc(e.id) + '"><span class="b-tt">' + bAt(e.start) + '</span><span class="b-dot"></span><span class="b-tb"><b>' + bEsc(d.t) + '</b>' +
+      (e.running ? '<span class="b-live">' + (e.paused ? 'paused' : 'live') + '</span>' : '') + (d.d ? '<small>' + bEsc(d.d) + '</small>' : '') + '</span>' + (by ? '<span class="b-by">' + bEsc(by) + '</span>' : '') + '</button></li>';
   }
 
   // ---------- header ----------
   function bPaintHead() {
     setText(bEl.name, babyName());
     setText(bEl.age, ageLine());
+    setText(bEl.av, babyName().charAt(0).toUpperCase());
     var n = Object.keys(pip.outbox).length, t, c = '';
     if (pip.status === 'pass') { t = 'Needs passcode'; c = 'bad'; }
     else if (pip.status === 'address') { t = 'Not set up'; c = 'bad'; }
@@ -4509,23 +4670,31 @@ button,[role=button],a,label{touch-action:manipulation}
   }
 
   // ---------- Today ----------
+  // The ring fills from the start of the last feed to when the next one is due, and turns rose once it is.
+  var RING = 282.74;   // its length: 2 x pi x 45
+  function bRing(frac, cls, inner) {
+    var arc = frac === null ? '' : '<circle class="arc" cx="50" cy="50" r="45" stroke-dasharray="' + RING + '" stroke-dashoffset="' + Math.round(RING * (1 - Math.max(0.015, Math.min(1, frac)))) + '"/>';
+    return '<div class="b-ring' + cls + '"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="trk" cx="50" cy="50" r="45"/>' + arc + '</svg><div class="b-ringin">' + inner + '</div></div>';
+  }
   function bHeroHtml(now) {
     var s = pipStats(now), f = s.feed;
-    if (!f) return '<p class="b-hl">No feeds yet</p><p class="b-ht none">–</p><p class="b-hs">Tap Breast or Bottle below to start.</p>';
-    var since = now - bEnd(f), h = Math.floor(since / HOUR), m = Math.floor((since % HOUR) / MIN), d = bDesc(f);
-    var t = f.running ? pclock(f.type === 'breast' ? feedActive(f, now) : now - f.start) : (h ? h + '<small>h</small> ' + bPad(m) + '<small>m</small>' : m + '<small>m</small>');
-    var out = '<p class="b-hl">' + (f.running ? (f.paused ? 'Paused' : 'Feeding now') : 'Since last feed') + '</p><p class="b-ht">' + t + '</p><p class="b-hs">' +
-      bEsc(f.running ? d.t + ' · started ' + bAt(f.start) : d.t + ' at ' + bAt(f.start) + (d.d ? ' · ' + d.d : '')) + '</p>';
-    if (s.anchor && !f.running) {
-      var nx = feedNextView(s.anchor, now);
-      out += '<p class="b-nx' + (nx.due ? ' due' : '') + '">Next feed <b>' + nx.v + '</b> · ' + nx.s + '</p>';
+    if (!f) return '<div class="b-hero">' + bRing(null, '', '<p class="b-ht none">0<small>m</small></p><p class="b-hl">no feeds yet</p>') +
+      '<div class="b-hside"><div class="b-nx"><span>Next feed</span><b>Not yet</b></div><p class="b-hs">Tap Breast or Bottle below to start the first one.</p></div></div>';
+    var d = bDesc(f), inner, side, ring;
+    if (f.running) {
+      inner = '<p class="b-ht">' + pclock(f.type === 'breast' ? feedActive(f, now) : now - f.start) + '</p><p class="b-hl">' + (f.paused ? 'paused' : 'feeding') + '</p>';
+      side = '<div class="b-nx"><span>' + (f.paused ? 'Paused' : 'Feeding now') + '</span><b>' + bEsc(d.t) + '</b><small>Started ' + bAt(f.start) + '</small></div>';
+      ring = bRing(1, ' run', inner);
+    } else {
+      var since = now - bEnd(f), h = Math.floor(since / HOUR), m = Math.floor((since % HOUR) / MIN);
+      inner = '<p class="b-ht">' + (h ? h + '<small>h</small> ' + bPad(m) + '<small>m</small>' : m + '<small>m</small>') + '</p><p class="b-hl">since last feed</p>';
+      var nx = s.anchor ? feedNextView(s.anchor, now) : null, due = s.anchor ? feedDue(s.anchor) : 0;
+      side = nx ? '<div class="b-nx' + (nx.due ? ' due' : '') + '"><span>Next feed</span><b>' + nx.v + '</b><small>' + nx.s + '</small></div>' : '';
+      side += '<p class="b-hs">' + bEsc(d.t + ' at ' + bAt(f.start)) + (d.d ? '<br>' + bEsc(d.d) : '') + '</p>';
+      if (s.next) side += '<div class="b-sides"><span class="b-side next"><b>' + (s.next === 'left' ? 'L' : 'R') + '</b>' + (s.next === 'left' ? 'Left' : 'Right') + ' side next</span></div>';
+      ring = bRing(nx ? (now - s.anchor.start) / Math.max(MIN, due - s.anchor.start) : null, nx && nx.due ? ' due' : '', inner);
     }
-    if (s.next && !f.running) {
-      out += '<div class="b-sides">' + ['left', 'right'].map(function (x) {
-        return '<div class="b-side' + (x === s.next ? ' next' : '') + '"><b>' + (x === 'left' ? 'L' : 'R') + '</b>' + (x === s.next ? 'offer next' : 'last used') + '</div>';
-      }).join('') + '</div>';
-    }
-    return out;
+    return '<div class="b-hero">' + ring + '<div class="b-hside">' + side + '</div></div>';
   }
   // The sleep strip: awake time and the next sleep, or how long the sleep has been going.
   function bSleepHtml(now) {
@@ -4534,10 +4703,11 @@ button,[role=button],a,label{touch-action:manipulation}
     var ic = '<span class="b-zi">' + bIcon('sleep') + '</span>', b, sm, cls = '';
     if (p.state === 'asleep' || p.state === 'settling') {
       b = (p.state === 'settling' ? 'Settling ' + pdur(now - p.began) : 'Asleep ' + pdur(now - p.since));
-      sm = p.state === 'settling' ? 'Tap Asleep when ' + say('{she}') + ' drops off' : p.night ? 'Night sleep since ' + bAt(p.since) : 'Since ' + bAt(p.since) + ' · naps usually last about ' + pdur(p.napLen);
+      sm = p.state === 'settling' ? 'Tap Asleep when ' + say('{she}') + ' drops off' : p.night ? 'Night sleep since ' + bAt(p.since) : 'Since ' + bAt(p.since) + ', naps usually last about ' + pdur(p.napLen);
       cls = ' on';
       return '<div class="b-zz' + cls + '">' + ic + '<div><b>' + b + '</b><small>' + bEsc(sm) + '</small></div>' +
-        '<button class="b-btn p" data-b="sleep">' + (p.state === 'settling' ? 'Asleep' : 'Woke up') + '</button></div>';
+        '<button class="b-btn p" data-b="sleep">' + (p.state === 'settling' ? 'Asleep' : 'Woke up') + '</button>' +
+        (p.state === 'asleep' && !p.night ? bZbar((now - p.since) / p.napLen) : '') + '</div>';
     }
     if (p.state === 'unknown') {
       return '<div class="b-zz">' + ic + '<div><b>Sleep</b><small>' + bEsc('Log a sleep and the next one will show here. At this age most babies manage ' + pdur(p.lo) + ' to ' + pdur(p.hi) + ' awake.') + '</small></div></div>';
@@ -4546,16 +4716,18 @@ button,[role=button],a,label{touch-action:manipulation}
       b = 'Awake ' + pdur(p.awake);
       sm = 'Night time: keep it dark, quiet and boring';
     } else if (p.over) {
-      b = 'Awake ' + pdur(p.awake) + ' · ready for sleep';
-      sm = 'Past ' + say('{her}') + ' usual awake time (' + pdur(p.gap) + '). Look for tired signs.';
+      b = 'Ready for sleep';
+      sm = 'Awake ' + pdur(p.awake) + ', past ' + say('{her}') + ' usual ' + pdur(p.gap) + '. Look for tired signs.';
       cls = ' due';
     } else {
-      b = 'Awake ' + pdur(p.awake) + ' · next sleep ~' + bAt(p.next);
-      sm = (p.bedNext ? 'Next is bedtime' : p.naps !== undefined ? (p.naps === 1 ? '1 nap left' : p.naps + ' naps left') + ' · bedtime ~' + bAt(p.bed) : 'Wind down at ' + bAt(p.wind)) +
-        (p.learned ? '' : ' · by age');
+      b = 'Next sleep around ' + bAt(p.next);
+      sm = 'Awake ' + pdur(p.awake) + '. ' + (p.bedNext ? 'Next is bedtime' : p.naps !== undefined ? (p.naps === 1 ? '1 nap left' : p.naps + ' naps left') + ', bedtime around ' + bAt(p.bed) : 'Wind down at ' + bAt(p.wind)) +
+        (p.learned ? '' : ' (by age)');
     }
-    return '<div class="b-zz' + cls + '">' + ic + '<div><b>' + bEsc(b) + '</b><small>' + bEsc(sm) + '</small></div><button class="b-btn" data-b="sleep-menu">Sleep</button></div>';
+    return '<div class="b-zz' + cls + '">' + ic + '<div><b>' + bEsc(b) + '</b><small>' + bEsc(sm) + '</small></div><button class="b-btn" data-b="sleep-menu">Sleep</button>' +
+      (p.night ? '' : bZbar(p.awake / p.gap)) + '</div>';
   }
+  function bZbar(f) { return '<span class="b-zbar"><i style="width:' + Math.round(Math.max(0.02, Math.min(1, f)) * 100) + '%"></i></span>'; }
   function bPaintHero() {
     var n = $('bHero'), z = $('bSleep'), now = Date.now();
     if (n) { var h = bHeroHtml(now); if (h !== Baby.hero || !n.firstChild) { n.innerHTML = h; Baby.hero = h; } }
@@ -4565,7 +4737,10 @@ button,[role=button],a,label{touch-action:manipulation}
     var h = '';
     pipList().filter(function (e) { return e.running && e.type !== 'sleep'; }).forEach(function (e) {
       var id = bEsc(e.id);
-      h += '<div class="b-run"><div class="b-rtop"><div><p class="b-rwhat">' + bEsc(BNAMES[e.type] || e.type) + ' · started ' + bAt(e.start) + (e.paused ? ' · paused' : '') + '</p><p class="b-rel" data-el="' + id + '"></p></div>' +
+      // A feed's clock is already big in the ring above, so its card is just the controls.
+      var feed = e.type === 'breast' || e.type === 'bottle', what = bEsc(BNAMES[e.type] || e.type), when = 'started ' + bAt(e.start) + (e.paused ? ', paused' : '');
+      h += '<div class="b-run"><div class="b-rtop"><div>' + (feed ? '<p class="b-rhead">' + what + '</p><p class="b-rwhat">S' + when.slice(1) + '</p>' :
+        '<p class="b-rwhat">' + what + ', ' + when + '</p><p class="b-rel" data-el="' + id + '"></p>') + '</div>' +
         '<div class="b-rbtns">' + (e.type === 'breast' ? '<button class="b-btn" data-b="pause" data-v="' + id + '">' + (e.paused ? 'Resume' : 'Pause') + '</button>' : '') +
         '<button class="b-btn p" data-b="finish" data-v="' + id + '">Finish</button></div></div>';
       if (e.type === 'breast') {
@@ -4624,7 +4799,7 @@ button,[role=button],a,label{touch-action:manipulation}
     var A = [['breast', 'Breast'], ['bottle', live.bottle ? 'End bottle' : 'Bottle'], ['nappy', 'Nappy'],
       ['sleep', live.sleep ? (live.sleep.settling ? 'Asleep' : 'Woke up') : 'Sleep'], ['pump', live.pump ? 'Stop pump' : 'Pump'], ['more', 'More']];
     return '<div class="b-acts">' + A.map(function (a) {
-      return '<button class="b-act' + (live[a[0]] ? ' on' : '') + '" data-t="' + a[0] + '" data-b="' + a[0] + '">' + bIcon(a[0]) + '<span>' + a[1] + '</span></button>';
+      return '<button class="b-act' + (live[a[0]] ? ' on' : '') + '" data-t="' + a[0] + '" data-b="' + a[0] + '"><span class="b-ic">' + bIcon(a[0]) + '</span><span>' + a[1] + '</span></button>';
     }).join('') + '</div>';
   }
   function bMoodHtml() {
@@ -4636,37 +4811,40 @@ button,[role=button],a,label{touch-action:manipulation}
   function bLeapCard(full) {
     var a = ageNow(), ln = leapNow(a.days), wk = weekNow(a.days);
     if (!ln || !wk) return '';
-    var head, line, cls = ln.kind, sig = leapSigns(Date.now()), l = ln.leap;
-    if (ln.kind === 'storm') { head = leapName(l) + ' · ' + l.title; line = 'May be happening now: day ' + ln.day + ' of about ' + ln.len + '.'; }
-    else if (ln.kind === 'soon') { head = leapName(l) + ' · ' + l.title; line = 'May start in ' + ln.inDays + (ln.inDays === 1 ? ' day' : ' days') + ' (' + leapRange(l, a.from) + ').'; }
+    var head, line, cls = ln.kind, sig = leapSigns(Date.now()), l = ln.leap, bar = '';
+    if (ln.kind === 'storm') {
+      head = leapName(l) + ': ' + l.title; line = 'May be happening now, day ' + ln.day + ' of about ' + ln.len + '.';
+      bar = '<span class="b-lt"><i style="width:' + Math.round(ln.day / ln.len * 100) + '%"></i></span><span class="b-ltl"><span>' + bShortDate(dayAt(a.from, ln.start)) + '</span><span>' + bShortDate(dayAt(a.from, ln.end - 1)) + '</span></span>';
+    }
+    else if (ln.kind === 'soon') { head = leapName(l) + ': ' + l.title; line = 'May start in ' + ln.inDays + (ln.inDays === 1 ? ' day' : ' days') + ' (' + leapRange(l, a.from) + ').'; }
     else if (l) { head = 'Calm weeks'; line = leapName(l) + ' (' + l.title.toLowerCase() + ') in about ' + (ln.inDays >= 14 ? Math.round(ln.inDays / 7) + ' weeks' : ln.inDays + ' days') + '.'; }
     else { head = 'Calm weeks'; line = 'The leaps are all behind ' + say('{her}') + '.'; }
-    var h = '<button class="b-card b-leap ' + cls + '" data-b="leap-open"><span class="b-wk">' + bEsc(wk.label) + '</span><b>' + bEsc(head) + '</b><span>' + bEsc(line) + '</span>';
+    var h = '<button class="b-card b-leap ' + cls + '" data-b="leap-open"><span class="b-lh"><b>' + bEsc(head) + '</b><em>' + bEsc(wk.label) + '</em></span><span>' + bEsc(line) + '</span>' + bar;
     if (ln.kind !== 'calm' && l) h += '<span class="b-soft">' + bEsc(say(l.what)) + '</span>';
     else h += '<span class="b-soft">' + bEsc(say(wk.row[0] + '. ' + wk.row[1])) + '</span>';
     if (sig && ln.kind !== 'calm') h += '<span class="b-sig">' + bEsc('From the logs: ' + sig.join(', ') + '.') + '</span>';
     else if (sig && sig.length >= 2) h += '<span class="b-sig">' + bEsc('From the logs: ' + sig.join(', ') + '. Could be a growth spurt, teeth or feeling off.') + '</span>';
-    return h + '<span class="b-go">' + (ln.kind === 'calm' ? 'This week’s guide' : 'How to help') + ' ›</span></button>';
+    return h + '<span class="b-go">' + (ln.kind === 'calm' ? 'This week’s guide' : 'How to help') + bIcon('chev') + '</span></button>';
   }
   function bVaxCard() {
     var r = vaxSoon(Date.now());
     if (!r) return '';
     var nm = r.v.name || r.v.t, many = /s$/.test(nm);
     var t = r.v.k === 'birth' ? 'Birth vaccine: mark it as given' : r.st === 'later' ? nm + ' from ' + bDayName(r.from) : nm + (many ? ' are due' : ' is due') + (r.st === 'late' ? ' (overdue)' : '');
-    return '<button class="b-card b-vaxc' + (r.st === 'late' ? ' due' : '') + '" data-b="vax" data-v="' + bEsc(r.v.k) + '"><b>' + bEsc(t) + '</b><span>' + bEsc(r.v.items.join(' · ')) + '</span><span class="b-go">Mark as given ›</span></button>';
+    return '<button class="b-card b-vaxc' + (r.st === 'late' ? ' due' : '') + '" data-b="vax" data-v="' + bEsc(r.v.k) + '">' + bIcon('vax') + '<span><b>' + bEsc(t) + '</b><small>' + bEsc(r.v.items.join(', ')) + '</small><span class="b-go">Mark as given' + bIcon('chev') + '</span></span></button>';
   }
   function bPlayHtml(list, title) {
     if (!list.length) return '';
     var done = list.filter(function (p) { return playDone(p[0]); }).length;
     return '<div class="b-sh"><h2>' + bEsc(title || 'Play today') + '</h2><span>' + done + ' of ' + list.length + ' done</span></div><div class="b-play">' + list.map(function (p) {
       var d = !!playDone(p[0]);
-      return '<button class="b-pi' + (d ? ' done' : '') + '" data-b="play" data-v="' + bEsc(p[0]) + '"><i aria-hidden="true">' + (d ? '✓' : '') + '</i><span><b>' + bEsc(say(p[4])) + '</b><small>' + bEsc(p[3] + ' · ' + say(p[5])) + '</small></span></button>';
+      return '<button class="b-pi' + (d ? ' done' : '') + '" data-b="play" data-v="' + bEsc(p[0]) + '"><i aria-hidden="true">' + (d ? '✓' : '') + '</i><span><b>' + bEsc(say(p[4])) + '<em>' + bEsc(p[3]) + '</em></b><small>' + bEsc(say(p[5])) + '</small></span></button>';
     }).join('') + '</div>';
   }
   function bCheerHtml() {
     if (!G) return '';
     var i = Math.round(bDay0(Date.now()) / DAY) % G.cheer.length;
-    return '<p class="b-cheer">' + bEsc(say(G.cheer[i])) + '</p>';
+    return '<p class="b-cheer">' + bIcon('health') + '<span>' + bEsc(say(G.cheer[i])) + '</span></p>';
   }
   function bTodayHtml() {
     var now = Date.now(), c = bCounts(bWindow24()), wt = bWetTarget(), dt = settings.pip.dirty, guide = settings.pip.guide !== false, extra = [], a = ageNow();
@@ -4676,9 +4854,9 @@ button,[role=button],a,label{touch-action:manipulation}
     if (c.breastMs) extra.push(pdur(c.breastMs) + ' at the breast');
     var today = bOn(now).filter(function (e) { return e.type !== 'play'; });
     return bAskHtml() + bSetupHtml() + '<div class="b-today"><div class="b-l"><div class="b-hero" id="bHero"></div>' + bRunHtml() + '<div id="bSleep"></div>' + bActsHtml() + bMoodHtml() +
-      '<button class="b-cry" data-b="cry">' + bIcon('cry') + '<span>' + bEsc(say('Crying? See what to check')) + '</span></button></div>' +
+      '<button class="b-cry" data-b="cry">' + bIcon('cry') + '<span>' + bEsc(say('Crying? See what to check')) + '</span>' + bChev() + '</button></div>' +
       '<div class="b-r">' + bLeapCard() + bVaxCard() + bPlayHtml(playToday(a.days)) + bCheerHtml() +
-      '<div class="b-sh"><h2>Last 24 hours</h2><span>' + bEsc(extra.join(' · ')) + '</span></div>' +
+      '<div class="b-sh"><h2>Last 24 hours</h2><span>' + bEsc(extra.join(', ')) + '</span></div>' +
       '<div class="b-counts"><div class="b-count"><b>' + c.feeds + '</b><span>feeds</span></div>' +
       '<div class="b-count' + cls(c.wet, wt) + '"><b>' + c.wet + '</b><span>wet</span></div>' +
       '<div class="b-count' + cls(c.dirty, dt) + '"><b>' + c.dirty + '</b><span>dirty</span></div>' +
@@ -4704,12 +4882,12 @@ button,[role=button],a,label{touch-action:manipulation}
     return '<ul class="b-ll">' + G.leaps.map(function (l, i) {
       var s = Math.round(l.from * 7), e = Math.round(l.to * 7), st = a.days >= e ? 'past' : a.days >= s ? 'now' : 'later';
       return '<li><button class="b-lli ' + st + (l.clingy ? ' c' : '') + '" data-b="leap" data-v="' + i + '"><span class="b-lln">' + (l.clingy ? '•' : l.n) + '</span><span><b>' + bEsc(l.title) + '</b><small>' +
-        bEsc(leapRange(l, a.from) + ' · ' + (st === 'past' ? 'done' : st === 'now' ? 'now' : 'week ' + Math.round(l.from) + ' to ' + Math.round(l.to))) + '</small></span></button></li>';
+        bEsc(leapRange(l, a.from) + (st === 'past' ? ', done' : st === 'now' ? ', now' : ', week ' + Math.round(l.from) + ' to ' + Math.round(l.to))) + '</small></span>' + bChev() + '</button></li>';
     }).join('') + '</ul>';
   }
   function bWeekHtml(wk) {
     var r = wk.row;
-    return '<div class="b-card b-week"><span class="b-wk">' + bEsc(wk.label) + '</span><b>' + bEsc(say(r[0])) + '</b><p>' + bEsc(say(r[1])) + '</p>' +
+    return '<div class="b-card b-week"><span class="b-lh"><b>' + bEsc(say(r[0])) + '</b><em>' + bEsc(wk.label) + '</em></span><p>' + bEsc(say(r[1])) + '</p>' +
       '<dl><dt>Moving</dt><dd>' + bEsc(say(r[2])) + '</dd><dt>Talking and people</dt><dd>' + bEsc(say(r[3])) + '</dd><dt>Try this</dt><dd>' + bEsc(say(r[4])) + '</dd></dl></div>';
   }
   function bFirstsHtml(a) {
@@ -4720,7 +4898,7 @@ button,[role=button],a,label{touch-action:manipulation}
     }).join('') + '</div>';
     h += '<div class="b-stack"><button class="b-btn p" data-b="first-new">Save a first</button></div>';
     if (done.length) h += '<ul class="b-list">' + done.slice(0, 12).map(function (e) {
-      return '<li><button class="b-ti" data-t="first" data-b="first-view" data-v="' + bEsc(e.id) + '"><span class="b-tt">' + bShortDate(e.start) + '</span><span class="b-tb"><b>' + bEsc(say(e.title || firstTitle(e.key))) + '</b>' +
+      return '<li><button class="b-ti" data-t="first" data-b="first-view" data-v="' + bEsc(e.id) + '"><span class="b-tt">' + bShortDate(e.start) + '</span><span class="b-dot"></span><span class="b-tb"><b>' + bEsc(say(e.title || firstTitle(e.key))) + '</b>' +
         (e.text ? '<small>' + bEsc(e.text) + '</small>' : '') + (e.photo ? '<small>With a photo</small>' : '') + '</span></button></li>';
     }).join('') + '</ul>';
     return h;
@@ -4738,8 +4916,8 @@ button,[role=button],a,label{touch-action:manipulation}
     return '<div class="b-wide">' + basis + (a.days < 0 ? '<div class="b-none">' + bEsc(say('The guide starts on the day it counts from. That’s in ' + (-a.days) + ' days.')) + '</div>' : bLeapCard(true)) +
       '<div class="b-sh"><h2>Leap calendar</h2><span>' + (a.byDue ? 'from the due date' : 'from the birthday') + '</span></div>' + bTimeline(a) + bLeapList(a) +
       (wk ? '<div class="b-sh"><h2>This week</h2></div>' + bWeekHtml(wk) : '') +
-      (next.length ? '<div class="b-sh"><h2>Coming up</h2></div><ul class="b-list">' + next.map(function (w) {
-        return '<li><button class="b-ti" data-b="week" data-v="' + (w.w !== undefined ? 'w' + w.w : 'm' + w.m) + '"><span class="b-tt">' + bEsc(w.label) + '</span><span class="b-tb"><b>' + bEsc(say(w.row[0])) + '</b><small>' + bEsc(say(w.row[1])) + '</small></span></button></li>';
+      (next.length ? '<div class="b-sh"><h2>Coming up</h2></div><ul class="b-rows">' + next.map(function (w) {
+        return '<li><button class="b-ti" data-b="week" data-v="' + (w.w !== undefined ? 'w' + w.w : 'm' + w.m) + '"><span class="b-tt">' + bEsc(w.label) + '</span><span class="b-tb"><b>' + bEsc(say(w.row[0])) + '</b><small>' + bEsc(say(w.row[1])) + '</small></span>' + bChev() + '</button></li>';
       }).join('') + '</ul>' : '') +
       bFirstsHtml(a) + bPlayHtml(playToday(a.days)) +
       '<div class="b-stack"><button class="b-btn g" data-b="play-more">' + (Baby.more ? 'Fewer play ideas' : 'More play ideas for this age') + '</button></div>' +
@@ -4782,7 +4960,7 @@ button,[role=button],a,label{touch-action:manipulation}
     h += '<div class="b-chips">' + ['w', 'l', 'h'].map(function (k) { return '<button class="b-chip" data-b="grow" data-v="' + k + '" aria-pressed="' + (k === m) + '">' + MEAS[k].name + '</button>'; }).join('') + '</div>';
     if (last && last.d !== null && last.d >= 0) {
       var lms = lmsAt(m, sex, last.d);
-      h += '<p class="b-gl"><b>' + last.v.toFixed(MEAS[m].dp) + ' ' + MEAS[m].unit + '</b> on ' + bShortDate(last.e.start) + (lms ? ' · ' + pctWords(zScore(last.v, lms)) : '') + '</p>';
+      h += '<p class="b-gl"><b>' + last.v.toFixed(MEAS[m].dp) + ' ' + MEAS[m].unit + '</b> on ' + bShortDate(last.e.start) + (lms ? ', ' + pctWords(zScore(last.v, lms)) : '') + '</p>';
     } else if (last) h += '<p class="b-soft">The latest one was before ' + say('{her}') + ' due date, so it’s not on the chart (the WHO charts start at full term).</p>';
     else h += '<p class="b-soft">No ' + MEAS[m].name.toLowerCase() + ' logged yet. Add one from the Blue Book or your next check-up.</p>';
     h += '<div class="b-chart">' + bGrowthChart(m, sex) + '<p class="b-cap">Lines are the 3rd, 15th, 50th, 85th and 97th percentiles' + (a.byDue && a.early > 0 ? ', by corrected age' : '') + '. Following a curve matters more than where it sits.</p></div>';
@@ -4793,7 +4971,7 @@ button,[role=button],a,label{touch-action:manipulation}
     if (!rows.length) return '<div class="b-sh"><h2>Vaccinations</h2></div><p class="b-soft">Add the birthday in Settings to see when each one is due.</p>';
     return '<div class="b-sh"><h2>Vaccinations</h2><span>by the birthday</span></div><ul class="b-vl">' + rows.map(function (r) {
       var st = r.st === 'done' ? (r.v.yearly ? 'Given ' + bShortDate(r.given[r.given.length - 1].start) : 'Given ' + bShortDate(r.given[0].start)) : r.st === 'later' ? 'From ' + bDate(r.from) : r.st === 'late' ? 'Overdue' : 'Due now';
-      return '<li><button class="b-vi ' + r.st + '" data-b="vax" data-v="' + bEsc(r.v.k) + '"><span><b>' + bEsc(r.v.t) + '</b><small>' + bEsc(r.v.items.join(' · ')) + '</small></span><em>' + bEsc(st) + '</em></button></li>';
+      return '<li><button class="b-vi ' + r.st + '" data-b="vax" data-v="' + bEsc(r.v.k) + '"><span><b>' + bEsc(r.v.t) + '</b><small>' + bEsc(r.v.items.join(', ')) + '</small></span><em>' + bEsc(st) + '</em></button></li>';
     }).join('') + '</ul><div class="b-stack"><button class="b-btn g" data-b="guide" data-v="vaccines">About vaccinations</button></div>';
   }
   function bTempHtml() {
@@ -4814,9 +4992,9 @@ button,[role=button],a,label{touch-action:manipulation}
   function bHealthHtml() {
     var help = G ? G.help : [];
     return '<div class="b-wide">' + bGrowthHtml() + bVaxHtml() + bTempHtml() + bMedHtml() +
-      '<div class="b-sh"><h2>Crying?</h2></div><button class="b-cry" data-b="cry">' + bIcon('cry') + '<span>' + bEsc(say('See what to check, from what’s been logged')) + '</span></button>' +
-      '<div class="b-sh"><h2>Short reads</h2></div><ul class="b-list">' + (G ? G.guides.map(function (g) {
-        return '<li><button class="b-ti" data-b="guide" data-v="' + g.id + '"><span class="b-tb"><b>' + bEsc(g.title) + '</b><small>' + bEsc(say(g.short)) + '</small></span></button></li>';
+      '<div class="b-sh"><h2>Crying?</h2></div><button class="b-cry" data-b="cry">' + bIcon('cry') + '<span>' + bEsc(say('See what to check, from what’s been logged')) + '</span>' + bChev() + '</button>' +
+      '<div class="b-sh"><h2>Short reads</h2></div><ul class="b-rows">' + (G ? G.guides.map(function (g) {
+        return '<li><button class="b-ti" data-b="guide" data-v="' + g.id + '"><span class="b-tb"><b>' + bEsc(g.title) + '</b><small>' + bEsc(say(g.short)) + '</small></span>' + bChev() + '</button></li>';
       }).join('') : '') + '</ul>' +
       '<div class="b-sh"><h2>Help</h2></div><ul class="b-help">' + help.map(function (x) {
         return '<li><a href="tel:' + x[1].replace(/\s/g, '') + '"><span>' + bEsc(x[0]) + '</span><b>' + bEsc(x[1]) + '</b></a></li>';
@@ -4826,8 +5004,8 @@ button,[role=button],a,label{touch-action:manipulation}
   // ---------- History: one day at a time, or the week ----------
   function bDayHtml() {
     var list = bOn(Baby.day), c = bCounts(list), isToday = bDay0(Baby.day) >= bDay0(Date.now());
-    return '<div class="b-dn"><div><p class="b-dl">' + bEsc(bDayName(Baby.day)) + '</p><p class="b-soft">' + c.feeds + ' feeds · ' + c.wet + ' wet · ' + c.dirty + ' dirty · ' + (c.sleepMs / HOUR).toFixed(1) + ' hrs sleep</p></div>' +
-      '<button class="b-sq" data-b="prev" aria-label="Previous day">&lsaquo;</button><button class="b-sq" data-b="next" aria-label="Next day"' + (isToday ? ' disabled' : '') + '>&rsaquo;</button></div>' +
+    return '<div class="b-dn"><div><p class="b-dl">' + bEsc(bDayName(Baby.day)) + '</p><p class="b-soft">' + c.feeds + (c.feeds === 1 ? ' feed, ' : ' feeds, ') + c.wet + ' wet, ' + c.dirty + ' dirty, ' + (c.sleepMs / HOUR).toFixed(1) + ' hrs sleep</p></div>' +
+      '<button class="b-sq" data-b="prev" aria-label="Previous day">' + bIcon('chevl') + '</button><button class="b-sq" data-b="next" aria-label="Next day"' + (isToday ? ' disabled' : '') + '>' + bIcon('chev') + '</button></div>' +
       '<ul class="b-list">' + (list.length ? list.map(bRow).join('') : '<li><div class="b-none">Nothing logged on this day.</div></li>') + '</ul>' +
       '<div class="b-stack" style="margin-top:1em"><button class="b-btn g" data-b="addpast">Add an entry for this day</button></div>';
   }
@@ -4883,10 +5061,11 @@ button,[role=button],a,label{touch-action:manipulation}
     return '<div class="b-field"><label>' + label + '</label><div class="b-gap"><button class="b-sq" data-b="gap" data-v="' + k + ':-15" aria-label="Shorter">&minus;</button>' +
       '<div class="b-gv">' + gapText(gapSetting(k)) + '</div><button class="b-sq" data-b="gap" data-v="' + k + ':15" aria-label="Longer">+</button></div></div>';
   }
+  function bGrp(title, body) { return '<h2>' + title + '</h2><div class="b-grp">' + body + '</div>'; }
   function bRemindHtml() {
-    var p = remindPrefs(), h = '<h2>Reminders on this device</h2>';
-    if (!remindCan()) return h + '<p class="b-hint">This browser can’t get reminders.' + (iosDevice() ? ' On an iPhone, add this app to the Home Screen (Share, Add to Home Screen), open it from there, and come back here.' : '') + '</p>';
-    if (iosDevice() && !homeScreenApp()) return h + '<p class="b-hint">On an iPhone, reminders work once the app is on the Home Screen: tap Share, Add to Home Screen, then open it from the icon and come back here.</p>';
+    var p = remindPrefs(), h = '', T = 'Reminders on this device';
+    if (!remindCan()) return bGrp(T, '<p class="b-hint">This browser can’t get reminders.' + (iosDevice() ? ' On an iPhone, add this app to the Home Screen (Share, Add to Home Screen), open it from there, and come back here.' : '') + '</p>');
+    if (iosDevice() && !homeScreenApp()) return bGrp(T, '<p class="b-hint">On an iPhone, reminders work once the app is on the Home Screen: tap Share, Add to Home Screen, then open it from the icon and come back here.</p>');
     if (!Remind.endpoint) {
       h += '<p class="b-hint">' + bEsc(say('Notifications on this phone for the next feed, nap and bedtime wind-downs, a weekly update with {her} leaps, and vaccines and daily reminders. Each phone turns them on for itself.')) + '</p>' +
         '<div class="b-stack"><button class="b-btn p" data-b="remind-on"' + (Remind.busy ? ' disabled' : '') + '>Turn on reminders</button></div>';
@@ -4896,51 +5075,52 @@ button,[role=button],a,label{touch-action:manipulation}
     }
     if (Remind.msg) h += '<p class="b-msg">' + bEsc(Remind.msg) + '</p>';
     if (Remind.subs) h += '<p class="b-hint">On for ' + bEsc(Remind.names.join(', ')) + '.</p>';
-    return h;
+    return bGrp(T, h);
   }
   function bDailyHtml() {
     var d = settings.pip.daily || [];
-    return '<h2>Daily reminders</h2><p class="b-hint">For things like vitamin D drops. Shared, and sent to every phone with reminders on (Vaccines and daily reminders).</p>' +
-      (d.length ? '<ul class="b-list">' + d.map(function (r, i) {
+    return bGrp('Daily reminders', '<p class="b-hint">For things like vitamin D drops. Shared, and sent to every phone with reminders on (Vaccines and daily reminders).</p>' +
+      (d.length ? '<ul class="b-rows">' + d.map(function (r, i) {
         return '<li><div class="b-ti"><span class="b-tt">' + bEsc(bAt(bDay0(Date.now()) + hm(r.at) * MIN)) + '</span><span class="b-tb"><b>' + bEsc(r.name) + '</b></span><button class="b-btn g" data-b="daily-del" data-v="' + i + '">Remove</button></div></li>';
       }).join('') + '</ul>' : '') +
       (d.length < 8 ? '<div class="b-r2"><div class="b-field"><label for="bdN">What</label><input class="b-in" id="bdN" type="text" placeholder="for example Vitamin D" autocomplete="off"></div>' +
-        '<div class="b-field"><label for="bdT">Time</label><input class="b-in" id="bdT" type="time" value="09:00"></div></div><div class="b-stack"><button class="b-btn" data-b="daily-add">Add</button></div>' : '');
+        '<div class="b-field"><label for="bdT">Time</label><input class="b-in" id="bdT" type="time" value="09:00"></div></div><div class="b-stack"><button class="b-btn" data-b="daily-add">Add</button></div>' : ''));
   }
   function bSetHtml() {
     var guide = settings.pip.guide !== false, a = ageNow(), sex = settings.pip.sex;
     var names = bKnownNames().filter(function (n) { return n !== settings.pip.by; });
-    return '<div class="b-set"><h2>This device</h2><div class="b-field"><label for="bBy">Who’s logging on this device</label>' +
-      '<input class="b-in" id="bBy" type="text" autocomplete="off" value="' + bEsc(settings.pip.by) + '"><p class="b-hint">Shown next to each entry so you can both see who logged what. Each phone sets its own.</p>' +
-      (names.length ? '<div class="b-chips">' + names.map(function (n) { return '<button class="b-chip" data-b="who" data-v="' + bEsc(n) + '">' + bEsc(n) + '</button>'; }).join('') + '</div>' : '') + '</div>' +
+    return '<div class="b-set">' +
+      bGrp('This device', '<div class="b-field"><label for="bBy">Who’s logging on this device</label>' +
+        '<input class="b-in" id="bBy" type="text" autocomplete="off" value="' + bEsc(settings.pip.by) + '"><p class="b-hint">Shown next to each entry so you can both see who logged what. Each phone sets its own.</p>' +
+        (names.length ? '<div class="b-chips">' + names.map(function (n) { return '<button class="b-chip" data-b="who" data-v="' + bEsc(n) + '">' + bEsc(n) + '</button>'; }).join('') + '</div>' : '') + '</div>') +
       bRemindHtml() +
-      '<h2>Baby</h2><div class="b-field"><label for="bBaby">Name</label><input class="b-in" id="bBaby" type="text" autocomplete="off" value="' + bEsc(settings.pip.baby) + '" placeholder="Name"></div>' +
-      '<div class="b-r2"><div class="b-field"><label for="bDob">Birthday</label><input class="b-in" id="bDob" type="date" value="' + bEsc(a.dob) + '"></div>' +
-      '<div class="b-field"><label for="bDue">Due date</label><input class="b-in" id="bDue" type="date" value="' + bEsc(a.due) + '"></div></div>' +
-      '<div class="b-field"><label>Leaps, the weekly guide, sleep and growth count from</label><div class="b-chips">' +
-      '<button class="b-chip" data-b="basis" data-v="due" aria-pressed="' + a.byDue + '"' + (a.due ? '' : ' disabled') + '>The due date</button>' +
-      '<button class="b-chip" data-b="basis" data-v="birth" aria-pressed="' + !a.byDue + '">The birthday</button></div>' +
-      '<p class="b-hint">The due date suits a baby born early (corrected age), and is how leaps are usually counted. Vaccinations always go by the birthday.</p></div>' +
-      '<div class="b-field"><label>Growth charts</label><div class="b-chips"><button class="b-chip" data-b="sex" data-v="girl" aria-pressed="' + (sex === 'girl') + '">Girl</button>' +
-      '<button class="b-chip" data-b="sex" data-v="boy" aria-pressed="' + (sex === 'boy') + '">Boy</button></div></div>' +
-      '<p class="b-hint">The same on every screen and phone.</p>' +
-      '<h2>Sleep</h2><div class="b-field"><label for="bBed">Bedtime to aim for</label><input class="b-in" id="bBed" type="time" value="' + bEsc(settings.pip.bed || '') + '">' +
-      '<p class="b-hint">Leave it empty and the app works it out from the sleeps you log (from about 3 months it suggests 7 pm until it has learnt). Awake times come from ' + bEsc(say('{her}')) + ' age, adjusted to the sleeps you log.</p>' +
-      (settings.pip.bed ? '<button class="b-btn g" data-b="bed-clear">Work it out for me</button>' : '') + '</div>' +
-      '<h2>Next feed</h2>' + bGapField('gapDay', 'Day gap') + bGapField('gapNight', 'Night gap') +
-      '<div class="b-field"><label for="bNightAt">The night gap follows the last feed before</label><input class="b-in" id="bNightAt" type="time" value="' + bEsc(nightAtText()) + '"></div>' +
-      '<p class="b-hint">Feeds, breast or bottle, are timed from when they start, so a feed that starts at 3:00 pm and runs until 3:30 pm still means the next one at 6:00 pm with a 3 hour gap. A feed that starts within an hour of the one before it counts as part of it. The last feed before the time above is followed by the night gap, and feeds after it go back to the day gap.</p>' +
+      bGrp('Baby', '<div class="b-field"><label for="bBaby">Name</label><input class="b-in" id="bBaby" type="text" autocomplete="off" value="' + bEsc(settings.pip.baby) + '" placeholder="Name"></div>' +
+        '<div class="b-r2"><div class="b-field"><label for="bDob">Birthday</label><input class="b-in" id="bDob" type="date" value="' + bEsc(a.dob) + '"></div>' +
+        '<div class="b-field"><label for="bDue">Due date</label><input class="b-in" id="bDue" type="date" value="' + bEsc(a.due) + '"></div></div>' +
+        '<div class="b-field"><label>Leaps, the weekly guide, sleep and growth count from</label><div class="b-chips">' +
+        '<button class="b-chip" data-b="basis" data-v="due" aria-pressed="' + a.byDue + '"' + (a.due ? '' : ' disabled') + '>The due date</button>' +
+        '<button class="b-chip" data-b="basis" data-v="birth" aria-pressed="' + !a.byDue + '">The birthday</button></div>' +
+        '<p class="b-hint">The due date suits a baby born early (corrected age), and is how leaps are usually counted. Vaccinations always go by the birthday.</p></div>' +
+        '<div class="b-field"><label>Growth charts</label><div class="b-chips"><button class="b-chip" data-b="sex" data-v="girl" aria-pressed="' + (sex === 'girl') + '">Girl</button>' +
+        '<button class="b-chip" data-b="sex" data-v="boy" aria-pressed="' + (sex === 'boy') + '">Boy</button></div></div>' +
+        '<p class="b-hint">The same on every screen and phone.</p>') +
+      bGrp('Sleep', '<div class="b-field"><label for="bBed">Bedtime to aim for</label><input class="b-in" id="bBed" type="time" value="' + bEsc(settings.pip.bed || '') + '">' +
+        '<p class="b-hint">Leave it empty and the app works it out from the sleeps you log (from about 3 months it suggests 7 pm until it has learnt). Awake times come from ' + bEsc(say('{her}')) + ' age, adjusted to the sleeps you log.</p>' +
+        (settings.pip.bed ? '<button class="b-btn g" data-b="bed-clear">Work it out for me</button>' : '') + '</div>') +
+      bGrp('Next feed', bGapField('gapDay', 'Day gap') + bGapField('gapNight', 'Night gap') +
+        '<div class="b-field"><label for="bNightAt">The night gap follows the last feed before</label><input class="b-in" id="bNightAt" type="time" value="' + bEsc(nightAtText()) + '"></div>' +
+        '<p class="b-hint">Feeds, breast or bottle, are timed from when they start, so a feed that starts at 3:00 pm and runs until 3:30 pm still means the next one at 6:00 pm with a 3 hour gap. A feed that starts within an hour of the one before it counts as part of it. The last feed before the time above is followed by the night gap, and feeds after it go back to the day gap.</p>') +
       bDailyHtml() +
-      '<h2>Nappy guide</h2><div class="b-chips"><button class="b-chip" data-b="guide-toggle" aria-pressed="' + guide + '">Show the 24 hour guide</button></div>' +
-      '<div class="b-r2"><div class="b-field"><label for="bWet">Wet nappies a day</label><input class="b-in" id="bWet" type="number" min="0" max="20" inputmode="numeric" value="' + settings.pip.wet + '"></div>' +
-      '<div class="b-field"><label for="bDirty">Dirty nappies a day</label><input class="b-in" id="bDirty" type="number" min="0" max="20" inputmode="numeric" value="' + settings.pip.dirty + '"></div></div>' +
-      '<p class="b-hint">In the first week the usual guide is roughly one wet nappy per day of age, so the target ramps up until day six. These are general figures, not advice about your baby. Check them against what your midwife or child and family health nurse tells you, and call them if anything worries you.</p>' +
-      '<h2>Your data</h2><div class="b-stack"><button class="b-btn" data-b="sync">Sync now</button><button class="b-btn" data-b="export-json">Download a backup</button>' +
-      '<button class="b-btn" data-b="export-csv">Download a spreadsheet</button><button class="b-btn" data-b="restore"' + (Baby.imp.busy ? ' disabled' : '') + '>Restore from a backup</button>' +
-      '<button class="b-btn d" data-b="reload">Reload this device’s copy</button></div>' +
-      '<p class="b-msg" id="bRst"></p>' +
-      '<p class="b-hint">Reloading only clears what this device has already synced and fetches it again. Anything not yet sent is kept. Restoring loads a file made by Download a backup. It adds what is missing and never overwrites a newer entry.</p>' +
-      '<p class="b-hint">Version ' + bEsc(VERSION) + '.</p></div>';
+      bGrp('Nappy guide', '<div class="b-chips"><button class="b-chip" data-b="guide-toggle" aria-pressed="' + guide + '">Show the 24 hour guide</button></div>' +
+        '<div class="b-r2"><div class="b-field"><label for="bWet">Wet nappies a day</label><input class="b-in" id="bWet" type="number" min="0" max="20" inputmode="numeric" value="' + settings.pip.wet + '"></div>' +
+        '<div class="b-field"><label for="bDirty">Dirty nappies a day</label><input class="b-in" id="bDirty" type="number" min="0" max="20" inputmode="numeric" value="' + settings.pip.dirty + '"></div></div>' +
+        '<p class="b-hint">In the first week the usual guide is roughly one wet nappy per day of age, so the target ramps up until day six. These are general figures, not advice about your baby. Check them against what your midwife or child and family health nurse tells you, and call them if anything worries you.</p>') +
+      bGrp('Your data', '<div class="b-stack"><button class="b-btn" data-b="sync">Sync now</button><button class="b-btn" data-b="export-json">Download a backup</button>' +
+        '<button class="b-btn" data-b="export-csv">Download a spreadsheet</button><button class="b-btn" data-b="restore"' + (Baby.imp.busy ? ' disabled' : '') + '>Restore from a backup</button>' +
+        '<button class="b-btn d" data-b="reload">Reload this device’s copy</button></div>' +
+        '<p class="b-msg" id="bRst"></p>' +
+        '<p class="b-hint">Reloading only clears what this device has already synced and fetches it again. Anything not yet sent is kept. Restoring loads a file made by Download a backup. It adds what is missing and never overwrites a newer entry.</p>') +
+      '<p class="b-hint b-ver">Version ' + bEsc(VERSION) + '.</p></div>';
   }
   function bPaintImp() { var r = $('bRst'); if (r) setText(r, Baby.imp.rmsg || ''); }
 
@@ -4975,15 +5155,20 @@ button,[role=button],a,label{touch-action:manipulation}
     if (Baby.tab === 'today') { bPaintHero(); bTimes(); }
     bPaintHead();
   };
+  function bFade() {
+    var b = bEl.body;
+    b.classList.remove('fade'); void b.offsetWidth; b.classList.add('fade');
+    clearTimeout(Baby.fadeT); Baby.fadeT = setTimeout(function () { b.classList.remove('fade'); }, 320);
+  }
   function bTyping() { var a = document.activeElement; return !!(a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && (bEl.body.contains(a) || bEl.sheet.contains(a))); }
 
   // ---- sheets
   function bOpenSheet(html) {
-    bEl.sheetBody.innerHTML = html; Baby.sheet = true;
+    bEl.sheetBody.innerHTML = html; Baby.sheet = true; document.body.classList.add('b-sheet-on');
     bEl.scrim.classList.add('open'); bEl.sheet.classList.add('open'); bEl.sheet.scrollTop = 0;
   }
   function bCloseSheet() {
-    Baby.sheet = false; Baby.bt = null; Baby.confirm = '';
+    Baby.sheet = false; Baby.bt = null; Baby.confirm = ''; document.body.classList.remove('b-sheet-on');
     bEl.scrim.classList.remove('open'); bEl.sheet.classList.remove('open');
     document.documentElement.style.setProperty('--kb', '0px');
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
@@ -5046,12 +5231,12 @@ button,[role=button],a,label{touch-action:manipulation}
   function bMoreSheet(when) {
     Baby.bt = { when: when || 0 };
     var opts = [['mood', 'Mood'], ['temp', 'Temperature'], ['growth', 'Weight, length or head'], ['med', 'Medicine or vitamins'], ['first', 'A first'], ['vaxpick', 'Vaccination'], ['note', 'Note']];
-    bOpenSheet('<h3>Something else</h3><div class="b-grid">' + opts.map(function (o) { return '<button class="b-btn" data-b="more-pick" data-v="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>' + CANCEL);
+    bOpenSheet('<h3>Something else</h3><div class="b-grid">' + opts.map(function (o) { return '<button class="b-btn" data-b="more-pick" data-v="' + o[0] + '">' + bIcon(o[0]) + o[1] + '</button>'; }).join('') + '</div>' + CANCEL);
   }
   function bSleepMenu() {
     var p = sleepPlan(Date.now()), s = pipLive('sleep');
     if (s) { bAct('sleep', bEl.body); return; }
-    bOpenSheet('<h3>Sleep</h3>' + (p && p.state === 'awake' ? '<p class="b-hint">' + bEsc('Awake ' + pdur(p.awake) + '. ' + (p.over ? 'Past the usual awake time.' : 'Next sleep around ' + bAt(p.next) + '.')) + '</p>' : '') +
+    bOpenSheet('<h3>Sleep</h3>' + (p && p.state === 'awake' ? '<p class="b-hint">' + bEsc('Awake ' + pdur(p.awake) + '. ' + (p.night ? 'Night time, so keep it dark and quiet.' : p.over ? 'Past the usual awake time.' : 'Next sleep around ' + bAt(p.next) + '.')) + '</p>' : '') +
       '<div class="b-stack"><button class="b-btn p" data-b="sleep">Asleep now</button><button class="b-btn" data-b="sleep-settle">Start settling</button><button class="b-btn" data-b="past-pick" data-v="sleep">A sleep that’s over</button></div>' +
       '<p class="b-hint">Start settling when you begin putting ' + bEsc(say('{him}')) + ' down, then tap Asleep. The app learns how long settling takes.</p>' + CANCEL);
   }
@@ -5098,7 +5283,7 @@ button,[role=button],a,label{touch-action:manipulation}
     var when = bDay0(Baby.day) === bDay0(Date.now()) ? Date.now() : bDay0(Baby.day) + 12 * HOUR;
     Baby.bt = { when: when };
     var opts = [['breast', 'Breast feed'], ['bottle', 'Bottle'], ['nappy', 'Nappy'], ['sleep', 'Sleep'], ['mood', 'Mood'], ['temp', 'Temperature'], ['growth', 'Measurement'], ['med', 'Medicine'], ['note', 'Note']];
-    bOpenSheet('<h3>Add to ' + bEsc(bDayName(Baby.day)) + '</h3><div class="b-grid">' + opts.map(function (o) { return '<button class="b-btn" data-b="past-pick" data-v="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>' + CANCEL);
+    bOpenSheet('<h3>Add to ' + bEsc(bDayName(Baby.day)) + '</h3><div class="b-grid">' + opts.map(function (o) { return '<button class="b-btn" data-b="past-pick" data-v="' + o[0] + '">' + bIcon(o[0]) + o[1] + '</button>'; }).join('') + '</div>' + CANCEL);
   }
   // A feed or sleep that already happened: start and finish times.
   function bPastSpanSheet(type, when) {
@@ -5113,7 +5298,7 @@ button,[role=button],a,label{touch-action:manipulation}
     if (!e || e.deleted) return;
     var d = bDesc(e), endEdit = (e.type === 'breast' || e.type === 'sleep' || e.type === 'pump') && e.end;
     Baby.bt = { id: id };
-    bOpenSheet('<h3>' + bEsc(d.t) + '</h3><p class="b-hint">' + bEsc(d.d) + (e.by ? ' · logged by ' + bEsc(e.by) : '') + '</p>' + bTimeField('bTime', e.start, e.type === 'sleep' && e.fell ? 'Started settling' : e.type === 'vax' || e.type === 'first' ? 'When' : 'Started') +
+    bOpenSheet('<h3>' + bEsc(d.t) + '</h3><p class="b-hint">' + bEsc(d.d) + (e.by ? (d.d ? '. ' : '') + 'Logged by ' + bEsc(e.by) : '') + '</p>' + bTimeField('bTime', e.start, e.type === 'sleep' && e.fell ? 'Started settling' : e.type === 'vax' || e.type === 'first' ? 'When' : 'Started') +
       (e.type === 'sleep' && e.fell ? bTimeField('bFell', e.fell, 'Fell asleep') : '') +
       (endEdit ? bTimeField('bEnd', e.type === 'breast' ? feedEnded(e) : e.end, 'Finished') : '') +
       (e.type === 'bottle' ? '<div class="b-field"><label for="beMl">Amount (mL)</label><input class="b-in" id="beMl" type="number" inputmode="numeric" value="' + (e.ml || 0) + '"></div>' : '') +
@@ -5132,7 +5317,7 @@ button,[role=button],a,label{touch-action:manipulation}
   function bLeapSheet(i) {
     var l = G.leaps[i], a = ageNow(), sig = leapSigns(Date.now()), ln = leapNow(a.days);
     var now = ln && ln.leap === l && ln.kind !== 'calm';
-    bOpenSheet('<h3>' + bEsc(leapName(l) + ': ' + l.title) + '</h3><p class="b-hint">' + bEsc((a.from ? leapRange(l, a.from) + ' · ' : '') + 'around week ' + Math.round(l.from) + (Math.round(l.to) > Math.round(l.from) + 1 ? ' to ' + Math.round(l.to) : '')) + '</p>' +
+    bOpenSheet('<h3>' + bEsc(leapName(l) + ': ' + l.title) + '</h3><p class="b-hint">' + bEsc((a.from ? leapRange(l, a.from) + ', ' : '') + 'around week ' + Math.round(l.from) + (Math.round(l.to) > Math.round(l.from) + 1 ? ' to ' + Math.round(l.to) : '')) + '</p>' +
       '<p>' + bEsc(say(l.what)) + '</p>' + (now && sig ? '<p class="b-sig">' + bEsc('From the logs: ' + sig.join(', ') + '.') + '</p>' : '') +
       '<h4>What you might notice</h4>' + bList(l.signs) + '<h4>New things ' + bEsc(say('{she}')) + ' may do</h4>' + bList(l.skills) + '<h4>How to help</h4>' + bList(l.help) +
       '<p class="b-hint">A rough guide: every baby is different. If ' + bEsc(say('{she}')) + ' seems unwell, isn’t feeding or has a fever, it isn’t a leap. Call healthdirect on 1800 022 222 or see your GP.</p>' +
@@ -5154,7 +5339,7 @@ button,[role=button],a,label{touch-action:manipulation}
       h += '<p>' + bEsc(say(p)) + '</p>';
     });
     if (list.length) h += bList(list);
-    h += '<p class="b-hint">Read more: ' + g.src.map(function (s) { return '<a href="' + bEsc(s[1]) + '" target="_blank" rel="noopener">' + bEsc(s[0]) + '</a>'; }).join(' · ') + '</p>';
+    h += '<p class="b-hint">Read more: ' + g.src.map(function (s) { return '<a href="' + bEsc(s[1]) + '" target="_blank" rel="noopener">' + bEsc(s[0]) + '</a>'; }).join(', ') + '</p>';
     bOpenSheet(h + '<div class="b-row"><button class="b-btn p" data-b="cancel">Done</button></div>');
   }
   function bCrySheet() {
@@ -5448,7 +5633,7 @@ button,[role=button],a,label{touch-action:manipulation}
   function bAct(a, node) {
     var v = node.getAttribute ? node.getAttribute('data-v') : null, bt = Baby.bt, n;
     switch (a) {
-      case 'tab': Baby.tab = v; Baby.html = ''; Baby.confirm = ''; bEl.body.scrollTop = 0; if (Baby.sheet) bCloseSheet(); Baby.paint(); if (v === 'settings') Remind.check(); break;
+      case 'tab': Baby.tab = v; Baby.html = ''; Baby.confirm = ''; bEl.body.scrollTop = 0; if (Baby.sheet) bCloseSheet(); Baby.paint(); bFade(); if (v === 'settings') Remind.check(); break;
       case 'menu': showControls(true); break;
       case 'pill': pipLoad(); break;
       case 'breast':
