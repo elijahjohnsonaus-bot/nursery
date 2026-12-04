@@ -34,6 +34,10 @@ Everything that matters right now, in order:
 - A line of encouragement, the last 24 hours with the nappy guide, and today's list. Tap any entry to change or delete it.
 - The first time, it asks who is logging on that phone, the birthday and due date (and girl or boy, for the growth charts), and whether to turn on reminders.
 
+### Sleep
+
+What the sleep side works out, in one place: the sleep strip (awake time against the usual, or how long the nap has run, with the Sleep button), how much sleep today, naps so far, last night (6 pm to 6 am) and its longest stretch, and the last 24 hours. Then the sleep plan: the awake time between sleeps (learnt from the last week of sleeps, or the usual for the age), when the next sleep is due, how long a nap usually lasts, bedtime, and how many naps and hours of sleep are usual at this age. Below that, hours asleep each day for the week, when the sleeps fell on each of the last 7 days, today's sleeps (tap one to change it), a button to add a sleep that has already happened, and the sleep and safe sleep reads.
+
 ### Leaps
 
 - **Counting from** the due date or the birthday: tap to switch, any time. The due date is how leaps are usually counted and suits a baby born early (corrected age). It also sets the week by week guide, the awake times and the growth charts. Vaccinations always go by the birthday.

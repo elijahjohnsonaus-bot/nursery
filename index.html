@@ -629,6 +629,7 @@ body.night .b-none{border-color:var(--hair)}
 .b-rows .b-tt{width:auto; min-width:4.5em; text-align:left; padding-top:0; color:var(--lav); font-weight:600}
 .b-rows .b-tb{padding-bottom:0}
 .b-rows .b-btn{min-height:2.3em; padding:.35em .8em}
+.b-zv{flex:none; font-family:var(--fd); font-size:1.15em; font-weight:600; color:var(--slate); text-align:right; max-width:40%}
 
 /* prompts */
 .b-ask{border-radius:var(--r2); padding:1em 1.05em; margin:.2em 0 1em; background:var(--honey-t)}
@@ -1239,7 +1240,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
 (function () {
   'use strict';
 
-  var VERSION = '5 Dec 2026, v22';
+  var VERSION = '5 Dec 2026, v23';
 
   // ---------- small helpers ----------
   function $(id) { return document.getElementById(id); }
@@ -3689,7 +3690,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     vaxpick: '<path d="M12 3l7 3v5c0 4.4-2.9 8-7 10-4.1-2-7-5.6-7-10V6z"/><path d="M9 12l2 2 4-4"/>'
   };
   var MOODS = [['happy', 'Happy'], ['calm', 'Calm'], ['fussy', 'Fussy'], ['crying', 'Crying']];
-  var TABS = [['today', 'Today'], ['leaps', 'Leaps'], ['health', 'Health'], ['history', 'History'], ['settings', 'Settings']];
+  var TABS = [['today', 'Today'], ['sleep', 'Sleep'], ['leaps', 'Leaps'], ['health', 'Health'], ['history', 'History'], ['settings', 'Settings']];
   var Baby = { tab: 'today', hist: 'day', grow: 'w', day: Date.now(), html: '', hero: '', sleepHtml: '', stale: true, sheet: false, bt: null, confirm: '', confirmTimer: null,
     minute: 0, press: false, late: false, pressTimer: 0, imp: { busy: false, rmsg: '' }, more: false };
   var bEl = { body: $('bBody'), av: $('bAv'), name: $('bName'), age: $('bAge'), pill: $('bPill'), pillT: $('bPillT'), scrim: $('bScrim'), sheet: $('bSheet'), sheetBody: $('bSheetBody'), tabs: $('bTabs') };
@@ -4741,6 +4742,50 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       '<button class="b-chip" data-b="hist" data-v="week" aria-pressed="' + (Baby.hist === 'week') + '">The week</button></div>' + (Baby.hist === 'week' ? bWeekStatsHtml() : bDayHtml()) + '</div>';
   }
 
+  // ---------- the Sleep tab: what the sleep side works out, out in the open ----------
+  // Sleep minutes that fall between from and to (a sleep that crosses midnight counts on both days).
+  function bSleepIn(from, to) {
+    var t = 0, n = 0, longest = 0;
+    pipList().forEach(function (e) {
+      if (e.type !== 'sleep') return;
+      var s = Math.max(e.fell || e.start, from), en = Math.min(e.end || Date.now(), to);
+      if (en > s) { t += en - s; n++; longest = Math.max(longest, en - s); }
+    });
+    return { ms: t, n: n, longest: longest };
+  }
+  function bSleepTabHtml() {
+    var now = Date.now(), p = sleepPlan(now), h = '<div class="b-wide">' + bSleepHtml(now);
+    var day0 = bDay0(now), today = bSleepIn(day0, now);
+    var lastNight = bSleepIn(day0 - 6 * HOUR, day0 + 6 * HOUR), dayNaps = bSleepIn(day0 + 6 * HOUR, Math.min(now, day0 + 19 * HOUR));
+    var last24 = bSleepIn(now - DAY, now);
+    h += '<div class="b-sh"><h2>So far</h2><span>Since midnight</span></div><div class="b-stats">' +
+      '<div class="b-stat"><b>' + (today.ms ? pdur(today.ms) : '–') + '</b><span>Asleep today</span></div>' +
+      '<div class="b-stat"><b>' + dayNaps.n + '</b><span>' + (dayNaps.n === 1 ? 'Nap' : 'Naps') + ' today' + (dayNaps.ms ? ', ' + pdur(dayNaps.ms) : '') + '</span></div>' +
+      '<div class="b-stat"><b>' + (lastNight.ms ? pdur(lastNight.ms) : '–') + '</b><span>Last night (6 pm to 6 am)' + (lastNight.longest ? ', longest ' + pdur(lastNight.longest) : '') + '</span></div>' +
+      '<div class="b-stat"><b>' + (last24.ms ? pdur(last24.ms) : '–') + '</b><span>Last 24 hours</span></div></div>';
+    if (p) {
+      var rows = [
+        ['Awake between sleeps', pdur(p.gap), p.learned ? 'Learnt from ' + say('{her}') + ' last week (the usual for ' + say('{her}') + ' age is ' + pdur(p.lo) + ' to ' + pdur(p.hi) + ')' : 'The usual ' + pdur(p.lo) + ' to ' + pdur(p.hi) + ' for ' + say('{her}') + ' age, until there are a few days of sleeps logged'],
+        ['A nap lasts about', pdur(p.napLen), 'From the naps logged in the last week, or the usual for the age'],
+        ['Bedtime', p.bed ? bAt(p.bed) : 'Not set yet', settings.pip.bed ? 'The bedtime you chose in Settings' : p.bed ? 'Worked out from the sleeps logged' : 'Set one in Settings, or log a few nights and it works it out'],
+        ['Naps a day at this age', p.band.naps, 'About ' + p.band.day + ' of sleep in 24 hours, day and night']
+      ];
+      if (p.state === 'awake' && !p.night) rows.splice(1, 0, ['Next sleep', p.over ? 'Now' : bAt(p.next), p.over ? 'Past ' + say('{her}') + ' usual awake time, so look for tired signs' : p.bedNext ? 'Next is bedtime' : p.naps !== undefined ? (p.naps === 1 ? '1 nap left today' : p.naps + ' naps left today') : 'Start winding down at ' + bAt(p.wind)]);
+      h += '<div class="b-sh"><h2>' + bEsc(say('{Her} sleep plan')) + '</h2></div><ul class="b-rows">' + rows.map(function (r) {
+        return '<li><div class="b-ti"><span class="b-tb"><b>' + bEsc(r[0]) + '</b><small>' + bEsc(r[2]) + '</small></span><span class="b-zv">' + bEsc(r[1]) + '</span></div></li>';
+      }).join('') + '</ul>';
+    }
+    var days = bLastDays(7);
+    function dl(d) { return DAYS[new Date(d.ts + 12 * HOUR).getDay()].charAt(0); }
+    h += '<div class="b-sh"><h2>The week</h2><span>Hours asleep each day</span></div><div class="b-chart">' +
+      bBars(days.map(function (d) { return { label: dl(d), v: +(bSleepIn(d.ts, Math.min(addDays(d.ts, 1), now)).ms / HOUR).toFixed(1) }; }), 'var(--t-sleep)', String) + '</div>';
+    h += '<div class="b-sh"><h2>When ' + bEsc(say('{she}')) + ' sleeps</h2><span>Last 7 days</span></div>' + bRhythm(days);
+    var sleeps = pipList().filter(function (e) { return e.type === 'sleep' && bEnd(e) >= day0; });
+    h += '<div class="b-sh"><h2>Today’s sleeps</h2></div><ul class="b-list">' + (sleeps.length ? sleeps.map(bRow).join('') : '<li><div class="b-none">No sleeps logged today yet.</div></li>') + '</ul>';
+    return h + '<div class="b-stack" style="margin-top:1em"><button class="b-btn" data-b="past-pick" data-v="sleep">Add a sleep that’s already happened</button>' +
+      '<button class="b-btn g" data-b="guide" data-v="sleep">About sleep</button><button class="b-btn g" data-b="guide" data-v="safe">Safe sleep</button></div></div>';
+  }
+
   // ---------- Settings ----------
   function bGapField(k, label) {
     return '<div class="b-field"><label>' + label + '</label><div class="b-gap"><button class="b-sq" data-b="gap" data-v="' + k + ':-15" aria-label="Shorter">&minus;</button>' +
@@ -4823,7 +4868,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     }
     var a = document.activeElement, typing = !!(a && bEl.body.contains(a) && /^(INPUT|TEXTAREA)$/.test(a.tagName));
     var t = Baby.tab;
-    var html = t === 'today' ? bTodayHtml() : t === 'leaps' ? bLeapsHtml() : t === 'health' ? bHealthHtml() : t === 'history' ? bHistoryHtml() : bSetHtml();
+    var html = t === 'today' ? bTodayHtml() : t === 'sleep' ? bSleepTabHtml() : t === 'leaps' ? bLeapsHtml() : t === 'health' ? bHealthHtml() : t === 'history' ? bHistoryHtml() : bSetHtml();
     if (html !== Baby.html && !typing) {
       var top = bEl.body.scrollTop;
       bEl.body.innerHTML = html; bEl.body.scrollTop = top;
