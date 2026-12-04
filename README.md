@@ -17,7 +17,7 @@ An always-on screen for the nursery, built for an Amazon Echo Show 8 running Lin
 
 ## The Baby page
 
-Swipe to it on the Echo, or open `/#baby` on a phone and add it to the home screen. On a phone the tabs sit along the bottom like an app; on the Echo they are in the bar along the top. The day look is a pale canvas with white cards and one colour for each kind of entry (honey for feeds, slate for sleep, sage for nappies, lavender for leaps); the night look is the same layout in dim amber on black. The phone's status bar takes the colour of the top of the page.
+Swipe to it on the Echo, or open `/#baby` on a phone and add it to the home screen. On a phone the tabs sit along the bottom like an app; on the Echo they are in the bar along the top. The day look is a linen canvas with white cards and one colour for each kind of entry (honey for feeds, slate for sleep, sage for nappies, lavender for leaps); the night look is the same layout in dim amber on black. The phone's status bar takes the colour of the top of the page.
 
 ### Today
 
@@ -46,7 +46,7 @@ The dates are a rough guide: every baby is different, and the research on exactl
 
 ### Health
 
-- **Growth**: weight, length and head on the WHO growth standards (the same charts as the NSW Blue Book), with the 3rd to 97th percentile lines and the percentile for the latest measurement. By corrected age when counting from the due date.
+- **Growth**: weight, length and head on the WHO growth standards (the same charts as the NSW Blue Book), with the 3rd to 97th percentile lines and the percentile for the latest measurement. **Corrected age** or **Actual age** buttons on the chart switch how it plots (and the percentile with it); it starts the same as the rest of the app, and each device remembers its choice.
 - **Vaccinations**: the National Immunisation Program schedule (current from October 2026) by the birthday, each one due, overdue, given or coming up. Tap one to mark it as given.
 - **Temperature**: log one and it says what it means, including that a baby under 3 months with 38°C or more needs a doctor straight away.
 - **Medicine**, the **crying checklist**, **short reads** (leaps, sleep and awake times, safe sleep, is she getting enough, crying and settling, fever, tummy time, growth charts, vaccinations, starting solids, teething, looking after yourself) and **help** numbers to tap and call.

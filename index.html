@@ -57,7 +57,7 @@ body.night{--line:rgba(152,90,30,.45); --panel:#000; --bar:#000}
 html,body{height:100%}
 body{
   font-family:var(--ft); font-weight:400; -webkit-font-smoothing:antialiased;
-  background:var(--wash); color:var(--ink);
+  background:#F2F1EC; color:var(--ink);
   overflow:hidden; -webkit-user-select:none; user-select:none;
   -webkit-tap-highlight-color:transparent; cursor:default;
   transition:background-color 1.6s ease, color 1.6s ease;
@@ -982,6 +982,42 @@ body.night .cam-off{color:var(--faint)}
   .controls .btn{min-height:11vmin; font-size:3.8vmin}
   .set{padding:5vmin 5vmin 3vmin}
 }
+
+/* ---------- Home and the nursery screen, built like the other pages ----------
+   Same top bar and linen canvas. The room's colour (cold to hot) now sits in the temperature card and the
+   little thermometer in the top bar, instead of washing the whole screen. */
+.pg-body{display:flex; flex-direction:column; padding:.1em 1.25em 1.2em}
+.appage .home, .appage .stage{position:relative; top:auto; right:auto; bottom:auto; left:auto; flex:1 1 auto; min-height:0; padding:0; font-size:16px}
+.appage .stage{grid-template-rows:minmax(0,1fr) auto auto; grid-template-areas:"reading outfit" "strip strip" "tip tip"}
+body.has-pip .appage .stage{grid-template-rows:minmax(0,1fr) auto auto auto; grid-template-areas:"reading outfit" "pip pip" "strip strip" "tip tip"}
+.appage .home{grid-template-rows:auto minmax(0,1fr) auto}
+.appage .h-top{min-height:0}
+.appage .reading{align-self:stretch; display:flex; flex-direction:column; justify-content:center; background:var(--wash); border-radius:var(--r2); padding:2.4vmin 3.2vmin; transition:background-color 1.6s ease}
+.appage .outfit{background:var(--sf); border-radius:var(--r2); padding:2.4vmin 3.2vmin; box-shadow:var(--shadow)}
+.appage .kicker{font-family:var(--ft); font-size:2.6vmin; color:var(--mute)}
+.appage .h-cal{background:var(--sf); border-radius:var(--r2); padding:2.4vmin 2.8vmin; box-shadow:var(--shadow)}
+.appage .h-cal .cal-ev{box-shadow:none; background:var(--sf2)}
+.appage .today, .appage .h-photo{background:var(--sf); border-radius:var(--r2); box-shadow:var(--shadow)}
+.appage .pill{flex:none; font-size:.82em; padding:.4em .9em; background:var(--sf); box-shadow:var(--shadow); color:var(--ink)}
+.appage .tip{color:var(--mute)}
+.pg-av{background:var(--brand-t); color:var(--brand)}
+.pg-av svg{width:1.3em; height:1.3em}
+.zone-av{background:var(--wash); color:var(--accent); transition:background-color 1.6s ease}
+body.night .appage .reading{background:transparent; box-shadow:inset 0 0 0 1px var(--hair)}
+body.night .appage .outfit, body.night .appage .h-cal{background:transparent; box-shadow:inset 0 0 0 1px var(--hair)}
+body.night .appage .today{background:transparent; box-shadow:none; border-radius:0}
+body.night .zone-av{background:var(--sf2); color:var(--amber)}
+body.night .appage .h-cal .cal-ev{background:transparent}
+@media (max-aspect-ratio: 1/1){
+  .pg-body{display:block; padding:.2em 1.1em 3em}
+  .appage .stage, .appage .home{min-height:0}
+  .appage .stage{grid-template-areas:"reading" "outfit" "strip" "tip"; grid-template-rows:auto; row-gap:4vmin}
+  body.has-pip .appage .stage{grid-template-areas:"reading" "outfit" "pip" "strip" "tip"; grid-template-rows:auto}
+  .appage .home{row-gap:4vmin}
+  .appage .reading, .appage .outfit, .appage .h-cal{padding:5vmin}
+  .appage .kicker{font-size:3.8vmin}
+  .appage .today{padding:4vmin 4.5vmin 1vmin}
+}
 </style>
 <script src="guide.js"></script>
 </head>
@@ -1033,9 +1069,16 @@ body.night .cam-off{color:var(--faint)}
   </div>
 </section>
 <section class="page" id="pageHome" aria-label="Home">
+ <div class="baby appage">
+  <header class="b-head">
+    <span class="b-av pg-av" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-6.5 8 6.5"/><path d="M6 9.5V19h12V9.5"/><path d="M10 19v-5h4v5"/></svg></span>
+    <div class="b-who"><p class="b-name">Home</p><p class="b-age" id="hDate"></p></div>
+    <button class="b-menu" data-menu aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </header>
+  <div class="b-body pg-body">
   <div class="home" id="home">
     <header class="h-top">
-      <p class="h-when"><span class="h-clock" id="hClock"></span><span class="h-date" id="hDate"></span></p>
+      <p class="h-when"><span class="h-clock" id="hClock"></span></p>
       <p class="h-wx" id="hWx"></p>
       <p class="h-leap" id="hLeap" hidden></p>
     </header>
@@ -1056,13 +1099,20 @@ body.night .cam-off{color:var(--faint)}
       <div class="item" id="hp-i4"><p class="k" id="hp-k4">Sleep</p><p class="v" id="hp-v4"></p><p class="s" id="hp-s4"></p></div>
     </section>
   </div>
+  </div>
+ </div>
 </section>
 <section class="page" id="pageNursery" aria-label="Nursery">
-<main class="stage" id="stage">
-  <header class="top">
-    <p><span class="clock" id="clock"></span><span class="date" id="date"></span></p>
+ <div class="baby appage">
+  <header class="b-head">
+    <span class="b-av pg-av zone-av" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/><path d="M12 11v6"/></svg></span>
+    <div class="b-who"><p class="b-name">Nursery</p><p class="b-age" id="date"></p></div>
     <button class="pill" id="pill" hidden></button>
+    <span class="b-clock" id="clock"></span>
+    <button class="b-menu" data-menu aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </header>
+  <div class="b-body pg-body">
+<main class="stage" id="stage">
 
   <section class="reading" aria-live="polite">
     <p class="kicker" id="kicker">Outside now</p>
@@ -1112,6 +1162,8 @@ body.night .cam-off{color:var(--faint)}
 
   <p class="tip" id="tip"></p>
 </main>
+  </div>
+ </div>
 </section>
 </div>
 <div class="dots" id="dots"></div>
@@ -1288,7 +1340,7 @@ body.night .cam-off{color:var(--faint)}
 (function () {
   'use strict';
 
-  var VERSION = '5 Dec 2026, v20';
+  var VERSION = '5 Dec 2026, v21';
 
   // ---------- small helpers ----------
   function $(id) { return document.getElementById(id); }
@@ -2039,6 +2091,9 @@ body.night .cam-off{color:var(--faint)}
   el.camBtn.addEventListener('click', function () { if (Camera.on) camStop(); else camStart(); });
   el.camSave.addEventListener('click', camSave);
   $('camMenu').addEventListener('click', function (e) { e.stopPropagation(); showControls(true); });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-menu]'), function (b) {
+    b.addEventListener('click', function (e) { e.stopPropagation(); showControls(!el.controls.classList.contains('show')); });
+  });
   el.camFor.addEventListener('change', function () {
     save(CAM_FOR_KEY, parseInt(el.camFor.value, 10));
     Camera.msg = Camera.on ? 'Saved. It applies the next time you tap Start camera.' : 'Saved on this screen only.';
@@ -3681,11 +3736,11 @@ body.night .cam-off{color:var(--faint)}
     else if (e.key === 'ArrowRight') Pager.go(Pager.at + 1);
   });
   // The phone's status bar (and Android's title bar) takes the colour of whatever is at the top of the screen.
-  var CANVAS = '#F2F1EC', themeMeta = document.querySelector('meta[name="theme-color"]'), WASH = { cold: '#E4DEF6', cool: '#D8E8F6', mild: '#DDEFE1', warm: '#FBE6CF', hot: '#F8D5CE' };
+  var CANVAS = '#F2F1EC', themeMeta = document.querySelector('meta[name="theme-color"]');
   function themeColour() {
     if (!themeMeta) return;
-    var b = document.body, z = (/(?:^|\s)zone-(\w+)/.exec(b.className) || [])[1];
-    var c = b.classList.contains('night') ? '#000000' : b.classList.contains('on-app') ? CANVAS : WASH[z] || '#E6E8EA';
+    var b = document.body;
+    var c = b.classList.contains('night') ? '#000000' : CANVAS;
     if (themeMeta.getAttribute('content') !== c) themeMeta.setAttribute('content', c);
   }
   // Where the screen starts: a page asked for in the address (#home, #nursery), otherwise by the look.
@@ -4157,9 +4212,17 @@ body.night .cam-off{color:var(--faint)}
     return ordinal(Math.max(1, Math.min(99, Math.round(p)))) + ' percentile';
   }
   // Days of age (by the leaps setting) on the day of an entry.
-  function ageAt(ms) { var a = ageNow(); return a.from ? Math.round((bDay0(ms) - ymdMs(a.from)) / DAY) : null; }
+  // The growth charts can go by corrected age (from the due date) or actual age (from the birthday), whichever the
+  // rest of the app counts from. The button on the chart changes it for this device.
+  function growCorrected() { var v = load('nursery.growAge'); return v === 'corrected' ? true : v === 'actual' ? false : settings.pip.basis !== 'birth'; }
+  function growAgeNow(ms) {
+    var a = ageNow(ms), byDue = growCorrected() && !!a.due;
+    a.byDue = byDue; a.from = byDue ? a.due : a.dob; a.days = a.from ? daysFrom(a.from, ms) : null;
+    return a;
+  }
+  function growAt(ms) { var a = growAgeNow(); return a.from ? Math.round((bDay0(ms) - ymdMs(a.from)) / DAY) : null; }
   function growthPoints(m) {
-    return pipList().filter(function (e) { return e.type === 'growth' && MEAS[m].of(e); }).map(function (e) { return { e: e, v: MEAS[m].of(e), d: ageAt(e.start) }; })
+    return pipList().filter(function (e) { return e.type === 'growth' && MEAS[m].of(e); }).map(function (e) { return { e: e, v: MEAS[m].of(e), d: growAt(e.start) }; })
       .sort(function (a, b) { return a.e.start - b.e.start; });
   }
 
@@ -4829,7 +4892,7 @@ body.night .cam-off{color:var(--faint)}
 
   // ---------- Health: growth, vaccinations, temperature, medicine, short reads, help ----------
   function bGrowthChart(m, sex) {
-    var pts = growthPoints(m), a = ageNow(), today = Math.max(0, a.days || 0);
+    var pts = growthPoints(m), a = growAgeNow(), today = Math.max(0, a.days || 0);
     var maxD = Math.max(91, Math.min(1095, Math.max(today, pts.length ? pts[pts.length - 1].d : 0) + 35)), lines = [], lo = Infinity, hi = -Infinity, step = maxD <= 182 ? 7 : 14, d, k;
     for (k = 0; k < PCT.length; k++) lines.push([]);
     for (d = 0; d <= maxD; d += step) {
@@ -4854,12 +4917,16 @@ body.night .cam-off{color:var(--faint)}
     return '<div class="b-gch">' + svg + dots + labels + '</div>' + ticks;
   }
   function bGrowthHtml() {
-    var a = ageNow(), sex = settings.pip.sex, m = Baby.grow, pts = growthPoints(m), last = pts[pts.length - 1], h = '<div class="b-sh"><h2>Growth</h2><span>WHO growth standards</span></div>';
+    var a = growAgeNow(), sex = settings.pip.sex, m = Baby.grow, pts = growthPoints(m), last = pts[pts.length - 1], h = '<div class="b-sh"><h2>Growth</h2><span>WHO growth standards</span></div>';
     if (sex !== 'girl' && sex !== 'boy') {
       return h + '<div class="b-ask"><p><b>Girl or boy?</b></p><p class="b-soft">The WHO charts are different for girls and boys.</p><div class="b-chips"><button class="b-chip" data-b="sex" data-v="girl">Girl</button><button class="b-chip" data-b="sex" data-v="boy">Boy</button></div></div>';
     }
     if (!a.from) return h + '<p class="b-soft">Add the birthday in Settings to see the charts.</p>';
     h += '<div class="b-chips">' + ['w', 'l', 'h'].map(function (k) { return '<button class="b-chip" data-b="grow" data-v="' + k + '" aria-pressed="' + (k === m) + '">' + MEAS[k].name + '</button>'; }).join('') + '</div>';
+    h += '<div class="b-basis"><span class="b-soft">Plot by</span><div class="b-chips">' +
+      '<button class="b-chip" data-b="growage" data-v="corrected" aria-pressed="' + a.byDue + '"' + (a.due ? '' : ' disabled') + '>Corrected age</button>' +
+      '<button class="b-chip" data-b="growage" data-v="actual" aria-pressed="' + !a.byDue + '">Actual age</button></div>' +
+      (a.due ? '' : '<span class="b-soft">Add the due date in Settings to plot by corrected age.</span>') + '</div>';
     if (last && last.d !== null && last.d >= 0) {
       var lms = lmsAt(m, sex, last.d);
       h += '<p class="b-gl"><b>' + last.v.toFixed(MEAS[m].dp) + ' ' + MEAS[m].unit + '</b> on ' + bShortDate(last.e.start) + (lms ? ', ' + pctWords(zScore(last.v, lms)) : '') + '</p>';
@@ -5284,7 +5351,7 @@ body.night .cam-off{color:var(--faint)}
     var c24 = bCounts(bWindow24()), days = bLastDays(7).map(function (d) { return bCounts(d.list); });
     function avg(k) { return days.reduce(function (s, c) { return s + c[k]; }, 0) / days.length; }
     var w = bWeights(), latest = w[w.length - 1], gap = bAvgGap(), sex = settings.pip.sex, pct = '';
-    if (latest && (sex === 'girl' || sex === 'boy')) { var d = ageAt(latest.start), lms = d !== null ? lmsAt('w', sex, d) : null; if (lms) pct = ' (' + pctWords(zScore(latest.weightG / 1000, lms)) + ')'; }
+    if (latest && (sex === 'girl' || sex === 'boy')) { var d = growAt(latest.start), lms = d !== null ? lmsAt('w', sex, d) : null; if (lms) pct = ' (' + pctWords(zScore(latest.weightG / 1000, lms)) + ')'; }
     var given = vaxRows(Date.now()).filter(function (r) { return r.st === 'done'; }).map(function (r) { return r.v.t; });
     var t = pipLast('temp');
     var lines = [
@@ -5583,6 +5650,7 @@ body.night .cam-off{color:var(--faint)}
       case 'nodue': save('nursery.nodue', true); bSetShared('basis', 'birth'); break;
       case 'sex': bSetShared('sex', v); break;
       case 'grow': Baby.grow = v; Baby.html = ''; Baby.paint(); break;
+      case 'growage': save('nursery.growAge', v); Baby.html = ''; Baby.paint(); break;
       case 'hist': Baby.hist = v; Baby.html = ''; Baby.paint(); break;
       case 'vax': bVaxSheet(v); break;
       case 'vax-save':
