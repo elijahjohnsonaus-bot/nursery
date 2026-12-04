@@ -1,9 +1,10 @@
 import { DurableObject } from 'cloudflare:workers';
+import { pushOp, pushAlarm } from './push.js';
 
-// One of these holds one store's worth of data (the baby's entries, the shared settings, or the photos). It
-// replaces Netlify Blobs: a small key-value store with strong consistency. A Durable Object handles one thing
+// One of these holds one store's worth of data (the baby's entries, the shared settings, the photos, the room
+// reading, or the reminders): a small key-value store with strong consistency. A Durable Object handles one thing
 // at a time and the storage calls below are held in order, so two phones saving at the same moment can't
-// overwrite each other the way they could with an eventually consistent store.
+// overwrite each other.
 //
 // A value is kept whole in one row when it is under a megabyte. Bigger ones (a long history, a photo) are cut into
 // pieces, because a single row can't be over 2 MB.
@@ -72,4 +73,14 @@ export class Store extends DurableObject {
     const found = await this.ctx.storage.list({ prefix: 'm/' + prefix });
     return [...found.keys()].map((k) => k.slice(2));
   }
+
+  // The reminders store only (see push.js): one operation at a time, and the alarm that sends them.
+  async push(op, args) { return pushOp(this, op, args); }
+
+  async setAlarm(at) {
+    if (at === null || at === undefined) await this.ctx.storage.deleteAlarm();
+    else await this.ctx.storage.setAlarm(at);
+  }
+
+  async alarm() { await pushAlarm(this); }
 }

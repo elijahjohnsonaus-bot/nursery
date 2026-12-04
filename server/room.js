@@ -1,5 +1,5 @@
-import { getStore } from '@netlify/blobs';
-import { refuse, reply } from '../lib/auth.js';
+import { getStore } from './blobs.js';
+import { refuse, reply } from './auth.js';
 
 // The room sensor pod (an ESP32 with a temperature and humidity sensor) posts its reading here, and the
 // screen reads it back. Only the latest reading is kept.
@@ -64,5 +64,3 @@ export default async (req) => {
   await s.setJSON(KEY, { temp: Math.round(body.temp * 10) / 10, hum, at: Date.now() });
   return reply({ ok: true });
 };
-
-export const config = { path: '/api/room' };

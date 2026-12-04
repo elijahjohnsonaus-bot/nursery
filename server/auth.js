@@ -2,10 +2,10 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 
 // The nursery passcode check shared by every function.
 //
-// By default the site is open, like the Pip app: anyone who has the address can use it, and every screen
-// that opens it shares the same settings with nothing to enter. To lock it, set NURSERY_PASSCODE in Netlify
-// (then redeploy). From then on each device must send that passcode, which it does once from a
-// #key=PASSCODE link or from Settings.
+// By default the site is open: anyone who has the address can use it, and every screen that opens it shares
+// the same settings with nothing to enter. To lock it, add NURSERY_PASSCODE as a secret on the Worker in
+// Cloudflare. From then on each device must send that passcode, which it does once from a #key=PASSCODE link
+// or from Settings.
 
 export const jsonHeaders = { 'content-type': 'application/json', 'cache-control': 'no-store' };
 export const reply = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: jsonHeaders });

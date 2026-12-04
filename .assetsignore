@@ -6,9 +6,7 @@
 .dev.vars*
 .wrangler
 node_modules
-netlify
-netlify.toml
-cloudflare
+server
 wrangler.jsonc
 package.json
 package-lock.json

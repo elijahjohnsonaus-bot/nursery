@@ -1,22 +1,80 @@
-# Nursery screen
+# Nursery screen and baby app
 
-An always-on screen for the nursery, built for an Amazon Echo Show 8 running LineageOS and Fully Kiosk Browser. It is one web page (`index.html`), a photo upload page (`photos.html`) and a few small Netlify functions that let your devices share settings, the baby's entries, the family calendar and the photos. The same page works on a phone, where it is the baby tracker.
+An always-on screen for the nursery, built for an Amazon Echo Show 8 running LineageOS and Fully Kiosk Browser, and the baby app on every phone. It is one web page (`index.html`), the words behind the baby guide (`guide.js`), and a small Cloudflare Worker (`server/`) that lets every screen and phone share the baby's entries, the settings, the family calendar, the photos and the reminders.
 
 ## What it shows
 
-- The temperature and what the baby should wear: TOG bag and layers, from the live outside temperature (Open-Meteo) plus an optional room adjustment. Later it can use a real room sensor.
+- **The baby app, built the way the Sprouty app works** (the Baby page, and `/#baby` on a phone): what is happening right now, one-tap logging, the leap calendar and a week by week guide, firsts with keepsake cards, play ideas for today, growth on the WHO charts, the vaccination schedule, temperatures and moods, a crying checklist, short reads, history and trends, and reminders sent straight to the phones. See The Baby page.
+- The temperature and what the baby should wear: TOG bag and layers, from the room sensor pod when it is reporting, otherwise the live outside temperature (Open-Meteo) plus an optional room adjustment.
 - A **Check now** button under the temperature that asks the sensor pod for a reading straight away (see Sensor pod).
 - **Going out**: what to dress the baby in for a walk or the car (see Going out).
 - **Camera**: the Owlet camera's picture on the Echo and on phones on the home Wi-Fi, through the video bridge running on the Echo (see Camera).
 - Sun, rain, air quality and tonight's temperatures.
 - A night look (dim amber) that switches on and off by itself.
 - Night light and sounds (white, pink and brown noise, shushing, waves, heartbeat) with timers.
-- The baby tracker (the Pip app, now built in): feeds with a timer per side, bottles, nappies, sleep, pumping, medicine, growth and notes, with a day-by-day list, trends and a summary to read out at appointments (see The Baby page).
-- The last feed, the next side, nappies and sleep on the nursery screen, and a night feed screen for 3 am.
-- Logging from the screen (see Logging).
-- The same settings on the Echo, a laptop and a phone (see Shared settings).
+- The last feed, the next feed and side, nappies, awake time and the next sleep on the Home and nursery screens, the week and the leap under the clock on Home, and a night feed screen for 3 am.
 - Home: the family calendar, the photos, the weather and the baby at a glance, with the nursery screen one swipe away (see Pages).
-- Family: the next two weeks of everyone's calendars, one colour per person, and a full screen photo frame you start by tapping the Home photo (see below).
+- Family: the next two weeks of everyone's calendars, one colour per person, and a full screen photo frame you start by tapping the Home photo.
+- The same settings on the Echo, a laptop and a phone (see Shared settings).
+
+## The Baby page
+
+Swipe to it on the Echo, or open `/#baby` on a phone and add it to the home screen. On a phone the tabs sit along the bottom like an app; on the Echo they are along the top.
+
+### Today
+
+Everything that matters right now, in order:
+
+- **Since the last feed**, the **next feed** (see Next feed), and which side to offer.
+- **Sleep**: how long the baby has been awake and when the next sleep should be, how many naps are left and roughly when bedtime is, or how long the current sleep has been going. Tap **Sleep** to start one, or to **start settling** first and tap **Asleep** when the baby drops off (so the app learns how long settling takes). At night it just says to keep things dark and quiet. Awake times start from the usual range for the age and adjust to the sleeps you log over the last week.
+- **Quick log**: Breast, Bottle, Nappy, Sleep, Pump and More (mood, temperature, measurement, medicine, a first, a vaccination, a note). Breast and bottle run a timer; finishing a bottle asks how many mL.
+- **How's she going?**: one tap logs a mood (happy, calm, fussy, crying).
+- **Crying? See what to check**: the usual checks (hungry, tired, nappy, wind, too hot or cold, a leap, too much going on, unwell), ranked by what has been logged: the time since the feed against the next feed, the awake time against the usual awake time for the age, the last nappy, the room temperature from the pod, a leap, and any temperature logged. Then ways to soothe, and who to call.
+- **The leap card**: the week, and whether a leap may be happening, about to start, or it is a calm week. Tap it for what you might notice, new skills and how to help. If the last 3 days of logs show more feeding, less or shorter sleep, or more fussy moods than the week before, it says so.
+- **Vaccines** when some are due, with **Mark as given**.
+- **Play today**: three ideas for the age, fresh each day, ticked off as you do them.
+- A line of encouragement, the last 24 hours with the nappy guide, and today's list. Tap any entry to change or delete it.
+- The first time, it asks who is logging on that phone, the birthday and due date (and girl or boy, for the growth charts), and whether to turn on reminders.
+
+### Leaps
+
+- **Counting from** the due date or the birthday: tap to switch, any time. The due date is how leaps are usually counted and suits a baby born early (corrected age). It also sets the week by week guide, the awake times and the growth charts. Vaccinations always go by the birthday.
+- **The leap calendar**: a timeline and the 11 leaps with their dates (the ten leaps and the clingy phase around 6 to 8 months, as Sprouty counts them). Tap one for the details.
+- **This week** and **coming up**: what is happening in the body and brain, moving, talking and people, and something to try. Week by week to a year, then month by month to three.
+- **Firsts**: the ones coming up around now as one-tap chips, and **Save a first** for anything else, with a date, a few words and a photo if you like. Each one makes a **keepsake card** (with the photo, the date and the age) to save or share. Photos for firsts are kept apart from the family slideshow.
+- **Play today**, and more ideas for the age.
+
+The dates are a rough guide: every baby is different, and the research on exactly when fussy phases happen is mixed. The **About leaps** read says so too.
+
+### Health
+
+- **Growth**: weight, length and head on the WHO growth standards (the same charts as the NSW Blue Book), with the 3rd to 97th percentile lines and the percentile for the latest measurement. By corrected age when counting from the due date.
+- **Vaccinations**: the National Immunisation Program schedule (current from October 2026) by the birthday, each one due, overdue, given or coming up. Tap one to mark it as given.
+- **Temperature**: log one and it says what it means, including that a baby under 3 months with 38°C or more needs a doctor straight away.
+- **Medicine**, the **crying checklist**, **short reads** (leaps, sleep and awake times, safe sleep, is she getting enough, crying and settling, fever, tummy time, growth charts, vaccinations, starting solids, teething, looking after yourself) and **help** numbers to tap and call.
+
+### History
+
+- **Day by day**: any day, with its totals, and **Add an entry for this day** (including a feed or sleep that has already finished).
+- **The week**: a rhythm chart of the last 7 days (sleep, feeds and nappies on a 24 hour line), the usual time between feeds, the longest stretch, the longest sleep, averages, charts, and a summary to read out at appointments.
+
+### Settings
+
+Who is logging on this device, reminders on this device, the baby's name, birthday, due date, what leaps count from, girl or boy, a bedtime to aim for (or leave it to work out from the sleeps logged), next feed gaps, daily reminders, the nappy guide, and your data (sync now, download a backup, download a spreadsheet, restore from a backup, reload this device's copy).
+
+### The guide
+
+The words for leaps, the week by week guide, firsts, play ideas, the short reads, the encouragement, the vaccination schedule, awake times and the WHO tables are in `guide.js`, written for this app from public guidance (Raising Children Network, healthdirect, Red Nose, NSW Health, the National Immunisation Program, ASCIA, WHO). It is general information, not medical advice. `{She}`, `{she}`, `{Her}`, `{her}` and `{him}` in the text become she or he (or the baby's name) to match the Girl or Boy setting.
+
+## Reminders
+
+Reminders come straight from the app, with nothing else to install. Each phone turns them on for itself:
+
+1. On an iPhone, add the app to the Home Screen first (open `/#baby` in Safari, Share, Add to Home Screen) and open it from the icon. Android and a laptop work in the browser.
+2. Baby, Settings, **Turn on reminders**, and allow notifications. A test arrives straight away.
+3. Choose which kinds that phone gets: **Next feed** (at the time it is due), **Naps and bedtime** (a wind-down 10 minutes before the next sleep, and 20 minutes before bedtime), **Weekly update and leaps** (9 am on the first day of each week, and when a leap may be starting), **Vaccines and daily reminders** (a week before and on the day vaccines are due, and the daily reminders in Settings, like vitamin D), and **Overnight too** (10 pm to 6 am, off unless ticked).
+
+How it works: every screen works out the same plan from the shared entries and settings and posts it to `/api/push` whenever something changes (and every half hour, so the days ahead roll forward). The plan worked out from the newest change wins. The Worker's storage sets an alarm for the next reminder, sends it to each phone that wants it, then sets the alarm for the one after. The keys that sign the messages are made by the Worker the first time and kept in its private store, so there is nothing to set up in Cloudflare. A phone that removes the app or turns notifications off is dropped automatically. Tapping a reminder opens the Baby page.
 
 ## What to wear
 
@@ -51,67 +109,39 @@ The controls bar has a **Camera** button. It opens a panel that shows the Owlet 
 
 ## Pages
 
-The screen has three pages. It opens on **Home**: the clock and date, the weather now and for the day, what is coming up on the family calendar, a shuffled slideshow of the family photos, and the baby at a glance. **Swipe left once** for the nursery screen (the temperature, TOG bag and layers, the baby band and tonight's temperatures). **Swipe left again** for the **Baby** page, the full tracker. Swipe right to go back. The dots at the bottom show which page you are on and can be tapped, and on a laptop the arrow keys work too.
+The screen has three pages. It opens on **Home**: the clock and date, the week and the leap, the weather now and for the day, what is coming up on the family calendar, a shuffled slideshow of the family photos, and the baby at a glance. **Swipe left once** for the nursery screen (the temperature, TOG bag and layers, the baby band and tonight's temperatures). **Swipe left again** for the **Baby** page. Swipe right to go back. The dots at the bottom show which page you are on and can be tapped, and on a laptop the arrow keys work too.
 
 - The night look opens on the nursery screen, and the day look moves back to Home when it starts. If someone is in the middle of using the screen when the look changes, the page is left where it is.
 - In the day look, the nursery and Baby pages go back to Home after 2 minutes without a touch (not while a Baby sheet is open, and not on a phone held upright).
 - The photo slideshow runs in its corner of Home all day in the day look, and full screen only starts when you tap it.
-- Tap the photo on Home to see it full screen, the baby strip to log, or anywhere else for the buttons.
+- Tap the photo on Home to see it full screen, the baby band or the leap line to go to the Baby page, or anywhere else for the buttons.
 - `/#home`, `/#nursery` and `/#baby` open a particular page. On a phone `/#baby` is the one to add to the home screen.
 - Home only shows the calendar and photos when the site's sharing is working (see Shared settings), and says what is missing when it is not.
 
 ## Putting it online
 
-The same page and the same functions run on Netlify or on Cloudflare. Only the storage underneath is different. Either way the Echo picks up a new version by itself (it checks every 5 minutes, and only reloads in the day look with nothing playing or open), and in Fully Kiosk the start URL is the site's address.
+The site runs as a Cloudflare Worker. `wrangler.jsonc` and the `server/` folder do it: `server/worker.js` answers `/api/`, the page and its files are served from the top folder, and `server/store.js` (a Durable Object with SQLite storage) keeps the baby's entries, the shared settings, the photos, the room reading and the reminders. The free plan has no monthly credits. It allows 100,000 requests a day, and if a daily limit is ever reached it clears the next day instead of taking the site offline.
 
-### On Netlify
+Every push to `main` on GitHub redeploys it. The Echo picks up a new version by itself (it checks every 5 minutes, and only reloads in the day look with nothing playing or open), and phones get it the next time the app opens, with no need to add it to the home screen again.
 
-There is no build command. `netlify.toml` sets the publish directory (the repo root) and the functions folder, and Netlify installs the function's one dependency (`@netlify/blobs`) by itself. Every push to `main` goes live. Netlify's free plan is a monthly allowance of credits (each production deploy costs 15, and requests, bandwidth and function time cost more), and when they run out every site on the account is paused until the month turns over.
-
-### On Cloudflare
-
-`wrangler.jsonc` and the `cloudflare/` folder run the site as a Cloudflare Worker. `cloudflare/worker.js` calls the same functions as Netlify. `cloudflare/store.js` (a Durable Object with SQLite storage) takes the place of Netlify Blobs for the baby's entries, the shared settings and the photos. The free plan has no monthly credits. It allows 100,000 requests a day and 10 ms of processing per request, and if a daily limit is ever reached it clears the next day instead of taking the site offline for a month.
-
-To set it up:
+To set it up from scratch:
 
 1. Make a free account at dash.cloudflare.com.
-2. Workers & Pages, Create application, Import a repository, and connect GitHub (log in to GitHub as the account that owns this repo). Choose this repo and the branch that has `wrangler.jsonc`. Leave the build command empty and the deploy command as `npx wrangler deploy`. The Worker's name must stay `nursery` to match `wrangler.jsonc`.
-3. When the first build finishes the site is live at `https://nursery.YOUR-SUBDOMAIN.workers.dev`. Every push to that branch redeploys it.
-4. Open the Worker, Settings, Variables and secrets, and add what the site needs. These are the same names as on Netlify, and they are kept when the site redeploys:
-   - `CALENDAR_FEEDS` (add as a secret): the calendar links, as described under Calendar below.
+2. Workers & Pages, Create application, Import a repository, and connect GitHub. Choose this repo and the `main` branch. Leave the build command empty and the deploy command as `npx wrangler deploy`. The Worker's name must stay `nursery` to match `wrangler.jsonc`.
+3. When the first build finishes the site is live at `https://nursery.YOUR-SUBDOMAIN.workers.dev`.
+4. Open the Worker, Settings, Variables and secrets, and add what the site needs (they are kept when the site redeploys):
+   - `CALENDAR_FEEDS` (as a secret): the calendar links, as described under Calendar below.
    - `CALENDAR_TZ`: only if the time zone is not Australia/Sydney.
-   - `NURSERY_PASSCODE` (add as a secret): only to lock the site (see Locking it).
-5. Point Fully Kiosk and any phone shortcuts at the new address.
+   - `NURSERY_PASSCODE` (as a secret): only to lock the site (see Locking it).
+5. Point Fully Kiosk and any phone shortcuts at the address.
 
-A new address is a new site as far as a device is concerned, so each phone starts with nothing saved on it (it will ask for "Logged as" again). Everything shared lives on the server, which is what the next section moves across.
-
-#### Moving the data over from Netlify
-
-This copies the baby's entries, the shared settings and the photos from the Netlify site (and the old Pip app, if you like) into the Cloudflare one. It only reads from the old sites and never changes them, and it is safe to run again. It cannot read a Netlify site while Netlify has it paused, so do it once the old site is back.
-
-1. In the Worker's Variables and secrets, add `IMPORT_FROM` with one old site per line, as its address, followed by `|` and its passcode if it has one:
-
-   ```
-   https://nurseryapp1.netlify.app
-   https://babyapp12.netlify.app|PIPPASSCODE
-   ```
-
-2. Open `https://nursery.YOUR-SUBDOMAIN.workers.dev/api/import` (add `?key=YOUR-NURSERY-PASSCODE` on the end if you set one). The page keeps going by itself, because photos come across a few at a time, and says Done when everything is across. If it says some of it could not be read, the old site is probably still paused. Try again later.
-3. Delete `IMPORT_FROM`.
-
-Photos are the only slow part. Anything added to the old site after the copy has to be added again.
-
-If entries were typed into the new site by hand in the meantime (their ids start with `photo-`), the last round of the import removes each one that now has a real copy in the same minute and of the same kind, and leaves any without a match alone. Running the import again is safe.
-
-If the old site stays paused, a phone that still has the app open can make a backup instead: Baby, Settings, Download a backup. Then on the new site go to Baby, Settings, Restore from a backup and pick that file. It brings the entries, baby name and birthday across (not photos or the other settings), and it never overwrites a newer entry. Downloads don't work inside Fully Kiosk on the Echo, so use a phone.
-
-The calendar is read fresh on every request, so a large shared calendar is trimmed to the next two weeks before it is parsed (`trimFeed` in `netlify/lib/ical.js`), which keeps it inside the free plan's 10 ms.
+To run it on a laptop: `npm install`, then `npx wrangler dev`, and open `http://localhost:8787` (localhost, not 127.0.0.1, which the page takes to be the sensor pod).
 
 ## Shared settings
 
-Every device that opens the address uses the same settings, so there is nothing to set up on each one. Type the Pip address on a laptop and the Echo already has it. The same goes for the location, night times, room adjustment and TOG bags.
+Every device that opens the address uses the same settings, so there is nothing to set up on each one. Type the due date on a phone and the Echo already has it.
 
-What is shared: the baby's name and birthday, the nappy targets and whether the 24 hour guide shows, which app the entries live in (see Moving over from Pip), the old Pip's address, the location, night start and end times, the room adjustment, which TOG bags are listed and how often the slideshow changes photo. What stays on each device: sounds, night light, "Logged as" (so each phone shows its own name), the automatic night feed screen and the old Pip's passcode (see below).
+What is shared: the baby's name, birthday and due date, what leaps count from, girl or boy, the bedtime to aim for, the daily reminders, the next feed gaps, the nappy targets and whether the 24 hour guide shows, the location, night start and end times, the room adjustment, which TOG bags are listed and how often the slideshow changes photo. What stays on each device: sounds, night light, "Logged as" (so each phone shows its own name), the automatic night feed screen, whether that screen can log, and which reminders that phone gets.
 
 How it behaves:
 
@@ -119,18 +149,17 @@ How it behaves:
 - A change on one device reaches the others within a minute, or straight away when a screen is opened.
 - Each setting is saved on its own, so changing the night times on one device and the location on another keeps both. If two devices change the same setting, the later save wins.
 - If the server is unreachable, each device keeps working with its own settings and catches up later.
-- Disconnecting the old Pip on one device disconnects it on every device.
-- Settings are kept in a private store (Netlify Blobs, or the Durable Object on Cloudflare), never in this repo.
+- Settings are kept in the Worker's private store, never in this repo.
 
-The site is open, like Pip was: anyone who has the address can use it, and that includes reading and adding the baby's entries. Keep the address to yourselves. That also applies to the family calendar and photos below. While the site is open the old Pip's passcode is not stored on the server, so if the old Pip has a passcode, type it once on each device.
+The site is open: anyone who has the address can use it, and that includes reading and adding the baby's entries. Keep the address to yourselves. That also applies to the family calendar and photos.
 
 ### Locking it (optional)
 
-To require a passcode, add `NURSERY_PASSCODE` in Netlify (Site configuration, Environment variables, then redeploy the site) or in Cloudflare (the Worker's Variables and secrets). Every device then needs that passcode once, which also shares the old Pip's passcode. The baby's entries are locked as well. Either open this link once on each device (the part after `#` is never sent to a server, and is removed from the address once saved):
+To require a passcode, add `NURSERY_PASSCODE` as a secret on the Worker (Settings, Variables and secrets). Every device then needs that passcode once. Either open this link once on each device (the part after `#` is never sent to a server, and is removed from the address once saved):
 
 `https://YOUR-NURSERY-SITE/#key=YOUR-NURSERY-PASSCODE`
 
-or type it into Settings, Shared settings, and tap Connect. Use a different passcode from Pip's. Remove the variable and redeploy to go back to open.
+or type it into Settings, Shared settings, and tap Connect. Delete the secret to go back to open.
 
 ## Family calendar and photos
 
@@ -138,10 +167,10 @@ The Family button (next to Settings) opens the next two weeks of the family's ca
 
 ### Calendar
 
-Each person shares their Apple Calendar as a public link, and the links go into the host's settings (Netlify or Cloudflare), not into this repo:
+Each person shares their calendar as a link, and the links go into the Worker's settings in Cloudflare, not into this repo:
 
 1. On an iPhone, open Calendar, tap Calendars, then the (i) next to the calendar, turn on Public Calendar and copy the link. (On a Mac, right click the calendar and choose Share Calendar, then Public Calendar.) Any calendar that gives an `.ics` or `webcal://` link works too. For Google Calendar, open Settings on a laptop, click the calendar under Settings for my calendars, then Integrate calendar, and copy the **Secret address in iCal format** (it ends in `basic.ics`). The other Google links, such as the shareable link with `?cid=` in it, open a web page and the screen will say so. A calendar's link shows every event in that calendar, so make a separate Family calendar rather than sharing your main one.
-2. In Netlify (Site configuration, Environment variables) or Cloudflare (the Worker's Variables and secrets, as a secret), add `CALENDAR_FEEDS` with one person per line (or separated by `;`), as `Name|#colour|link`. The colour is optional.
+2. In Cloudflare (the Worker, Settings, Variables and secrets), add `CALENDAR_FEEDS` as a secret with one person per line (or separated by `;`), as `Name|#colour|link`. The colour is optional, and can also be the word `rainbow`.
 
    ```
    Elijah|#2E72B2|webcal://p12-caldav.icloud.com/published/2/AAAA
@@ -149,94 +178,39 @@ Each person shares their Apple Calendar as a public link, and the links go into 
    ```
 
 3. Optional: `CALENDAR_TZ` sets the time zone (default `Australia/Sydney`).
-4. Redeploy the site. Environment variable changes only apply to a new deploy.
 
 The screen lists the next 14 days under Today, Tomorrow and then dates. Each entry has its person's colour, the time (or All day), where it is and who it is for. Events that have finished today are dimmed. Repeating events, all-day and multi-day events and cancelled events are handled. If one calendar cannot be read, the others still show and the screen says which one failed. The last calendar is kept on the device, so it still shows if the Wi-Fi drops.
 
-Anyone with that link can read that calendar, so share only calendars you are happy to have public, and keep the links private. They are only ever kept in that environment variable. While the site is open, anyone who has the nursery site's address can see the family calendar, so lock it (above) if you want it private.
+Anyone with that link can read that calendar, so share only calendars you are happy to have public, and keep the links private. They are only ever kept in that secret. While the site is open, anyone who has the nursery site's address can see the family calendar, so lock it (above) if you want it private.
 
 ### Photos
 
-Add and remove photos in the app itself: Settings, then **Photos** (on the Echo tap the screen, then Settings; on a phone use Menu on the Baby page, then Settings). Tap **Add photos**, choose as many as you like, and each is shrunk, saved as a plain JPEG without the camera and location details, and added. Tap the little x on a photo twice to delete it. Up to 300 photos are kept. The old upload page at `/photos.html` still works and uses the same photos (if the site is locked, use `photos.html#key=YOUR-NURSERY-PASSCODE`).
+Add and remove photos in the app itself: Settings, then **Photos** (on the Echo tap the screen, then Settings; on a phone use Menu on the Baby page, then Settings). Tap **Add photos**, choose as many as you like, and each is shrunk, saved as a plain JPEG without the camera and location details, and added. Tap the little x on a photo twice to delete it. Up to 300 photos are kept.
 
 The photos show as a shuffled slideshow in the corner of the Home page, all day in the day look, so the time, weather and calendar stay on screen. Under Photos, **Changes every** sets how long each photo stays up: 5, 10, 20 or 30 seconds, or 1 minute. It applies to the Home slideshow and to full screen, and every screen shares it. Each lap through the photos is shuffled again, and a lap never starts with the photo that has just been shown. With no photos, Home says so and points here.
 
 Full screen is only ever started by you: tap the photo on Home, or use Family, then Photo frame (a blurred backdrop so nothing is cropped). Tap anywhere to close it. It also closes by itself when the night look starts. Nothing starts it automatically.
 
-Photos are stored in a private store (Netlify Blobs, or the Durable Object on Cloudflare), never in this repo. While the site is open, anyone who has the site's address can see, add and delete photos, so lock it if you want them private.
-
-## The Baby page
-
-This is Pip, built into the nursery app. Swipe to it on the Echo, or open `/#baby` on a phone. It has four tabs:
-
-- **Today**: the time since the last feed, which side was last used and which to offer next, big buttons for Breast, Bottle, Pump, Nappy, Sleep and More (medicine, growth, a note, or an entry for a time that has passed), the last 24 hours at a glance with the nappy guide, and today's list. Tap any entry to change or delete it.
-- **Days**: any day, one at a time, with its totals.
-- **Trends**: the average gap between feeds, the longest sleep, feeds and sleep a day for the last week, the weight line, and a summary to read out at an appointment.
-- **Settings**: who is logging on this device, the baby's name and birthday, the nappy targets, moving over from Pip, and your data (sync now, download a backup, download a spreadsheet, reload this device's copy).
-
-Notes:
-
-- Breast feeds run a timer for each side and switching banks the time. Only one feed runs at a time. Starting a feed picks the side to offer next.
-- A time field left alone means "now" at the moment you save. Change it to log something that has already happened.
-- The nappy guide is general (about one wet nappy per day of age for the first six days, then six wet and two dirty a day). It is a guide, not advice about your baby: check it with your midwife or child and family health nurse.
-- Every entry shows who logged it. Each phone sets its own name once (a banner asks the first time).
-- Entries are saved on the device first and sent to the server straight away. With no signal they wait on the device and are sent, once each, when it is back, so a flat spot in the Wi-Fi or a lift loses nothing.
-- Everything shown on the Echo and on every phone is the same list, and a change on one appears on the others within about 15 seconds (straight away when a screen is opened).
-
-### On a phone
-
-Open `https://YOUR-NURSERY-SITE/#baby` and add it to the home screen (Share, Add to Home Screen on an iPhone; the menu, Install app or Add to Home screen on Android). It then opens full screen and, because of a small service worker (`sw.js`), still opens with no signal and shows what was last synced. The service worker fetches the page from the network first, so a new version on GitHub still lands straight away, and it never stores anything from `/api/`.
-
-## Moving over from Pip
-
-The old Pip app keeps running and is never changed by any of this. The new app keeps the entries in its own store (`baby-entries` in Netlify Blobs), using the same entry format, so they come across as they are, with the same ids, times, sides and who logged them.
-
-1. Deploy this version (push to `main`). It adds one function, `netlify/functions/sync.js`, which Netlify picks up by itself.
-2. On any device open the Baby page, then Settings, and type the old Pip's address (the one your phones use). If the old Pip has a passcode, type it in Menu, Settings, Pip (the old app) first.
-3. Press **Bring Pip's data over**. It reads every entry from the old Pip, copies them here in batches, then reads them back and checks that each one arrived, and says how many. It only reads the old Pip. It is safe to press as many times as you like: an entry that is already here is not duplicated, and if an entry was changed in the old Pip since, the newer version wins.
-4. Look through Today, Days and Trends and check it matches what you expect.
-5. Press **Use this app from now on** (it asks you to tap twice). From then on every screen and phone reads and writes the entries here instead of the old Pip. It is shared, so you only do it once.
-6. Open `/#baby` on each phone, add it to the home screen, and set the name on each.
-7. If anyone logged something in the old Pip after step 3, press **Bring Pip's data over** again to catch up. **Go back to the old Pip** reverses step 5 the same way.
-
-Keep the old Pip running until you are sure everything is here, and download a backup first (Settings, Download a backup).
-
-The old address and passcode are kept out of this repo, like everything else private: they are saved in the app's settings, never in the code.
+Photos are kept in the Worker's private store, never in this repo. While the site is open, anyone who has the site's address can see, add and delete photos, so lock it if you want them private.
 
 ## Logging
 
-Tap the baby strip on Home or the nursery screen, or the Log button, to open the Log screen (or use the Baby page above):
+Everything is logged on the Baby page (tap the baby band on Home or the nursery screen to get there), or on the night feed screen:
 
-- **Left / Right**: start a feed (the suggested side is marked Next). While a feed runs, the other side switches, and Stop feed saves it.
-- **Pause**: stops the timers while the baby comes off (a burp, a nappy change) and **Resume** carries on. Tapping a side while paused resumes on that side. Stopping a paused feed ends it at the moment you paused, so "since last feed" is right even if Stop is tapped later. Pause is on the Log screen, the night feed screen and the Baby page.
-- **Bottle**: starts a timer just like a breast feed. Tap **End bottle** (or **Finish** on the Baby page) when they are done and it asks how many mL, expressed or formula. To add a bottle that already happened, use **Add an entry for this day** on the Baby page (Days).
-- **Nappy**: wet, dirty or both, and when.
-- **Sleep** and **Pump**: start and stop. Stopping a pump asks for the amounts.
-- **Recent**: the last few entries, with delete (tap twice).
-- Every log shows a message with **Undo** for 8 seconds.
-
-On the night feed screen the same feed, nappy, bottle and sleep buttons are under the timer, in dim red.
+- **Night feed** (the controls bar, or by itself when a feed starts at night if that is ticked in Settings, This screen): a dim red screen with the time since the last feed, the next feed, and big buttons for Left and Right, Pause, Stop feed, Nappy, Bottle and Sleep. Nappy and finishing a bottle open the same small sheet as the Baby page.
+- Breast feeds run a timer for each side and switching banks the time. Only one feed runs at a time. Starting a feed picks the side to offer next.
+- **Pause** stops the timers while the baby comes off (a burp, a nappy change) and **Resume** carries on. Tapping a side while paused resumes on that side. Stopping a paused feed ends it at the moment you paused, so "since last feed" is right even if Stop is tapped later.
+- **Bottle** starts a timer just like a breast feed. Finishing it asks how many mL, expressed or formula.
+- A time field left alone means "now" at the moment you save. Change it to log something that has already happened.
+- Every log shows a message with **Undo** for 8 seconds, and every entry shows who logged it. Each phone sets its own name once (a banner asks the first time). The Echo logs under the name set in Settings, This screen (default "Nursery screen"), and logging can be switched off there.
+- Entries are saved on the device first and sent to the server straight away. With no signal they wait on the device and are sent, once each, when it is back, so a flat spot in the Wi-Fi or a lift loses nothing. Before changing a feed that is already running, the screen checks the server first, so a change made on a phone a moment ago is not overwritten.
+- Everything shown on the Echo and on every phone is the same list, and a change on one appears on the others within about 15 seconds (straight away when a screen is opened).
 
 **Since last feed** counts from when the baby last stopped feeding, not from when Stop was tapped. A feed saved before Pause existed whose side timers add up to far less than its start to finish (for example 16 minutes on the breast but closed an hour later) is counted from the end of the timers. Open the feed on the Baby page and save it to set the finish time yourself.
 
 **Next feed** is timed from when a feed *starts*, not when it ends: a feed that starts at 3:00 pm and runs until 3:30 pm still means the next one at 6:00 pm with the default 3 hour day gap. The last feed before the night time (12:00 am to begin with) is followed by the longer night gap (4 hours to begin with), so a 9:00 pm feed means the next one at 1:00 am; feeds after that go back to the day gap. It counts from any feed, breast or bottle, and a feed that starts within an hour of the one before it is treated as part of it, so the schedule stays with the first (a feed at 4:41 pm and another at 5:20 pm still means 7:41 pm). It shows on the nursery and Home bands, the night feed screen and the Baby page, turning red when it is due. Day gap, night gap and the night time are in Settings (Next feed) and on the Baby page under Settings, and are shared with every screen like the other settings.
 
-The Echo logs under the name set in Settings (default "Nursery screen"). Before changing a feed that is already running, the screen checks the server first, so a change made on a phone a moment ago is not overwritten. Logging can be switched off in Settings.
-
-## The old Pip app
-
-Until you switch (above), the screen reads from and logs to the old Pip app exactly as before. This repo is public, so the old Pip's address and passcode are **not** kept in it. Enter them on one device and the others pick up the address:
-
-- Settings, Pip (the old app): type the address and passcode, then Connect.
-- Or open this link once (the part after `#` is never sent to a server, and is removed from the address once saved):
-
-  `https://YOUR-NURSERY-SITE/#pip=YOUR-PIP-ADDRESS&pass=YOUR-PASSCODE&dob=YYYY-MM-DD`
-
-  The `#key=` and `#pip=` parts can be combined with `&`.
-
-## Hardware test
-
-`/test.html` (Settings, Hardware test) checks the Echo's speaker, microphone, camera, touch and screen, and what Fully Kiosk exposes. It is the first step before adding voice features.
+The nappy guide is general (about one wet nappy per day of age for the first six days, then six wet and two dirty a day). It is a guide, not advice about your baby: check it with your midwife or child and family health nurse.
 
 ## Sensor pod
 
@@ -254,15 +228,17 @@ A pod that does not ask for requests still works. Check now then shows its next 
 ## Files
 
 - `index.html`: the whole app.
-- `photos.html`: the older photo upload page (the same thing is now in Settings, Photos).
-- `test.html`: the hardware test page.
-- `netlify/functions/settings.js`: the shared settings function (`/api/settings`).
-- `netlify/functions/calendar.js`: reads the calendar links and returns the next two weeks (`/api/calendar`).
-- `netlify/functions/photos.js`: stores and serves the photos (`/api/photos`).
-- `netlify/functions/sync.js`: stores the baby's entries and shares them between devices (`/api/sync`). The same protocol the Pip app used.
-- `manifest.json`, `sw.js`, `icon-*.png`: let a phone add the app to its home screen and open it with no signal.
-- `netlify/lib/auth.js`, `netlify/lib/ical.js`: the passcode check, and the calendar file reader.
-- `netlify.toml`: Netlify settings.
-- `wrangler.jsonc`, `.assetsignore`: the Cloudflare Worker's settings, and the files that stay private (everything that isn't the website).
-- `cloudflare/worker.js`: runs the functions above on Cloudflare. `cloudflare/store.js` and `cloudflare/blobs.js`: the storage that takes the place of Netlify Blobs. `cloudflare/import.js`: the one-off copy from the Netlify sites.
-- `package.json`: the functions' one dependency, and Wrangler for working on the Cloudflare side.
+- `guide.js`: the words behind the Baby page (leaps, the week by week guide, firsts, play ideas, short reads, the vaccination schedule, awake times and the WHO growth tables).
+- `sw.js`: lets a phone open the app with no signal, and shows the reminders.
+- `manifest.json`, `icon-*.png`: let a phone add the app to its home screen.
+- `server/worker.js`: the Worker. It answers `/api/` and serves the page.
+- `server/sync.js`: the baby's entries, shared between devices (`/api/sync`).
+- `server/settings.js`: the shared settings (`/api/settings`).
+- `server/calendar.js` and `server/ical.js`: the family calendar (`/api/calendar`).
+- `server/photos.js`: the family photos and the photos on firsts (`/api/photos`).
+- `server/room.js`: the sensor pod's reading (`/api/room`).
+- `server/push.js` and `server/webpush.js`: the reminders (`/api/push`), and sending them with Web Push.
+- `server/store.js` and `server/blobs.js`: the Durable Object storage everything above uses, and its alarm for reminders.
+- `server/auth.js`: the passcode check.
+- `wrangler.jsonc`, `.assetsignore`: the Worker's settings, and the files that stay private (everything that isn't the website).
+- `package.json`: Wrangler, for running the Worker on a laptop.

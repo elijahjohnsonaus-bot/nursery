@@ -1,25 +1,27 @@
-import { getStore } from '@netlify/blobs';
-import { refuse, reply, isOpen } from '../lib/auth.js';
+import { getStore } from './blobs.js';
+import { refuse, reply } from './auth.js';
 
 // Shared settings for the nursery screen, so the Echo, a laptop and a phone all agree.
 //
 // - Open by default, so any device that opens the site shares the same settings with nothing to enter.
-//   Set NURSERY_PASSCODE in Netlify (then redeploy) to lock it. While it is open the Pip passcode is
-//   never stored or returned here. A locked site shares it too.
+//   Add NURSERY_PASSCODE as a secret on the Worker to lock it.
 // - Only the settings listed in RULES can be stored, and each must look right.
 // - Every setting is kept on its own, with the time the server last saw it change. Two devices saving
 //   different settings at the same moment therefore never overwrite each other, and two saving the same
 //   one simply leaves the later save. Devices compare these server times only, so a wrong clock on one
 //   device cannot cause trouble.
+// - The baby's settings are named pip.something. Pip was the first name of the baby tracker, and the
+//   names were kept so nothing already saved had to move.
 
 const MAX_BODY = 20000;
 
 const isStr = (v, max) => typeof v === 'string' && v.length <= max;
 const isNum = (v, lim) => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) <= lim;
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const BAGS = ['0.2', '1.0', '2.5', '3.5'];
-const FRAME_IDLE = [0, 2, 5, 10, 30];   // no longer used by the app (the full-screen frame is manual now); kept so an older cached page can still save
 const SLIDE_SECS = [5, 10, 20, 30, 60];   // seconds each photo stays up in the slideshow
+const isDate = (v) => v === '' || (typeof v === 'string' && DATE.test(v));
 
 // What can be shared, and what each value has to look like.
 export const RULES = {
@@ -27,16 +29,14 @@ export const RULES = {
   nightFrom: (v) => typeof v === 'string' && HHMM.test(v),
   nightTo: (v) => typeof v === 'string' && HHMM.test(v),
   offset: (v) => isNum(v, 40),
-  frameIdle: (v) => FRAME_IDLE.includes(v),
   slideSecs: (v) => SLIDE_SECS.includes(v),
   bags: (v) => !!v && typeof v === 'object' && !Array.isArray(v) &&
     Object.keys(v).every((k) => BAGS.includes(k) && typeof v[k] === 'boolean') && Object.values(v).some(Boolean),
-  'pip.host': (v) => isStr(v, 200),
-  'pip.pass': (v) => isStr(v, 200),
-  'pip.dob': (v) => v === '' || (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)),
-  // Where the baby's entries live: this site ('here') or the old Pip app ('old'). Left unset it follows
-  // whether an old Pip address has been typed in.
-  'pip.src': (v) => v === 'old' || v === 'here',
+  'pip.dob': isDate,
+  // The due date, and whether leaps, the weekly guide, sleep and growth go by it ('due') or by the birthday ('birth').
+  'pip.due': isDate,
+  'pip.basis': (v) => v === 'due' || v === 'birth',
+  'pip.sex': (v) => v === '' || v === 'girl' || v === 'boy',   // which WHO growth chart to use
   'pip.baby': (v) => isStr(v, 40),
   'pip.wet': (v) => Number.isInteger(v) && v >= 0 && v <= 20,
   'pip.dirty': (v) => Number.isInteger(v) && v >= 0 && v <= 20,
@@ -45,6 +45,11 @@ export const RULES = {
   'pip.gapDay': (v) => Number.isInteger(v) && v >= 30 && v <= 720,
   'pip.gapNight': (v) => Number.isInteger(v) && v >= 30 && v <= 720,
   'pip.nightAt': (v) => typeof v === 'string' && HHMM.test(v),
+  // Sleep: a bedtime to aim for ('' lets the app work it out from the sleeps logged).
+  'pip.bed': (v) => v === '' || (typeof v === 'string' && HHMM.test(v)),
+  // Daily care reminders, such as vitamin D at 9 am: up to 8 of { name, at }.
+  'pip.daily': (v) => Array.isArray(v) && v.length <= 8 &&
+    v.every((r) => r && typeof r === 'object' && isStr(r.name, 40) && r.name.trim() && typeof r.at === 'string' && HHMM.test(r.at)),
 };
 
 const blobKey = (k) => 'k/' + k;
@@ -55,11 +60,10 @@ function readEntry(k, e) {
   return e && typeof e === 'object' && Number.isFinite(e.at) && RULES[k](e.v) ? { v: e.v, at: e.at } : null;
 }
 
-// What can be shared right now.
-const shared = (open) => Object.keys(RULES).filter((k) => !(open && k === 'pip.pass'));
+const KEYS = Object.keys(RULES);
 
-async function readAll(s, open) {
-  const found = await Promise.all(shared(open).map(async (k) => [k, readEntry(k, await s.get(blobKey(k), { type: 'json' }))]));
+async function readAll(s) {
+  const found = await Promise.all(KEYS.map(async (k) => [k, readEntry(k, await s.get(blobKey(k), { type: 'json' }))]));
   const keys = {};
   for (const [k, e] of found) if (e) keys[k] = e;
   return keys;
@@ -70,9 +74,9 @@ export default async (req) => {
   if (no) return no;
 
   const s = store();
-  const open = isOpen();
+  const open = !process.env.NURSERY_PASSCODE;
 
-  if (req.method === 'GET') return reply({ keys: await readAll(s, open), open, now: Date.now() });
+  if (req.method === 'GET') return reply({ keys: await readAll(s), open, now: Date.now() });
   if (req.method !== 'POST') return reply({ error: 'method' }, 405);
 
   let body;
@@ -87,7 +91,7 @@ export default async (req) => {
   const changes = [];
   if (body && body.changes && typeof body.changes === 'object') {
     for (const [k, v] of Object.entries(body.changes)) {
-      if (shared(open).includes(k) && RULES[k](v)) changes.push([k, v]);
+      if (KEYS.includes(k) && RULES[k](v)) changes.push([k, v]);
     }
   }
 
@@ -97,7 +101,5 @@ export default async (req) => {
     await s.setJSON(blobKey(k), { v, at: Math.max(Date.now(), held ? held.at + 1 : 0) });
   }));
 
-  return reply({ keys: await readAll(s, open), open, now: Date.now() });
+  return reply({ keys: await readAll(s), open, now: Date.now() });
 };
-
-export const config = { path: '/api/settings' };

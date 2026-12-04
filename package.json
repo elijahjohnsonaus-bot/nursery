@@ -3,10 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Nursery screen. One web page plus small functions for the baby tracker, shared settings, the family calendar and photos. Runs on Cloudflare (wrangler.jsonc) or Netlify (netlify.toml).",
-  "dependencies": {
-    "@netlify/blobs": "^8.1.0"
-  },
+  "description": "Nursery screen and baby tracker. One web page plus a small Cloudflare Worker for the shared entries, settings, family calendar, photos, room sensor and reminders.",
   "devDependencies": {
     "wrangler": "^4.151.2"
   },

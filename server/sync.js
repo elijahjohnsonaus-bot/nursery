@@ -1,11 +1,10 @@
-import { getStore } from '@netlify/blobs';
-import { refuse, reply } from '../lib/auth.js';
+import { getStore } from './blobs.js';
+import { refuse, reply } from './auth.js';
 
-// The baby tracker's data (feeds, bottles, nappies, sleep, pumping, growth, medicine, notes), shared by
-// the Echo, a laptop and every phone. This is the same sync protocol the Pip app used, so entries are
-// moved over from Pip as they are and nothing about them changes.
+// The baby tracker's data (feeds, bottles, nappies, sleep, pumping, growth, medicine, moods, temperatures,
+// vaccinations, firsts, play, notes), shared by the Echo, a laptop and every phone.
 //
-// - Open unless NURSERY_PASSCODE is set in Netlify, which locks it (like everything else here).
+// - Open unless NURSERY_PASSCODE is set on the Worker, which locks it (like everything else here).
 // - Every entry has an id. An incoming entry wins only if it is strictly newer (its `updated` time) than
 //   the copy held here, so sending the same entry twice is harmless and the newest edit wins.
 // - The server numbers each change (`srv`). A device asks for everything after the last number it saw.
@@ -114,5 +113,3 @@ export default async (req) => {
   const entries = Object.values(state.entries).filter((e) => (e.srv || 0) > since);
   return reply({ seq: state.seq, entries, ack });
 };
-
-export const config = { path: '/api/sync' };

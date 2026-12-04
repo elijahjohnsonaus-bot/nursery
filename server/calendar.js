@@ -1,19 +1,22 @@
-import { refuse, reply } from '../lib/auth.js';
-import { parseEvents, trimFeed, expand, safeTz, zonedToUtc, zonedDate, dayNum, dayString } from '../lib/ical.js';
+import { refuse, reply } from './auth.js';
+import { parseEvents, trimFeed, expand, safeTz, zonedToUtc, zonedDate, dayNum, dayString } from './ical.js';
 
 // The family calendar for the nursery screen.
 //
-// The calendars are Apple Calendar (or any other) shared links. Their addresses are kept only in the
-// CALENDAR_FEEDS environment variable in Netlify, never in this repo or on a device. One per person, so
-// each person gets their own colour:
+// The calendars are Google Calendar (the "Secret address in iCal format"), Apple Calendar or any other
+// shared .ics / webcal link. Their addresses are kept only in the CALENDAR_FEEDS setting, never in this
+// repo or on a device. On Cloudflare add it as a secret (Worker, Settings, Variables and secrets, or
+// `npx wrangler secret put CALENDAR_FEEDS`). One line per
+// person, so each person gets their own colour:
 //
-//   CALENDAR_FEEDS = Elijah|#2E72B2|webcal://p12-caldav.icloud.com/published/2/AAAA
+//   CALENDAR_FEEDS = Elijah|#2E72B2|https://calendar.google.com/calendar/ical/.../private-.../basic.ics
 //                    Molly|#C2548A|webcal://p12-caldav.icloud.com/published/2/BBBB
 //
-// Separate people with a new line or a semicolon. The colour is optional (a person without one gets the
+// Separate people with a new line or a semicolon. The colour can be a hex colour or the word rainbow,
+// and is optional (a person without one gets the
 // next colour in the list below). CALENDAR_TZ sets the time zone (default Australia/Sydney).
-// Like everything else here it is open unless NURSERY_PASSCODE is set in Netlify, which locks it. While it
-// is open anyone who has the site's address can see the calendar.
+// Like everything else here it is open unless NURSERY_PASSCODE is set, which locks it. While it is open
+// anyone who has the site's address can see the calendar.
 
 const PALETTE = ['#2E72B2', '#C2548A', '#2D8251', '#B4621A', '#7A5BB5', '#1F8A8A'];
 const MAX_FEED_BYTES = 3_000_000;
@@ -32,7 +35,7 @@ function feeds() {
       ok = u.protocol === 'https:' || (u.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(u.hostname));
     } catch { /* not a link */ }
     if (!ok) continue;
-    const colour = parts.length >= 3 && /^#[0-9a-f]{3,8}$/i.test(parts[1]) ? parts[1] : null;
+    const colour = parts.length >= 3 && /^(#[0-9a-f]{3,8}|rainbow)$/i.test(parts[1]) ? parts[1].toLowerCase() : null;
     const name = (parts.length >= 2 ? parts[0] : '') || `Calendar ${out.length + 1}`;
     out.push({ name: name.slice(0, 40), color: colour || PALETTE[out.length % PALETTE.length], url });
   }
@@ -94,5 +97,3 @@ export default async (req) => {
   });
   return reply({ now, tz, from: fromDay, to: toDay, feeds: feedInfo, events: events.slice(0, MAX_EVENTS), truncated: events.length > MAX_EVENTS });
 };
-
-export const config = { path: '/api/calendar' };

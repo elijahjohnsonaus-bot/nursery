@@ -1,8 +1,8 @@
 import { env } from 'cloudflare:workers';
 
-// Stands in for @netlify/blobs (the build swaps this file in, see "alias" in wrangler.jsonc), so the functions
-// in netlify/functions/ run on Cloudflare exactly as they are. It offers the few calls they use, backed by the
-// Durable Object in store.js.
+// A small named store (get, set, setJSON, delete, list) for the API functions in this folder, backed by the
+// Durable Object in store.js. Each name (baby-entries, nursery-settings, nursery-photos, nursery-room) is its own
+// Durable Object.
 
 const enc = new TextEncoder();
 const dec = new TextDecoder();
