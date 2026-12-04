@@ -3947,7 +3947,13 @@ button,[role=button],a,label{touch-action:manipulation}
     return bShortDate(a) + ' to ' + bShortDate(b);
   }
   // The heads-up from the logs: the last 3 days against the 7 before them, the way Sprouty spots a leap coming.
+  var signsMemo = { key: '', v: null };
   function leapSigns(now) {
+    var key = pip.rev + '|' + Math.floor(now / (10 * MIN));
+    if (signsMemo.key !== key) { signsMemo.key = key; signsMemo.v = leapSignsNow(now); }
+    return signsMemo.v;
+  }
+  function leapSignsNow(now) {
     var list = pipList(), recent = now - 3 * DAY, from = now - 10 * DAY;
     if (!list.length || list[list.length - 1].start > from + DAY) return null;   // not enough history yet
     var r = { feeds: 0, sleep: 0, naps: 0, fuss: 0 }, b = { feeds: 0, sleep: 0, naps: 0, fuss: 0 };
@@ -3990,7 +3996,15 @@ button,[role=button],a,label{touch-action:manipulation}
   }
   function dayTime(ms) { var h = new Date(ms).getHours(); return h >= 6 && h < 19; }
   // The last week of sleeps: the usual awake time between daytime sleeps, the usual nap, and when the night starts.
+  // Worked out at most once a minute per change to the entries (the bands ask every second while a feed runs).
+  var learnMemo = { key: '', v: null };
   function sleepLearn(now) {
+    var key = pip.rev + '|' + Math.floor(now / MIN);
+    if (learnMemo.key === key) return learnMemo.v;
+    learnMemo.key = key; learnMemo.v = sleepLearnNow(now);
+    return learnMemo.v;
+  }
+  function sleepLearnNow(now) {
     var from = now - 7 * DAY, list = pipList().filter(function (e) { return e.type === 'sleep' && e.end && !e.running && e.start >= from && e.start < now; });
     list = list.slice().sort(function (a, b) { return a.start - b.start; });
     var gaps = [], naps = [], beds = {}, i;
