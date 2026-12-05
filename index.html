@@ -792,6 +792,17 @@ body.night .b-sheet .b-chip, body.night .b-sheet .b-sq{box-shadow:inset 0 0 0 1p
 .b-val em{font-size:.42em; font-style:normal; color:var(--mute); margin-left:.25em}
 .b-sheet .b-row{display:flex; gap:.6em; margin-top:.5em}
 .b-sheet .b-row .b-btn{flex:1}
+/* Ask: the question sheet */
+.b-qa{display:flex; flex-direction:column; gap:.55em; margin-bottom:.9em}
+.b-q{align-self:flex-end; max-width:86%; padding:.6em .9em; border-radius:1.1em 1.1em .3em 1.1em; background:var(--brand); color:#fff; line-height:1.4}
+.b-a{align-self:flex-start; max-width:94%; padding:.65em .9em; border-radius:1.1em 1.1em 1.1em .3em; background:var(--sf2); line-height:1.5}
+.b-a.wait{color:var(--mute)}
+.b-a.bad{color:var(--bad)}
+.b-qrow{display:flex; gap:.5em; align-items:stretch; margin-bottom:.4em}
+.b-qrow .b-in{flex:1 1 auto}
+.b-qrow .b-btn{flex:none; min-width:4.5em}
+body.night .b-q{background:var(--sf2); color:var(--ink); box-shadow:inset 0 0 0 1px var(--hair)}
+body.night .b-a{box-shadow:inset 0 0 0 1px var(--hair)}
 .b-grid{display:grid; grid-template-columns:1fr 1fr; gap:.55em; margin-bottom:.8em}
 .b-grid .b-btn{justify-content:flex-start; min-height:3.3em; text-align:left}
 .b-grid .b-btn svg{color:var(--mute)}
@@ -986,6 +997,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       <nav class="b-tabs" id="bTabs" aria-label="Baby"></nav>
       <span class="b-clock" data-clock></span>
       <button class="b-pill" id="bPill" data-b="pill" aria-label="Sync now"><i></i><span id="bPillT">Connecting</span></button>
+      <button class="b-menu b-askb" data-b="ask" aria-label="Ask a question"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4l1.9 5.1L17 11l-5.1 1.9L10 18l-1.9-5.1L3 11l5.1-1.9z"/><path d="M18 3v4M16 5h4"/></svg></button>
       <button class="b-menu" data-b="menu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </header>
     <div class="b-body" id="bBody"></div>
@@ -1240,7 +1252,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
 (function () {
   'use strict';
 
-  var VERSION = '5 Dec 2026, v23';
+  var VERSION = '5 Dec 2026, v24';
 
   // ---------- small helpers ----------
   function $(id) { return document.getElementById(id); }
@@ -5131,6 +5143,143 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       '<div class="b-row"><button class="b-btn g" data-b="cancel">Close</button><button class="b-btn p" data-b="sum-copy">Copy</button></div>');
   }
 
+  // ---- ask: a question about the baby, answered by Gemini on the server from a snapshot of the entries
+  var ASK_Q = ['How did {she} sleep last night?', 'When was the last feed?', 'How many nappies today?', 'Is {her} weight on track?', 'What is {her} longest sleep this week?'];
+  Baby.ask = { ready: null, source: '', msgs: [], busy: false, left: null, keyBusy: false, keyErr: '' };
+
+  // Everything the answer can draw on, as plain text. The last few days are itemised, and the rest is summed up.
+  function bQaData() {
+    var now = Date.now(), a = ageNow(), al = ageLine(), pl = null, i, win, text = '';
+    try { pl = sleepPlan(now); } catch (err) { pl = null; }
+    function when(ms) { var x = new Date(ms); return DAYS[x.getDay()] + ' ' + x.getDate() + ' ' + MONTHS[x.getMonth()] + ' ' + clockText(x); }
+    function dayOf(ms) { var x = new Date(ms); return DAYS[x.getDay()] + ' ' + x.getDate() + ' ' + MONTHS[x.getMonth()] + ' ' + x.getFullYear(); }
+    function line(e) { var d = bDesc(e); return when(e.start) + ' ' + d.t + (d.d ? ': ' + d.d : ''); }
+    function build(days) {
+      var L = [], list = pipList(), from = now - days * DAY, old = now - 30 * DAY, items = [], o = [], k, e, c, w, latest, sex = settings.pip.sex, d, lms, pct = '';
+      L.push('Now: ' + when(now) + '.');
+      L.push('Baby: ' + babyName() + (sex === 'girl' || sex === 'boy' ? ', a ' + sex : '') + (a.dob ? ', born ' + a.dob : '') + (a.due ? ', due ' + a.due : '') + '.');
+      if (al) L.push('Age: ' + al + '.');
+      L.push('Settings: time between feeds ' + pdur(feedGap() * MIN) + '; nappy guide ' + settings.pip.wet + ' wet and ' + settings.pip.dirty + ' dirty a day' + (timeOk(settings.pip.bed) ? '; bedtime to aim for ' + settings.pip.bed : '') + '.');
+      if (pl && pl.gap) L.push('Sleep plan from her age and her logged sleeps: awake about ' + pdur(pl.gap) + ' between sleeps, naps about ' + pdur(pl.napLen) + (pl.bed ? ', bedtime about ' + clockText(new Date(pl.bed)) : '') + '.');
+      if (room && isFinite(room.temp) && now - room.at <= 30 * 60000) L.push('Nursery temperature now: ' + (+room.temp).toFixed(1) + '°C' + (isFinite(room.hum) ? ', ' + Math.round(room.hum) + '% humidity' : '') + '.');
+      L.push('');
+      L.push('Daily totals (sleep is the sleeps that started that day):');
+      bLastDays(14).forEach(function (x) {
+        c = bCounts(x.list);
+        L.push(dayOf(x.ts) + ': ' + c.feeds + ' feeds' + (c.bottleMl ? ' (' + c.bottleMl + ' mL in bottles)' : '') + ', ' + c.wet + ' wet and ' + c.dirty + ' dirty nappies, ' + (c.sleepMs / HOUR).toFixed(1) + ' hours of sleep in ' + c.naps + ' sleeps');
+      });
+      L.push('');
+      w = bWeights(); latest = w[w.length - 1];
+      if (latest && (sex === 'girl' || sex === 'boy')) { d = growAt(latest.start); lms = d !== null ? lmsAt('w', sex, d) : null; if (lms) pct = ' (' + pctWords(zScore(latest.weightG / 1000, lms)) + ' on the WHO chart for her age at the time)'; }
+      L.push('Measurements, oldest first:');
+      list.filter(function (e) { return e.type === 'growth'; }).slice().reverse().forEach(function (e) { L.push(dayOf(e.start) + ': ' + bDesc(e).d + (e === latest ? pct : '')); });
+      if (L[L.length - 1] === 'Measurements, oldest first:') L.push('none logged');
+      L.push('');
+      k = vaxRows(now).filter(function (r) { return r.st === 'done'; }).map(function (r) { return r.v.t + ' (' + dayOf(r.given[r.given.length - 1].start) + ')'; });
+      L.push('Vaccinations given: ' + (k.length ? k.join(', ') : 'none marked') + '.');
+      k = vaxRows(now).filter(function (r) { return r.st === 'due' || r.st === 'late'; }).map(function (r) { return r.v.t; });
+      if (k.length) L.push('Vaccinations due: ' + k.join(', ') + '.');
+      k = list.filter(function (e) { return e.type === 'first'; }).slice().reverse().map(function (e) { return say(e.title || firstTitle(e.key) || 'A first') + ' (' + dayOf(e.start) + ')'; });
+      if (k.length) L.push('Firsts saved: ' + k.join('; ') + '.');
+      for (i = 0; i < list.length; i++) {
+        e = list[i];
+        if (e.start >= from) items.push(e);
+        else if (e.start >= old && (e.type === 'med' || e.type === 'temp' || e.type === 'note')) o.push(e);
+      }
+      if (o.length) { L.push(''); L.push('Earlier medicines, temperatures and notes (oldest first):'); o.slice().reverse().forEach(function (e) { L.push(line(e)); }); }
+      L.push('');
+      L.push('Every entry from the last ' + days + (days === 1 ? ' day' : ' days') + ', oldest first:');
+      items.slice().reverse().forEach(function (e) { L.push(line(e)); });
+      if (!items.length) L.push('none');
+      return L.join('\n');
+    }
+    for (i = 0; i < 5; i++) { win = [7, 5, 3, 2, 1][i]; text = build(win); if (text.length <= 36000) break; }
+    return text;
+  }
+  function bQaFmt(t) {
+    t = String(t || '').replace(/\*\*/g, '').replace(/^\s*[\*\-]\s+/gm, '• ').replace(/\s*[—–]\s*/g, ', ');
+    return bEsc(t).replace(/\n/g, '<br>');
+  }
+  function bQaApi(body) {
+    var opts = body ? { method: 'POST', headers: bHdr(true), body: JSON.stringify(body), cache: 'no-store' } : { headers: bHdr(false), cache: 'no-store' };
+    return fetch('/api/ask', opts).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j.status = r.status; return j; }); });
+  }
+  function bQaHtml() {
+    var A = Baby.ask, n = babyName(), h = '<div id="bqRoot"><h3>' + bEsc(say('Ask about ' + n)) + '</h3>';
+    if (A.ready === null) return h + '<p class="b-hint">Checking…</p></div>';
+    if (!A.ready) {
+      return h + '<p>Paste your Gemini API key to turn this on. It’s kept on your nursery server, so every screen can use it.</p>' +
+        '<div class="b-field"><label for="bqKey">Gemini API key</label><input class="b-in" id="bqKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="AIza…"></div>' +
+        (A.keyErr ? '<p class="b-hint b-bad">' + bEsc(A.keyErr) + '</p>' : '') +
+        '<div class="b-row"><button class="b-btn g" data-b="cancel">Cancel</button><button class="b-btn p" data-b="ask-key"' + (A.keyBusy ? ' disabled' : '') + '>Save key</button></div>' +
+        '<p class="b-hint">Get a free key at aistudio.google.com/apikey.</p></div>';
+    }
+    h += '<div class="b-qa" id="bqLog">' + A.msgs.map(function (m) { return '<div class="' + (m.r === 'u' ? 'b-q' : 'b-a' + (m.wait ? ' wait' : '') + (m.bad ? ' bad' : '')) + '">' + bQaFmt(m.t) + '</div>'; }).join('') + '</div>';
+    if (!A.msgs.length) h += '<div class="b-chips">' + ASK_Q.map(function (q) { return '<button class="b-chip" data-b="ask-chip" data-v="' + bEsc(say(q)) + '">' + bEsc(say(q)) + '</button>'; }).join('') + '</div>';
+    h += '<div class="b-qrow"><input class="b-in" id="bqIn" type="text" autocomplete="off" enterkeyhint="send" maxlength="500" placeholder="' + bEsc(say('Ask about {her} day')) + '"><button class="b-btn p" data-b="ask-send"' + (A.busy ? ' disabled' : '') + '>Ask</button></div>' +
+      '<p class="b-hint">Sends ' + bEsc(say('{her}')) + ' recent entries to Google Gemini to answer. A general guide, not medical advice.' + (A.left !== null && A.left <= 10 ? ' ' + A.left + ' questions left today.' : '') + '</p>' +
+      '<div class="b-row">' + (A.msgs.length ? '<button class="b-btn g" data-b="ask-clear">Clear</button>' : '') + (A.source === 'saved' ? '<button class="b-btn g" data-b="ask-change">Change key</button>' : '') + '<button class="b-btn g" data-b="cancel">Close</button></div></div>';
+    return h;
+  }
+  // Redraw the sheet, keeping what is typed in the question box.
+  function bQaPaint(focus) {
+    if (!$('bqRoot')) return;
+    var v = $('bqIn') ? $('bqIn').value : '', k = $('bqKey') ? $('bqKey').value : '';
+    bEl.sheetBody.innerHTML = bQaHtml();
+    if ($('bqIn')) $('bqIn').value = v;
+    if ($('bqKey')) $('bqKey').value = k;
+    bEl.sheet.scrollTop = bEl.sheet.scrollHeight;
+    if (focus && $('bqIn') && !A_TOUCH) $('bqIn').focus();
+  }
+  var A_TOUCH = ('ontouchstart' in window) && !(window.matchMedia && window.matchMedia('(min-width: 900px)').matches);
+  function bQaOpen() {
+    bOpenSheet('<div id="bqRoot"></div>'); bQaPaint(false);
+    bQaApi(null).then(function (j) {
+      Baby.ask.ready = !!j.ready; Baby.ask.source = j.source || ''; Baby.ask.left = typeof j.left === 'number' ? j.left : null;
+      if (j.status === 401) { Baby.ask.ready = false; }
+      bQaPaint(true);
+    }, function () { Baby.ask.ready = null; if ($('bqRoot')) bEl.sheetBody.innerHTML = '<div id="bqRoot"><h3>Ask</h3><p class="b-hint b-bad">No connection to the nursery server. Try again in a moment.</p><div class="b-row"><button class="b-btn g" data-b="cancel">Close</button></div></div>'; });
+  }
+  function bQaKey() {
+    var A = Baby.ask, k = $('bqKey') ? $('bqKey').value.trim() : '';
+    if (!k) { A.keyErr = 'Paste the key first.'; bQaPaint(); return; }
+    A.keyBusy = true; A.keyErr = ''; bQaPaint();
+    bQaApi({ setKey: k }).then(function (j) {
+      A.keyBusy = false;
+      if (j.error === 'bad-key') { A.keyErr = 'That doesn’t look like a Gemini key. It starts with AIza and has no spaces.'; bQaPaint(); return; }
+      if (!j.ready) { A.keyErr = 'The key didn’t save. Try again.'; bQaPaint(); return; }
+      A.ready = true; A.source = j.source || 'saved'; A.keyErr = ''; bQaPaint(true);
+    }, function () { A.keyBusy = false; A.keyErr = 'No connection. Try again in a moment.'; bQaPaint(); });
+  }
+  function bQaSend(q) {
+    var A = Baby.ask, box = $('bqIn'), hist;
+    q = String(q || (box && box.value) || '').trim().slice(0, 500);
+    if (!q || A.busy) return;
+    hist = A.msgs.filter(function (m) { return !m.wait && !m.bad; }).slice(-6).map(function (m) { return { r: m.r, t: m.t }; });
+    A.msgs.push({ r: 'u', t: q }); A.msgs.push({ r: 'm', t: 'Looking through the entries…', wait: true }); A.busy = true;
+    if (box) box.value = '';
+    bQaPaint();
+    var mine = A.msgs[A.msgs.length - 1];
+    function fail(t, key) { mine.wait = false; mine.bad = true; mine.t = t; if (key) { A.ready = false; A.keyErr = 'Gemini didn’t accept the key. Paste it again.'; } }
+    bQaApi({ q: q, data: bQaData(), hist: hist }).then(function (j) {
+      A.busy = false;
+      if (j.a) { mine.wait = false; mine.t = j.a; if (typeof j.left === 'number') A.left = j.left; }
+      else if (j.error === 'no-key') fail('The Gemini key is missing.', true);
+      else if (j.error === 'key') fail('Gemini didn’t accept the key.', true);
+      else if (j.error === 'limit') fail('That’s today’s limit of questions. It starts again overnight.');
+      else if (j.error === 'busy') fail('Gemini is busy right now. Try again in a minute.');
+      else if (j.error === 'timeout') fail('That took too long. Try again.');
+      else if (j.error === 'passcode' || j.status === 401) fail('This site needs its passcode. Enter it in Menu, Settings.');
+      else fail('Couldn’t get an answer. Try again.');
+      bQaPaint(true);
+    }, function () { A.busy = false; fail('No connection to the nursery server. Try again in a moment.'); bQaPaint(true); });
+  }
+  bEl.sheet.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' || e.isComposing || !e.target) return;
+    if (e.target.id === 'bqIn') { e.preventDefault(); bQaSend(); }
+    else if (e.target.id === 'bqKey') { e.preventDefault(); bQaKey(); }
+  });
+
   // ---- firsts: save one (with a photo if you like), and the keepsake card
   function bFirstSheet(key) {
     var a = ageNow(), sug = firstsNow(a.days);
@@ -5425,6 +5574,14 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       case 'next': Baby.day = addDays(bDay0(Baby.day), 1) + 12 * HOUR; if (bDay0(Baby.day) > bDay0(Date.now())) Baby.day = Date.now(); Baby.paint(); break;
       case 'addpast': if (bReady()) bPastSheet(); break;
       case 'summary': bSummarySheet(); break;
+      case 'ask': bQaOpen(); break;
+      case 'ask-send': bQaSend(); break;
+      case 'ask-chip': bQaSend(v); break;
+      case 'ask-key': bQaKey(); break;
+      case 'ask-clear': Baby.ask.msgs = []; bQaPaint(true); break;
+      case 'ask-change':
+        bQaApi({ clearKey: true }).then(function (j) { Baby.ask.ready = !!j.ready; Baby.ask.source = j.source || ''; Baby.ask.keyErr = ''; bQaPaint(); }, function () { toast('No connection. Try again in a moment.', false); });
+        break;
       case 'who':
         n = v || ($('bWho') && $('bWho').value.trim());
         if (!n) { toast('Type your name first', false); break; }

@@ -1,0 +1,147 @@
+import { getStore } from './blobs.js';
+import { refuse, reply } from './auth.js';
+
+// "Ask" on the Baby page: a question about the baby, answered by Gemini from the entries the screen sends along.
+//
+// - The Gemini key stays on the server and never goes back to a screen. Either add GEMINI_API_KEY as a secret on
+//   the Worker in Cloudflare, or paste it once in the Ask sheet, which keeps it here so every screen can use it.
+//   A secret on the Worker wins over a pasted one.
+// - Only a small number of questions a day (DAILY_LIMIT), so a leaked address can't run up a bill.
+// - Open unless NURSERY_PASSCODE is set, like everything else here.
+//
+//   GET  /api/ask                    ->  { ready, source, left }   (source is 'secret', 'saved' or 'none')
+//   POST /api/ask  { q, data, hist } ->  { a }                     (a question, the snapshot of her entries, and the last few turns)
+//   POST /api/ask  { setKey }        ->  { ready, source }         (keeps a pasted key; ignored when a secret is set)
+//   POST /api/ask  { clearKey: true} ->  { ready, source }
+
+const DAILY_LIMIT = 60;
+const MAX_BODY = 60000;
+const MAX_Q = 600;
+const MAX_DATA = 40000;
+const MODELS = ['gemini-flash-latest', 'gemini-2.5-flash'];
+const ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models/';   // GEMINI_BASE swaps it, for testing
+
+const store = () => getStore({ name: 'nursery-ask', consistency: 'strong' });
+const KEY = 'key.json';
+const USE = 'use.json';
+
+const SYSTEM = [
+  'You answer questions about one baby using only the notes below, which come from the family\'s baby tracker.',
+  'Write in Australian English. Never use em dashes. Keep it short and plain, usually under 100 words, with no headings and no bold.',
+  'Use a short list only when the answer is a list. Times in the notes are local to the family and use the 12 hour clock.',
+  'Work out totals, gaps and averages from the notes yourself and say which day or period you used.',
+  'If the notes do not hold the answer, say so in one sentence. Never invent entries, numbers or dates.',
+  'You are not a doctor. Do not diagnose or give medicine doses. For a fever in a baby under 3 months, trouble breathing, a baby that is hard to wake, few wet nappies, or anything worrying, say to call a doctor or the child and family health nurse, and 000 in an emergency.',
+  'Normal ranges and tips are fine when you say they are general guides.',
+].join(' ');
+
+async function heldKey(s) {
+  if (process.env.GEMINI_API_KEY) return { key: process.env.GEMINI_API_KEY, source: 'secret' };
+  const k = await s.get(KEY, { type: 'json' });
+  return k && typeof k.key === 'string' && k.key ? { key: k.key, source: 'saved' } : { key: '', source: 'none' };
+}
+
+// Today's count, by the Sydney day, so the limit resets overnight at home.
+const today = () => new Date(Date.now() + 11 * 3600 * 1000).toISOString().slice(0, 10);
+async function usedToday(s) {
+  const u = await s.get(USE, { type: 'json' });
+  return u && u.day === today() && Number.isInteger(u.n) ? u.n : 0;
+}
+
+const clean = (t, max) => String(t || '').replace(/\u0000/g, '').slice(0, max);
+
+async function ask(key, q, data, hist) {
+  const contents = [];
+  for (const h of hist) contents.push({ role: h.r === 'm' ? 'model' : 'user', parts: [{ text: clean(h.t, 1200) }] });
+  contents.push({ role: 'user', parts: [{ text: 'Notes from the tracker:\n' + data + '\n\nQuestion: ' + q }] });
+  const body = JSON.stringify({
+    systemInstruction: { parts: [{ text: SYSTEM }] },
+    contents,
+    generationConfig: { temperature: 0.3, maxOutputTokens: 1500 },
+  });
+  let last = { error: 'ai', status: 502 };
+  for (const model of (process.env.GEMINI_MODEL ? [process.env.GEMINI_MODEL] : MODELS)) {
+    let r;
+    try {
+      r = await fetch((process.env.GEMINI_BASE || ENDPOINT) + model + ':generateContent', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
+        body,
+        signal: AbortSignal.timeout(28000),
+      });
+    } catch {
+      last = { error: 'timeout', status: 504 };
+      continue;
+    }
+    if (r.status === 400 || r.status === 401 || r.status === 403) {
+      const msg = await r.text().catch(() => '');
+      // A bad or switched-off key: no point trying another model.
+      if (/API key|API_KEY|permission|PERMISSION|disabled/i.test(msg)) return { error: 'key', status: 401 };
+      last = { error: 'ai', status: 502 };
+      continue;
+    }
+    if (r.status === 404) { last = { error: 'ai', status: 502 }; continue; }   // that model name has gone, try the next
+    if (r.status === 429) return { error: 'busy', status: 429 };
+    if (!r.ok) { last = { error: 'ai', status: 502 }; continue; }
+    const j = await r.json().catch(() => null);
+    const parts = j && j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts;
+    const text = Array.isArray(parts) ? parts.map((p) => (p && typeof p.text === 'string' && !p.thought ? p.text : '')).join('').trim() : '';
+    if (text) return { a: text };
+    last = { error: 'empty', status: 502 };
+  }
+  return last;
+}
+
+export default async (req) => {
+  const no = await refuse(req);
+  if (no) return no;
+
+  const s = store();
+
+  if (req.method === 'GET') {
+    const k = await heldKey(s);
+    return reply({ ready: !!k.key, source: k.source, left: Math.max(0, DAILY_LIMIT - await usedToday(s)) });
+  }
+  if (req.method !== 'POST') return reply({ error: 'method' }, 405);
+
+  let body;
+  try {
+    const text = await req.text();
+    if (text.length > MAX_BODY) return reply({ error: 'too-big' }, 413);
+    body = JSON.parse(text);
+  } catch {
+    return reply({ error: 'bad-json' }, 400);
+  }
+  if (!body || typeof body !== 'object') return reply({ error: 'bad-json' }, 400);
+
+  if (typeof body.setKey === 'string') {
+    const k = body.setKey.trim();
+    if (!/^[A-Za-z0-9_-]{20,100}$/.test(k)) return reply({ error: 'bad-key' }, 400);
+    if (!process.env.GEMINI_API_KEY) await s.setJSON(KEY, { key: k, at: Date.now() });
+    const h = await heldKey(s);
+    return reply({ ready: !!h.key, source: h.source });
+  }
+  if (body.clearKey === true) {
+    await s.delete(KEY);
+    const h = await heldKey(s);
+    return reply({ ready: !!h.key, source: h.source });
+  }
+
+  const q = clean(body.q, MAX_Q).trim();
+  const data = clean(body.data, MAX_DATA);
+  if (!q || !data) return reply({ error: 'empty' }, 400);
+  const hist = Array.isArray(body.hist)
+    ? body.hist.filter((h) => h && (h.r === 'u' || h.r === 'm') && typeof h.t === 'string' && h.t).slice(-6)
+    : [];
+
+  const k = await heldKey(s);
+  if (!k.key) return reply({ error: 'no-key' }, 409);
+
+  const used = await usedToday(s);
+  if (used >= DAILY_LIMIT) return reply({ error: 'limit' }, 429);
+  await s.setJSON(USE, { day: today(), n: used + 1 });
+
+  const out = await ask(k.key, q, data, hist);
+  if (out.a) return reply({ a: out.a, left: Math.max(0, DAILY_LIMIT - used - 1) });
+  return reply({ error: out.error }, out.status);
+};

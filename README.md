@@ -64,6 +64,14 @@ The dates are a rough guide: every baby is different, and the research on exactl
 
 Who is logging on this device, reminders on this device, the baby's name, birthday, due date, what leaps count from, girl or boy, a bedtime to aim for (or leave it to work out from the sleeps logged), next feed gaps, daily reminders, the nappy guide, and your data (sync now, download a backup, download a spreadsheet, restore from a backup, reload this device's copy).
 
+### Ask
+
+The sparkle button at the top of the Baby page opens **Ask**: type a question about the baby ("How did she sleep last night?", "How many wet nappies today?", "Is her weight on track?") and Gemini answers from her entries. The screen sends a plain-text snapshot with each question: her name and age, daily totals for 14 days, every entry from the last 7 days, all measurements (with the WHO percentile for the latest weight), vaccinations, firsts, recent medicines, temperatures and notes, the sleep plan and the room temperature. It follows on from the last few questions in the sheet. It is a general guide, not medical advice, and it points to a doctor or the child and family health nurse for anything worrying.
+
+Setting it up: the Gemini key is never kept in this repo or in the page. Either add `GEMINI_API_KEY` as a secret on the Worker (Settings, Variables and secrets), or open Ask once and paste the key. A pasted key is kept in the Worker's private store, so every phone and the Echo can use it, and **Change key** in the sheet replaces it. A secret on the Worker wins over a pasted key. `GEMINI_MODEL` (optional) picks the model; the default is `gemini-flash-latest`, falling back to `gemini-2.5-flash`.
+
+Limits: 60 questions a day (it starts again overnight), so a leaked address can't run up a bill. Entries are sent to Google when you ask, and on a free key Google may use them to improve its products. Keep the address to yourselves, or lock the site with a passcode (below).
+
 ### The guide
 
 The words for leaps, the week by week guide, firsts, play ideas, the short reads, the encouragement, the vaccination schedule, awake times and the WHO tables are in `guide.js`, written for this app from public guidance (Raising Children Network, healthdirect, Red Nose, NSW Health, the National Immunisation Program, ASCIA, WHO). It is general information, not medical advice. `{She}`, `{she}`, `{Her}`, `{her}` and `{him}` in the text become she or he (or the baby's name) to match the Girl or Boy setting.
@@ -234,6 +242,7 @@ A pod that does not ask for requests still works. Check now then shows its next 
 - `server/calendar.js` and `server/ical.js`: the family calendar (`/api/calendar`).
 - `server/photos.js`: the family photos and the photos on firsts (`/api/photos`).
 - `server/room.js`: the sensor pod's reading (`/api/room`).
+- `server/ask.js`: Ask, which sends a question and the entries snapshot to Gemini (`/api/ask`).
 - `server/push.js` and `server/webpush.js`: the reminders (`/api/push`), and sending them with Web Push.
 - `server/store.js` and `server/blobs.js`: the Durable Object storage everything above uses, and its alarm for reminders.
 - `server/auth.js`: the passcode check.

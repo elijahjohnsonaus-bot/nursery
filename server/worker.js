@@ -4,13 +4,14 @@ import calendar from './calendar.js';
 import photos from './photos.js';
 import room from './room.js';
 import push from './push.js';
+import ask from './ask.js';
 
 // The site, as a Cloudflare Worker. The page and its files are served straight from the repo's top folder (see
 // "assets" in wrangler.jsonc); only /api/ comes here. The Durable Object in store.js keeps everything shared.
 
 export { Store } from './store.js';
 
-const routes = { '/api/sync': sync, '/api/settings': settings, '/api/calendar': calendar, '/api/photos': photos, '/api/room': room, '/api/push': push };
+const routes = { '/api/sync': sync, '/api/settings': settings, '/api/calendar': calendar, '/api/photos': photos, '/api/room': room, '/api/push': push, '/api/ask': ask };
 const headers = { 'content-type': 'application/json', 'cache-control': 'no-store' };
 const send = (body, status) => new Response(JSON.stringify(body), { status, headers });
 
