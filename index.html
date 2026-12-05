@@ -1254,7 +1254,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
 (function () {
   'use strict';
 
-  var VERSION = '6 Dec 2026, v26';
+  var VERSION = '6 Dec 2026, v27';
 
   // ---------- small helpers ----------
   function $(id) { return document.getElementById(id); }
@@ -5247,7 +5247,17 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     try { pl = sleepPlan(now); } catch (err) { pl = null; }
     function when(ms) { var x = new Date(ms); return DAYS[x.getDay()] + ' ' + x.getDate() + ' ' + MONTHS[x.getMonth()] + ' ' + clockText(x); }
     function dayOf(ms) { var x = new Date(ms); return DAYS[x.getDay()] + ' ' + x.getDate() + ' ' + MONTHS[x.getMonth()] + ' ' + x.getFullYear(); }
-    function line(e) { var d = bDesc(e); return when(e.start) + ' ' + d.t + (d.d ? ': ' + d.d : ''); }
+    function sameDay(a, b) { return bDay0(a) === bDay0(b); }
+    // Sleeps are written out with a start, an end and a length, so a total over any window can be added up.
+    function line(e) {
+      var d = bDesc(e), st, took = '';
+      if (e.type === 'sleep') {
+        st = e.fell || e.start;
+        if (e.fell && e.fell - e.start >= 60000) took = ', took ' + pdur(e.fell - e.start) + ' to settle';
+        return when(st) + (e.end ? ' to ' + (sameDay(st, e.end) ? clockText(new Date(e.end)) : when(e.end)) + ', Sleep of ' + pdur(sleepLen(e)) + took : ', Sleep, still asleep after ' + pdur(now - st) + took);
+      }
+      return when(e.start) + ' ' + d.t + (d.d ? ': ' + d.d : '');
+    }
     function build(days) {
       var L = [], list = pipList(), from = now - days * DAY, old = now - 30 * DAY, items = [], o = [], k, e, c, w, latest, sex = settings.pip.sex, d, lms, pct = '';
       L.push('Now: ' + when(now) + '.');
@@ -5257,10 +5267,27 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       if (pl && pl.gap) L.push('Sleep plan from her age and her logged sleeps: awake about ' + pdur(pl.gap) + ' between sleeps, naps about ' + pdur(pl.napLen) + (pl.bed ? ', bedtime about ' + clockText(new Date(pl.bed)) : '') + '.');
       if (room && isFinite(room.temp) && now - room.at <= 30 * 60000) L.push('Nursery temperature now: ' + (+room.temp).toFixed(1) + '°C' + (isFinite(room.hum) ? ', ' + Math.round(room.hum) + '% humidity' : '') + '.');
       L.push('');
-      L.push('Daily totals (sleep is the sleeps that started that day):');
+      L.push('Right now:');
+      var ls = null, lf = null, lp = null, t0, ln, l24, day0 = bDay0(now);
+      for (i = 0; i < list.length && !(ls && lf && lp); i++) {
+        e = list[i];
+        if (!ls && e.type === 'sleep') ls = e;
+        if (!lf && (e.type === 'breast' || e.type === 'bottle')) lf = e;
+        if (!lp && e.type === 'nappy') lp = e;
+      }
+      if (ls) L.push(ls.end ? 'Awake since ' + when(ls.end) + ' (' + pdur(now - ls.end) + ' ago).' : 'Asleep since ' + when(ls.fell || ls.start) + ' (' + pdur(now - (ls.fell || ls.start)) + ' so far).');
+      if (lf) L.push('Last feed: ' + line(lf) + ' (' + pdur(now - lf.start) + ' ago)' + (typeof feedDue === 'function' ? '; the next is due about ' + clockText(new Date(feedDue(lf))) : '') + '.');
+      if (lp) L.push('Last nappy: ' + line(lp) + ' (' + pdur(now - lp.start) + ' ago).');
+      t0 = bSleepIn(day0, now); ln = bSleepIn(day0 - 6 * HOUR, day0 + 6 * HOUR); l24 = bSleepIn(now - DAY, now);
+      L.push('Sleep since midnight: ' + pdur(t0.ms) + ' in ' + t0.n + ' sleeps.');
+      L.push('Sleep last night (6 pm yesterday to 6 am today): ' + pdur(ln.ms) + ' in ' + ln.n + ' sleeps, longest stretch ' + pdur(ln.longest) + '.');
+      L.push('Sleep in the last 24 hours: ' + pdur(l24.ms) + ' in ' + l24.n + ' sleeps, longest stretch ' + pdur(l24.longest) + '.');
+      L.push('');
+      L.push('Daily totals (sleep counts only the minutes inside that calendar day, midnight to midnight, including a sleep that carried over from the night before):');
       bLastDays(14).forEach(function (x) {
         c = bCounts(x.list);
-        L.push(dayOf(x.ts) + ': ' + c.feeds + ' feeds' + (c.bottleMl ? ' (' + c.bottleMl + ' mL in bottles)' : '') + ', ' + c.wet + ' wet and ' + c.dirty + ' dirty nappies, ' + (c.sleepMs / HOUR).toFixed(1) + ' hours of sleep in ' + c.naps + ' sleeps');
+        var sl = bSleepIn(x.ts, Math.min(addDays(x.ts, 1), now));
+        L.push(dayOf(x.ts) + ': ' + c.feeds + ' feeds' + (c.bottleMl ? ' (' + c.bottleMl + ' mL in bottles)' : '') + ', ' + c.wet + ' wet and ' + c.dirty + ' dirty nappies, ' + pdur(sl.ms) + ' asleep in ' + sl.n + ' sleeps, longest stretch ' + pdur(sl.longest));
       });
       L.push('');
       w = bWeights(); latest = w[w.length - 1];

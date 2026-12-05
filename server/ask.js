@@ -26,13 +26,13 @@ const KEY = 'key.json';
 const USE = 'use.json';
 
 const SYSTEM = [
-  'You answer questions about one baby using only the notes below, which come from the family\'s baby tracker.',
-  'Write in Australian English. Never use em dashes. Keep it short and plain, usually under 100 words, with no headings and no bold.',
-  'Use a short list only when the answer is a list. Times in the notes are local to the family and use the 12 hour clock.',
-  'Work out totals, gaps and averages from the notes yourself and say which day or period you used.',
-  'If the notes do not hold the answer, say so in one sentence. Never invent entries, numbers or dates.',
-  'You are not a doctor. Do not diagnose or give medicine doses. For a fever in a baby under 3 months, trouble breathing, a baby that is hard to wake, few wet nappies, or anything worrying, say to call a doctor or the child and family health nurse, and 000 in an emergency.',
-  'Normal ranges and tips are fine when you say they are general guides.',
+  'You are the helper inside a family\'s baby tracker. You answer questions about their baby. The notes below are what the family has logged, and they are the facts about her: what happened, when and how much.',
+  'Answer the question properly every time. For anything about her own day or week, use the notes. When the question needs general knowledge, such as whether an amount is enough, what is normal at her age, or what to try next, use what you know about babies and look it up if that helps, then tie it back to her own numbers. Say in a few words which part comes from her log and which is a general guide.',
+  'Never reply that the notes do not hold the answer to a general question or to a follow up such as "is that enough?". Only say a detail is not logged when the question is about something that happened to her and the notes lack it, and then still give whatever general help you can.',
+  'Use the numbers in the notes. Every sleep is written with a start, an end and a length, and the notes already give totals for last night, the last 24 hours and each day. Prefer those. If you have to add up a window yourself (for example since 8 pm), add up only the sleeps and the parts of sleeps inside that window, list the ones you used and check the sum before you answer. A sleep that began before the window counts only from the start of the window.',
+  'Earlier messages in this chat are context: "that" and "it" mean what was just discussed. If the person says an answer is wrong, check it again against the entries, then give the corrected figure and the sleeps you added.',
+  'Write in Australian English. Never use em dashes. Keep it plain and short, usually under 120 words, with no headings and no bold. Use a short list only when the answer is a list. Times are local to the family and use the 12 hour clock.',
+  'Never invent entries, numbers or dates. You are not a doctor. Do not diagnose or give medicine doses. For a fever in a baby under 3 months, trouble breathing, a baby that is hard to wake, few wet nappies, or anything worrying, say to call a doctor or the child and family health nurse, and 000 in an emergency.',
 ].join(' ');
 
 async function heldKey(s) {
@@ -50,44 +50,51 @@ async function usedToday(s) {
 
 const clean = (t, max) => String(t || '').replace(/\u0000/g, '').slice(0, max);
 
+// A bad or switched off key, as Google words it. Kept narrow so a refusal of the search tool is not mistaken for it.
+const BAD_KEY = /API key not valid|API_KEY_INVALID|API key expired|invalid API key|API key not found/i;
+
 async function ask(key, q, data, hist) {
   const contents = [];
   for (const h of hist) contents.push({ role: h.r === 'm' ? 'model' : 'user', parts: [{ text: clean(h.t, 1200) }] });
   contents.push({ role: 'user', parts: [{ text: 'Notes from the tracker:\n' + data + '\n\nQuestion: ' + q }] });
-  const body = JSON.stringify({
+  // Search is there so general questions ("is that enough sleep at 8 weeks?") get a checked answer. If it is
+  // refused or out of quota, the same question goes again without it.
+  const make = (search) => JSON.stringify({
     systemInstruction: { parts: [{ text: SYSTEM }] },
     contents,
-    generationConfig: { temperature: 0.3, maxOutputTokens: 1500 },
+    ...(search ? { tools: [{ google_search: {} }] } : {}),
+    generationConfig: { temperature: 0.3, maxOutputTokens: 8192 },
   });
   let last = { error: 'ai', status: 502 };
   for (const model of (process.env.GEMINI_MODEL ? [process.env.GEMINI_MODEL] : MODELS)) {
-    let r;
-    try {
-      r = await fetch((process.env.GEMINI_BASE || ENDPOINT) + model + ':generateContent', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
-        body,
-        signal: AbortSignal.timeout(28000),
-      });
-    } catch {
-      last = { error: 'timeout', status: 504 };
-      continue;
+    for (const search of [true, false]) {
+      let r;
+      try {
+        r = await fetch((process.env.GEMINI_BASE || ENDPOINT) + model + ':generateContent', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
+          body: make(search),
+          signal: AbortSignal.timeout(search ? 26000 : 20000),
+        });
+      } catch {
+        last = { error: 'timeout', status: 504 };
+        continue;
+      }
+      if (r.status === 400 || r.status === 401 || r.status === 403) {
+        const msg = await r.text().catch(() => '');
+        if (BAD_KEY.test(msg)) return { error: 'key', status: 401 };
+        last = { error: 'ai', status: 502 };
+        continue;
+      }
+      if (r.status === 404) { last = { error: 'ai', status: 502 }; break; }   // that model name has gone, try the next
+      if (r.status === 429) { last = { error: 'busy', status: 429 }; continue; }
+      if (!r.ok) { last = { error: 'ai', status: 502 }; continue; }
+      const j = await r.json().catch(() => null);
+      const parts = j && j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts;
+      const text = Array.isArray(parts) ? parts.map((p) => (p && typeof p.text === 'string' && !p.thought ? p.text : '')).join('').trim() : '';
+      if (text) return { a: text };
+      last = { error: 'empty', status: 502 };
     }
-    if (r.status === 400 || r.status === 401 || r.status === 403) {
-      const msg = await r.text().catch(() => '');
-      // A bad or switched-off key: no point trying another model.
-      if (/API key|API_KEY|permission|PERMISSION|disabled/i.test(msg)) return { error: 'key', status: 401 };
-      last = { error: 'ai', status: 502 };
-      continue;
-    }
-    if (r.status === 404) { last = { error: 'ai', status: 502 }; continue; }   // that model name has gone, try the next
-    if (r.status === 429) return { error: 'busy', status: 429 };
-    if (!r.ok) { last = { error: 'ai', status: 502 }; continue; }
-    const j = await r.json().catch(() => null);
-    const parts = j && j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts;
-    const text = Array.isArray(parts) ? parts.map((p) => (p && typeof p.text === 'string' && !p.thought ? p.text : '')).join('').trim() : '';
-    if (text) return { a: text };
-    last = { error: 'empty', status: 502 };
   }
   return last;
 }
