@@ -116,7 +116,7 @@ export default async (req) => {
 
   if (typeof body.setKey === 'string') {
     const k = body.setKey.trim();
-    if (!/^[A-Za-z0-9_-]{20,100}$/.test(k)) return reply({ error: 'bad-key' }, 400);
+    if (!/^[A-Za-z0-9._-]{20,200}$/.test(k)) return reply({ error: 'bad-key' }, 400);   // old keys start AIza, newer ones AQ. and have a dot
     if (!process.env.GEMINI_API_KEY) await s.setJSON(KEY, { key: k, at: Date.now() });
     const h = await heldKey(s);
     return reply({ ready: !!h.key, source: h.source });

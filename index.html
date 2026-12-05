@@ -1252,7 +1252,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
 (function () {
   'use strict';
 
-  var VERSION = '5 Dec 2026, v24';
+  var VERSION = '5 Dec 2026, v25';
 
   // ---------- small helpers ----------
   function $(id) { return document.getElementById(id); }
@@ -5209,7 +5209,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     if (A.ready === null) return h + '<p class="b-hint">Checking…</p></div>';
     if (!A.ready) {
       return h + '<p>Paste your Gemini API key to turn this on. It’s kept on your nursery server, so every screen can use it.</p>' +
-        '<div class="b-field"><label for="bqKey">Gemini API key</label><input class="b-in" id="bqKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="AIza…"></div>' +
+        '<div class="b-field"><label for="bqKey">Gemini API key</label><input class="b-in" id="bqKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste the key"></div>' +
         (A.keyErr ? '<p class="b-hint b-bad">' + bEsc(A.keyErr) + '</p>' : '') +
         '<div class="b-row"><button class="b-btn g" data-b="cancel">Cancel</button><button class="b-btn p" data-b="ask-key"' + (A.keyBusy ? ' disabled' : '') + '>Save key</button></div>' +
         '<p class="b-hint">Get a free key at aistudio.google.com/apikey.</p></div>';
@@ -5246,7 +5246,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     A.keyBusy = true; A.keyErr = ''; bQaPaint();
     bQaApi({ setKey: k }).then(function (j) {
       A.keyBusy = false;
-      if (j.error === 'bad-key') { A.keyErr = 'That doesn’t look like a Gemini key. It starts with AIza and has no spaces.'; bQaPaint(); return; }
+      if (j.error === 'bad-key') { A.keyErr = 'That doesn’t look like a Gemini key. Copy the whole key again, with no spaces.'; bQaPaint(); return; }
       if (!j.ready) { A.keyErr = 'The key didn’t save. Try again.'; bQaPaint(); return; }
       A.ready = true; A.source = j.source || 'saved'; A.keyErr = ''; bQaPaint(true);
     }, function () { A.keyBusy = false; A.keyErr = 'No connection. Try again in a moment.'; bQaPaint(); });
