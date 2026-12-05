@@ -36,7 +36,7 @@ Everything that matters right now, in order:
 
 ### Sleep
 
-What the sleep side works out, in one place: the sleep strip (awake time against the usual, or how long the nap has run, with the Sleep button), how much sleep today, naps so far, last night (6 pm to 6 am) and its longest stretch, and the last 24 hours. Then the sleep plan: the awake time between sleeps (learnt from the last week of sleeps, or the usual for the age), when the next sleep is due, how long a nap usually lasts, bedtime, and how many naps and hours of sleep are usual at this age. Below that, hours asleep each day for the week, when the sleeps fell on each of the last 7 days, today's sleeps (tap one to change it), a button to add a sleep that has already happened, and the sleep and safe sleep reads.
+What the sleep side works out, in one place: the sleep strip (awake time against the usual, or how long the nap has run, with the Sleep button), how much sleep today, naps so far, last night (from her bedtime to the morning wake-up) and its longest stretch, and the last 24 hours. Then the sleep plan: the awake time between sleeps (learnt from the last week of sleeps, or the usual for the age), when the next sleep is due, how long a nap usually lasts, bedtime, and how many naps and hours of sleep are usual at this age. Below that, hours asleep each day for the week, when the sleeps fell on each of the last 7 days, today's sleeps (tap one to change it), a button to add a sleep that has already happened, and the sleep and safe sleep reads.
 
 ### Leaps
 
