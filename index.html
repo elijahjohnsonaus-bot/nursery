@@ -1168,6 +1168,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     </div>
     <div class="row"><span class="lbl">Volume</span><input type="range" id="vol" min="0" max="100" step="1" aria-label="Volume"></div>
     <div class="row end"><span class="lbl" id="soundStatus"></span><button class="btn primary" id="playBtn">Play</button></div>
+    <p class="hint" id="soundWhere"></p>
     <p class="hint">Keep it quiet and as far from the cot as you can. A timer is gentler than playing all night. If you can&rsquo;t hear it, turn up the Echo&rsquo;s volume.</p>
   </div>
 </section>
@@ -1197,6 +1198,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       <div class="row"><span class="lbl">Logged as</span><input type="text" id="pipBy" placeholder="Nursery screen" autocomplete="off" aria-label="Name shown on entries logged here"><span class="muted">shown next to everything logged here</span></div>
       <div class="row"><span class="lbl">Logging</span><button class="chip" id="pipLog">Let this screen log feeds, nappies and sleep</button></div>
             <div class="row"><span class="lbl">Main page</span><button class="chip" data-main="baby">Baby</button><button class="chip" data-main="home">Home</button></div>
+            <div class="row"><span class="lbl">Sound plays on</span><button class="chip" data-speaker="yes">This screen</button><button class="chip" data-speaker="no">The nursery screen</button></div>
     </div>
 
     <div class="set">
@@ -1252,7 +1254,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
 (function () {
   'use strict';
 
-  var VERSION = '5 Dec 2026, v25';
+  var VERSION = '6 Dec 2026, v26';
 
   // ---------- small helpers ----------
   function $(id) { return document.getElementById(id); }
@@ -1900,7 +1902,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   function openPanel(node) {
     openOverlay = node;
     node.classList.add('open');
-    if (node === el.sounds) syncSounds();
+    if (node === el.sounds) { syncSounds(); sndGet(); }
     if (node === el.settings) { pip.dirty = false; sync.dirty = false; syncSettings(); syncSoon(0); phRefresh(); }
   }
   function closePanel() {
@@ -2161,15 +2163,19 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       master.gain.cancelScheduledValues(t);
       master.gain.setTargetAtTime(Math.max(0.0002, gainFor(v)), t, 0.15);
     };
-    api.setTimer = function (key) {
+    // Stop at an exact time (in this device's clock), or never when it is 0.
+    api.setEnd = function (at) {
       clearTimeout(stopTimer); stopTimer = null; api.endsAt = null;
-      if (!api.playing) return;
-      var ms = key === 'never' ? 0 : key === 'morning' ? nextMorning(new Date()) - Date.now() : (+key) * 60000;
-      if (ms > 0) {
-        api.endsAt = Date.now() + ms;
-        stopTimer = setTimeout(function () { api.stop(false); syncSounds(); render(); }, ms);
-      }
+      if (!api.playing || !at) return;
+      api.endsAt = at;
+      stopTimer = setTimeout(function () { api.stop(false); syncSounds(); render(); }, Math.max(0, at - Date.now()));
     };
+    api.setTimer = function (key) {
+      var ms = key === 'never' ? 0 : key === 'morning' ? nextMorning(new Date()) - Date.now() : (+key) * 60000;
+      api.setEnd(ms > 0 ? Date.now() + ms : 0);
+    };
+    api.running = function () { return !!ctx && ctx.state === 'running'; };
+    api.unlock = function () { context(); };
     api.stop = function (quick) {
       clearInterval(beatTimer); beatTimer = null; clearTimeout(stopTimer); stopTimer = null;
       api.playing = null; api.endsAt = null;
@@ -2185,12 +2191,33 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     return api;
   })();
 
+  // ---------- the sound remote ----------
+  // What should be playing lives on the server (/api/sound). Any screen can start or stop it, change the volume or
+  // set the timer; the nursery screen (the Echo) asks every few seconds and makes the sound. So a phone is a remote:
+  // it plays nothing itself unless it is set to (Settings, This screen).
+  var Snd = { st: null, skew: 0, age: null, pending: 0, drag: 0, blocked: false, err: false, vol: -1, volT: null, tick: 0 };
+  function isSpeaker() {
+    var v = load('nursery.speaker');
+    if (v === true || v === false) return v;
+    return load('nursery.byok') === true && settings.pip.by === 'Nursery screen';   // the screen that was told it is the nursery screen
+  }
+  function timerMs(key) { return key === 'never' ? 0 : key === 'morning' ? Math.max(0, nextMorning(new Date()) - Date.now()) : (+key || 60) * 60000; }
+  function sndHdr(json) { var h = {}; if (sync && sync.pass) h['x-nursery-pass'] = sync.pass; if (json) h['content-type'] = 'application/json'; return h; }
+  // What is wanted, with the stop time in this device's own clock.
+  function sndView() {
+    var st = Snd.st, d = settings.sound;
+    if (!st) return { playing: false, type: d.type, volume: d.volume, timer: d.timer, endsAt: 0 };
+    var end = st.endsAt ? st.endsAt - Snd.skew : 0;
+    return { playing: !!st.playing && !(end && Date.now() >= end - 1500), type: st.type, volume: st.volume, timer: st.timer, endsAt: end };
+  }
   function soundStatus(now) {
-    if (!Sound.playing) return '';
-    var name = SOUND_NAMES[Sound.playing];
-    if (!Sound.endsAt) return name;
-    var left = Sound.endsAt - now.getTime();
-    if (left > 90 * 60000) return name + ' until ' + clockText(new Date(Sound.endsAt));
+    var v = sndView();
+    if (!v.playing) return '';
+    if (Snd.blocked && isSpeaker()) return 'Tap here to start the sound';
+    var name = SOUND_NAMES[v.type];
+    if (!v.endsAt) return name;
+    var left = v.endsAt - now.getTime();
+    if (left > 90 * 60000) return name + ' until ' + clockText(new Date(v.endsAt));
     return name + ', ' + Math.max(1, Math.round(left / 60000)) + ' min left';
   }
   function renderPill(now) {
@@ -2198,32 +2225,92 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     show(el.pill, !!s);
     if (s) setText(el.pill, s);
   }
+  // On the nursery screen: make the sound the server asks for.
+  function sndApply() {
+    if (!isSpeaker() || !Snd.st) return;
+    var v = sndView();
+    if (!v.playing) { if (Sound.playing) Sound.stop(false); Snd.blocked = false; return; }
+    if (v.endsAt && v.endsAt - Date.now() < 3000) return;   // about to stop: don't start it again
+    if (Sound.playing !== v.type) {
+      Sound.play(v.type, v.volume, 'never'); Snd.vol = v.volume;
+      // A browser can refuse sound until someone taps the screen once. Say so rather than sit there silent.
+      setTimeout(function () { if (sndView().playing && Sound.playing && !Sound.running()) { Snd.blocked = true; renderPill(new Date()); syncSounds(); } }, 700);
+    } else if (Snd.vol !== v.volume) { Sound.setVolume(v.volume); Snd.vol = v.volume; }
+    if (Sound.playing && Math.abs((Sound.endsAt || 0) - v.endsAt) > 2500) Sound.setEnd(v.endsAt);
+  }
+  function sndTake(j) {
+    if (!j || !j.s) return;
+    Snd.st = j.s; Snd.skew = j.now - Date.now(); Snd.err = false;
+    Snd.age = typeof j.speakerAge === 'number' ? j.speakerAge : null;
+    sndApply(); syncSounds(); renderPill(new Date());
+  }
+  function sndGet() {
+    fetch('/api/sound' + (isSpeaker() ? '?speaker=1' : ''), { headers: sndHdr(false), cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (!j) { Snd.err = true; syncSounds(); return; }
+        if (!Snd.pending && Date.now() > Snd.drag) sndTake(j);   // not while a change is on its way or a finger is on the slider
+      }, function () { Snd.err = true; syncSounds(); });
+  }
+  // A change: show it at once, play it here if this is the nursery screen, and tell the server.
+  function sndSend(patch) {
+    var v = sndView(), st = { rev: Snd.st ? Snd.st.rev : 0, playing: v.playing, type: v.type, volume: v.volume, timer: v.timer, endsAt: v.endsAt ? v.endsAt + Snd.skew : 0 };
+    if (patch.play === true || patch.timer !== undefined) patch.ms = timerMs(patch.timer !== undefined ? patch.timer : v.timer);
+    patch.by = settings.pip.by || '';
+    if (patch.type !== undefined) st.type = patch.type;
+    if (patch.volume !== undefined) st.volume = patch.volume;
+    if (patch.timer !== undefined) st.timer = patch.timer;
+    if (patch.play === true) { st.playing = true; st.endsAt = patch.ms ? Date.now() + Snd.skew + patch.ms : 0; }
+    else if (patch.play === false) { st.playing = false; st.endsAt = 0; }
+    else if (patch.timer !== undefined && st.playing) st.endsAt = patch.ms ? Date.now() + Snd.skew + patch.ms : 0;
+    Snd.st = st; sndApply(); syncSounds(); renderPill(new Date());
+    Snd.pending++;
+    fetch('/api/sound', { method: 'POST', headers: sndHdr(true), body: JSON.stringify(patch), cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { Snd.pending--; if (!j) Snd.err = true; if (j && !Snd.pending) sndTake(j); else syncSounds(); },
+            function () { Snd.pending--; Snd.err = true; syncSounds(); });
+  }
   function syncSounds() {
-    var bs = el.sounds.querySelectorAll('[data-sound]');
-    for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', bs[i].getAttribute('data-sound') === (Sound.playing || settings.sound.type));
-    var ts = el.sounds.querySelectorAll('[data-timer]');
-    for (var j = 0; j < ts.length; j++) ts[j].classList.toggle('on', ts[j].getAttribute('data-timer') === settings.sound.timer);
-    el.vol.value = settings.sound.volume;
-    setText(el.playBtn, Sound.playing ? 'Stop' : 'Play');
-    setText(el.soundStatus, Sound.playing ? soundStatus(new Date()) : 'Not playing');
+    var v = sndView(), i, bs = el.sounds.querySelectorAll('[data-sound]'), ts = el.sounds.querySelectorAll('[data-timer]'), w = $('soundWhere'), t;
+    for (i = 0; i < bs.length; i++) bs[i].classList.toggle('on', bs[i].getAttribute('data-sound') === v.type);
+    for (i = 0; i < ts.length; i++) ts[i].classList.toggle('on', ts[i].getAttribute('data-timer') === v.timer);
+    if (Date.now() > Snd.drag) el.vol.value = v.volume;
+    setText(el.playBtn, v.playing ? 'Stop' : 'Play');
+    setText(el.soundStatus, v.playing ? soundStatus(new Date()) : 'Not playing');
+    if (isSpeaker()) t = Snd.blocked ? 'Tap the screen once to let it make sound.' : 'Plays on this screen. Phones can start, stop and change it.';
+    else if (Snd.err) t = 'Can’t reach the nursery server. Check the connection.';
+    else if (Snd.age === null) t = 'Plays on the nursery screen. It hasn’t checked in yet: on that screen, open Menu, Settings, This screen and set Sound plays on to This screen.';
+    else if (Snd.age > 60000) t = 'Plays on the nursery screen, which hasn’t checked in for a while. Check it’s on and the app is open.';
+    else t = 'Plays on the nursery screen.';
+    if (w) setText(w, t);
   }
   el.sounds.addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('button') : null;
     if (!b || b.hasAttribute('data-close')) return;
-    if (b.hasAttribute('data-sound')) {
-      settings.sound.type = b.getAttribute('data-sound');
-      Sound.play(settings.sound.type, settings.sound.volume, settings.sound.timer);
-    } else if (b.hasAttribute('data-timer')) {
-      settings.sound.timer = b.getAttribute('data-timer');
-      Sound.setTimer(settings.sound.timer);
-    } else if (b === el.playBtn) {
-      if (Sound.playing) Sound.stop(false);
-      else Sound.play(settings.sound.type, settings.sound.volume, settings.sound.timer);
-    }
-    saveSettings(); syncSounds(); renderPill(new Date());
+    if (b.hasAttribute('data-sound')) sndSend({ type: b.getAttribute('data-sound'), play: true });
+    else if (b.hasAttribute('data-timer')) sndSend({ timer: b.getAttribute('data-timer') });
+    else if (b === el.playBtn) sndSend({ play: !sndView().playing });
   });
-  el.vol.addEventListener('input', function () { settings.sound.volume = +el.vol.value; Sound.setVolume(settings.sound.volume); });
-  el.vol.addEventListener('change', saveSettings);
+  el.vol.addEventListener('input', function () {
+    var val = +el.vol.value;
+    Snd.drag = Date.now() + 1500;
+    if (Snd.st) Snd.st.volume = val; else settings.sound.volume = val;
+    sndApply();
+    clearTimeout(Snd.volT); Snd.volT = setTimeout(function () { sndSend({ volume: val }); }, 250);
+  });
+  el.vol.addEventListener('change', function () { clearTimeout(Snd.volT); Snd.drag = 0; sndSend({ volume: +el.vol.value }); });
+  // One tap on the nursery screen lets the browser play sound; after a restart that is all it takes.
+  function sndUnlock() { if (isSpeaker()) { Sound.unlock(); if (Snd.blocked) { Snd.blocked = false; renderPill(new Date()); syncSounds(); } } }
+  document.addEventListener('pointerdown', sndUnlock, true);
+  document.addEventListener('touchstart', sndUnlock, true);
+  // The nursery screen asks every 4 seconds; a phone every 16, or every 4 while the Sounds panel is open.
+  setInterval(function () {
+    if (document.hidden) return;
+    Snd.tick++;
+    if (isSpeaker() || openOverlay === el.sounds || !Snd.st || Snd.tick % 4 === 0) sndGet();
+  }, 4000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) sndGet(); });
+  sndGet();
 
   // ---------- settings panel ----------
   function syncSettings() {
@@ -2254,6 +2341,11 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     } else if (b.id === 'syncSave') { syncConnect(); return; }
     else if (b.id === 'syncOff') { syncDisconnect(); return; }
     else if (b.hasAttribute('data-main')) { save('nursery.main', b.getAttribute('data-main')); syncScreen(); return; }
+    else if (b.hasAttribute('data-speaker')) {
+      save('nursery.speaker', b.getAttribute('data-speaker') === 'yes');
+      if (!isSpeaker() && Sound.playing) Sound.stop(true);
+      Snd.blocked = false; syncScreen(); sndGet(); return;
+    }
     else if (b.id === 'pipLog') { settings.pip.log = settings.pip.log === false; }
     else if (b.id === 'placeFind') { findPlace(); return; }
     else if (b.hasAttribute('data-lat')) {
@@ -2793,6 +2885,8 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     $('pipLog').classList.toggle('on', settings.pip.log !== false);
     var m = mainPage() === P_HOME ? 'home' : 'baby', cs = document.querySelectorAll('[data-main]');
     for (var i = 0; i < cs.length; i++) cs[i].classList.toggle('on', cs[i].getAttribute('data-main') === m);
+    var ss = document.querySelectorAll('[data-speaker]');
+    for (var k = 0; k < ss.length; k++) ss[k].classList.toggle('on', (ss[k].getAttribute('data-speaker') === 'yes') === isSpeaker());
   }
   el.pipBy.addEventListener('input', function () { pip.dirty = true; });
   el.pipBy.addEventListener('change', function () {
@@ -5587,7 +5681,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
         if (!n) { toast('Type your name first', false); break; }
         settings.pip.by = n.slice(0, 40); save('nursery.byok', true); saveSettings(); Baby.html = ''; Baby.paint(); toast('Logging as ' + n, false);
         break;
-      case 'whoecho': save('nursery.byok', true); Baby.html = ''; Baby.paint(); break;
+      case 'whoecho': save('nursery.byok', true); save('nursery.speaker', true); sndGet(); Baby.html = ''; Baby.paint(); break;
       case 'guide-toggle': settings.pip.guide = settings.pip.guide === false; saveSettings(); Baby.html = ''; Baby.paint(); break;
       case 'gap': n = String(v || '').split(':'); gapStep(n[0], +n[1] || 0); Baby.html = ''; refresh(); Remind.soon(); break;
       case 'bed-clear': bSetShared('bed', ''); break;

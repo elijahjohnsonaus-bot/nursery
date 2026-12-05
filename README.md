@@ -10,7 +10,7 @@ An always-on screen for the nursery, built for an Amazon Echo Show 8 running Lin
 - **Camera**: its own page, the Owlet camera's picture on the Echo and on phones on the home Wi-Fi, through the video bridge running on the Echo (see Camera).
 - Sun, rain, air quality and tonight's temperatures.
 - A night look (dim amber) that switches on and off by itself. **Day look** or **Night look** in the menu changes it on that device until the next scheduled change (the morning or the evening), and it stays that way if the page reloads.
-- Sounds (white, pink and brown noise, shushing, waves, heartbeat) with timers.
+- Sounds (white, pink and brown noise, shushing, waves, heartbeat) with timers, played on the nursery screen and controlled from any phone.
 - The last feed, the next feed and side, nappies, awake time and the next sleep on the Home and nursery screens, and the week and the leap under the clock on Home.
 - Home: the family calendar, the photos, the weather and the baby at a glance, with the nursery screen one swipe away (see Pages).
 - The same settings on the Echo, a laptop and a phone (see Shared settings).
@@ -71,6 +71,14 @@ The sparkle button at the top of the Baby page opens **Ask**: type a question ab
 Setting it up: the Gemini key is never kept in this repo or in the page. Either add `GEMINI_API_KEY` as a secret on the Worker (Settings, Variables and secrets), or open Ask once and paste the key. A pasted key is kept in the Worker's private store, so every phone and the Echo can use it, and **Change key** in the sheet replaces it. A secret on the Worker wins over a pasted key. `GEMINI_MODEL` (optional) picks the model; the default is `gemini-flash-latest`, falling back to `gemini-2.5-flash`.
 
 Limits: 60 questions a day (it starts again overnight), so a leaked address can't run up a bill. Entries are sent to Google when you ask, and on a free key Google may use them to improve its products. Keep the address to yourselves, or lock the site with a passcode (below).
+
+### Sounds from your phone
+
+The sound is made on the nursery screen (the Echo), and any phone can run it. On a phone, Menu, Sounds starts and stops it, picks the sound, sets the volume and sets the timer (30 minutes, 1 or 2 hours, in the morning, or keep going). The panel and the pill on the phone show what is playing and how long is left, and say if the Echo hasn't checked in lately.
+
+How it works: what should be playing (sound, volume, stop time) is kept by the Worker (`/api/sound`). The nursery screen asks every 4 seconds and plays what it says, so a change from a phone reaches it within a few seconds. A phone asks every 16 seconds, or every 4 while the Sounds panel is open. A phone makes no sound itself.
+
+Which screen plays: the one told it is the nursery screen (the button on Today, "This is the nursery screen"), or whichever has Settings, This screen, Sound plays on set to This screen. Set it once on the Echo. If you want a phone, laptop or second Echo to play as well, set it the same way. If a browser refuses sound until someone touches it (for example after the Echo restarts), the pill on the Echo says "Tap here to start the sound"; one tap anywhere on the screen is enough.
 
 ### The guide
 
@@ -147,7 +155,7 @@ To run it on a laptop: `npm install`, then `npx wrangler dev`, and open `http://
 
 Every device that opens the address uses the same settings, so there is nothing to set up on each one. Type the due date on a phone and the Echo already has it.
 
-What is shared: the baby's name, birthday and due date, what leaps count from, girl or boy, the bedtime to aim for, the daily reminders, the time between feeds, the nappy targets and whether the 24 hour guide shows, the location, night start and end times, which TOG bags are listed and how often the slideshow changes photo. What stays on each device: sounds, "Logged as" (so each phone shows its own name), whether that screen can log, the main page, and which reminders that phone gets.
+What is shared: the baby's name, birthday and due date, what leaps count from, girl or boy, the bedtime to aim for, the daily reminders, the time between feeds, the nappy targets and whether the 24 hour guide shows, the location, night start and end times, which TOG bags are listed and how often the slideshow changes photo. What stays on each device: "Logged as" (so each phone shows its own name), whether that screen can log, the main page, and which reminders that phone gets.
 
 How it behaves:
 
@@ -242,6 +250,7 @@ A pod that does not ask for requests still works. Check now then shows its next 
 - `server/calendar.js` and `server/ical.js`: the family calendar (`/api/calendar`).
 - `server/photos.js`: the family photos and the photos on firsts (`/api/photos`).
 - `server/room.js`: the sensor pod's reading (`/api/room`).
+- `server/sound.js`: the sound remote, what should be playing on the nursery screen (`/api/sound`).
 - `server/ask.js`: Ask, which sends a question and the entries snapshot to Gemini (`/api/ask`).
 - `server/push.js` and `server/webpush.js`: the reminders (`/api/push`), and sending them with Web Push.
 - `server/store.js` and `server/blobs.js`: the Durable Object storage everything above uses, and its alarm for reminders.
