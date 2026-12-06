@@ -127,7 +127,7 @@ A website can't make a Home Screen widget by itself, so the widget is a small sc
 - the last feed (or "feeding now"), and when the next one is due (red once it is overdue);
 - sleep, said the way the app's sleep strip says it: asleep or settling and for how long, or awake for how long with the next sleep (red "Ready for sleep" once she is past her usual awake time), and at night the widget goes dark and amber like the app;
 - the last nappy and today's wet and dirty count;
-- the room temperature (only while the pod's reading is fresh) and the freezer stash total.
+- the room temperature (only while the pod's reading is fresh).
 
 The times are worked out each time the widget refreshes (they don't tick on their own). The script asks iOS for a refresh every minute (`REFRESH_MINUTES` at the top), but iOS decides how often it really happens, usually every few minutes.
 
