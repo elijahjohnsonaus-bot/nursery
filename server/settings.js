@@ -50,6 +50,15 @@ export const RULES = {
   // Daily care reminders, such as vitamin D at 9 am: up to 8 of { name, at }.
   'pip.daily': (v) => Array.isArray(v) && v.length <= 8 &&
     v.every((r) => r && typeof r === 'object' && isStr(r.name, 40) && r.name.trim() && typeof r.at === 'string' && HHMM.test(r.at)),
+  // The freezer stash: up to 60 batches of { ml in each bag, n bags, d the day they were frozen }, and how it is worked out
+  // (where it is stored, mL used and added a day when set by hand or null, and the days of milk to aim for).
+  'pip.stash': (v) => Array.isArray(v) && v.length <= 60 &&
+    v.every((b) => b && typeof b === 'object' && Number.isInteger(b.ml) && b.ml >= 10 && b.ml <= 500 &&
+      Number.isInteger(b.n) && b.n >= 1 && b.n <= 99 && typeof b.d === 'string' && DATE.test(b.d)),
+  'pip.stashPlan': (v) => !!v && typeof v === 'object' && !Array.isArray(v) && ['deep', 'fridge', 'box'].includes(v.store) &&
+    (v.use === null || (Number.isInteger(v.use) && v.use >= 0 && v.use <= 3000)) &&
+    (v.add === null || (Number.isInteger(v.add) && v.add >= 0 && v.add <= 3000)) &&
+    Number.isInteger(v.goal) && v.goal >= 1 && v.goal <= 60,
 };
 
 const blobKey = (k) => 'k/' + k;

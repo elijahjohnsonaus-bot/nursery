@@ -559,6 +559,19 @@ body.night .b-mood.on{box-shadow:inset 0 0 0 1px var(--ink)}
 .b-leap .b-lh em{background:var(--sf)}
 .b-leap.calm{background:var(--sf); box-shadow:var(--shadow)}
 .b-leap.calm .b-lh em{background:var(--lav-t)}
+/* Freezer stash: the card on Today and the calculator sheet */
+.b-stash{background:var(--sky-t); box-shadow:none}
+.b-stash .b-lh em{background:var(--sf); color:var(--sky)}
+.b-stats.s2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.b-step.sm{margin:.1em 0 .4em; gap:.6em}
+.b-step.sm .b-sq{width:2.8em; height:2.8em; font-size:1.05em}
+.b-step.sm .b-val{font-size:1.7em}
+.b-sl{list-style:none; margin:0 0 .6em; padding:0}
+.b-sl li{display:flex; align-items:center; gap:.5em; padding:.6em 0; border-top:1px solid var(--hair)}
+.b-sl li:first-child{border-top:0}
+.b-sl li.past small, .b-sl li.late small, .b-sl li.soon small{color:var(--rose); font-weight:600}
+.b-sm{flex:none; padding:.4em .8em; min-height:2.4em; border:0; border-radius:999px; background:var(--sf2); color:var(--ink); font-weight:600; font-size:.85em; box-shadow:inset 0 0 0 1px var(--hair)}
+.b-sm.d{background:var(--rose-t); color:var(--rose); box-shadow:none}
 body.night .b-leap{box-shadow:inset 0 0 0 1px var(--hair)}
 .b-leap.storm, body.night .b-leap.storm{box-shadow:inset 0 0 0 2px var(--lav)}
 .b-lt{position:relative; height:.45em; border-radius:999px; background:rgba(116,89,180,.18); margin:.85em 0 .3em !important; overflow:hidden}
@@ -1254,7 +1267,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
 (function () {
   'use strict';
 
-  var VERSION = '6 Dec 2026, v29';
+  var VERSION = '6 Dec 2026, v30';
 
   // ---------- small helpers ----------
   function $(id) { return document.getElementById(id); }
@@ -1301,7 +1314,8 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     // auto, log and by, which stay on each device. due and basis decide what leaps, the weekly guide, sleep and growth
     // count from; sex picks the WHO growth chart; bed is a bedtime to aim for; daily is the daily care reminders.
     pip: { dob: '', due: '', basis: 'due', sex: '', auto: false, log: true, by: 'Nursery screen', baby: '', wet: 6, dirty: 2, guide: true,
-      gapDay: 180, bed: '', daily: [] }   // next feed: minutes between feeds, day and night
+      gapDay: 180, bed: '', daily: [],   // next feed: minutes between feeds, day and night
+      stash: [], stashPlan: { store: 'deep', use: null, add: null, goal: 7 } }   // freezer stash: the bags, and how it is worked out
   };
   function withDefaults(s) {
     var out = JSON.parse(JSON.stringify(DEFAULTS));
@@ -2902,7 +2916,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   // the passcode once. Sounds and the "Logged as" name stay on each device. Each setting carries the
   // time the server last saw it change, so two devices changing different settings never overwrite each other.
   var SYNC_KEYS = ['place', 'nightFrom', 'nightTo', 'bags', 'slideSecs', 'pip.dob', 'pip.due', 'pip.basis', 'pip.sex', 'pip.baby', 'pip.wet', 'pip.dirty', 'pip.guide',
-    'pip.gapDay', 'pip.bed', 'pip.daily'];
+    'pip.gapDay', 'pip.bed', 'pip.daily', 'pip.stash', 'pip.stashPlan'];
   var HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
   var BAG_KEYS = ['0.2', '1.0', '2.5', '3.5'];
   function okStr(v, n) { return typeof v === 'string' && v.length <= n; }
@@ -2931,6 +2945,18 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     'pip.dirty': function (v) { return typeof v === 'number' && v % 1 === 0 && v >= 0 && v <= 20; },
     'pip.guide': function (v) { return typeof v === 'boolean'; },
     'pip.gapDay': function (v) { return typeof v === 'number' && v % 1 === 0 && v >= 30 && v <= 720; },
+    // The freezer stash: up to 60 batches of { ml in each bag, n bags, d the day they were frozen }, and how it is worked out.
+    'pip.stash': function (v) {
+      return Array.isArray(v) && v.length <= 60 && v.every(function (b) {
+        return !!b && typeof b === 'object' && typeof b.ml === 'number' && b.ml % 1 === 0 && b.ml >= 10 && b.ml <= 500 &&
+          typeof b.n === 'number' && b.n % 1 === 0 && b.n >= 1 && b.n <= 99 && typeof b.d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(b.d);
+      });
+    },
+    'pip.stashPlan': function (v) {
+      function opt(x) { return x === null || (typeof x === 'number' && x % 1 === 0 && x >= 0 && x <= 3000); }
+      return !!v && typeof v === 'object' && !Array.isArray(v) && ['deep', 'fridge', 'box'].indexOf(v.store) >= 0 && opt(v.use) && opt(v.add) &&
+        typeof v.goal === 'number' && v.goal % 1 === 0 && v.goal >= 1 && v.goal <= 60;
+    },
   };
   function skGet(k) { return k.indexOf('pip.') === 0 ? settings.pip[k.slice(4)] : settings[k]; }
   function skSet(k, v) { if (k.indexOf('pip.') === 0) settings.pip[k.slice(4)] = v; else settings[k] = v; }
@@ -2991,6 +3017,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     if (flags.nightFrom || flags.nightTo) setOverride(null);
     if (flags.pip) { Baby.html = ''; Remind.soon(); }
     saveSettings(); syncSettings(); render(); Baby.paint();
+    if (flags['pip.stash'] || flags['pip.stashPlan']) bStPaint();   // the stash sheet, if it is open, shows what another phone just changed
   }
 
   // One round trip: send what changed here (if anything) and take in what changed elsewhere.
@@ -3798,7 +3825,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   var MOODS = [['happy', 'Happy'], ['calm', 'Calm'], ['fussy', 'Fussy'], ['crying', 'Crying']];
   var TABS = [['today', 'Today'], ['sleep', 'Sleep'], ['leaps', 'Leaps'], ['health', 'Health'], ['history', 'History'], ['settings', 'Settings']];
   var Baby = { tab: 'today', hist: 'day', grow: 'w', day: Date.now(), html: '', hero: '', sleepHtml: '', stale: true, sheet: false, bt: null, confirm: '', confirmTimer: null,
-    minute: 0, press: false, late: false, pressTimer: 0, imp: { busy: false, rmsg: '' }, more: false };
+    minute: 0, press: false, late: false, pressTimer: 0, imp: { busy: false, rmsg: '' }, more: false, st: null };
   var bEl = { body: $('bBody'), av: $('bAv'), name: $('bName'), age: $('bAge'), pill: $('bPill'), pillT: $('bPillT'), scrim: $('bScrim'), sheet: $('bSheet'), sheetBody: $('bSheetBody'), tabs: $('bTabs') };
   bEl.tabs.innerHTML = TABS.map(function (t) {
     return '<button class="b-tab" data-b="tab" data-v="' + t[0] + '"' + (t[0] === 'today' ? ' aria-current="page"' : '') + '>' +
@@ -4643,7 +4670,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     var today = bOn(now).filter(function (e) { return e.type !== 'play'; });
     return bAskHtml() + bSetupHtml() + '<div class="b-today"><div class="b-l"><div class="b-hero" id="bHero"></div>' + bRunHtml() + '<div id="bSleep"></div>' + bActsHtml() + bMoodHtml() +
       '<button class="b-cry" data-b="cry">' + bIcon('cry') + '<span>' + bEsc(say('Crying? See what to check')) + '</span>' + bChev() + '</button></div>' +
-      '<div class="b-r">' + bLeapCard() + bVaxCard() + bPlayHtml(playToday(a.days)) + bCheerHtml() +
+      '<div class="b-r">' + bLeapCard() + bVaxCard() + bStashCard() + bPlayHtml(playToday(a.days)) + bCheerHtml() +
       '<div class="b-sh"><h2>Last 24 hours</h2><span>' + bEsc(extra.join(', ')) + '</span></div>' +
       '<div class="b-counts"><div class="b-count"><b>' + c.feeds + '</b><span>feeds</span></div>' +
       '<div class="b-count' + cls(c.wet, wt) + '"><b>' + c.wet + '</b><span>wet</span></div>' +
@@ -5016,7 +5043,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     bEl.scrim.classList.add('open'); bEl.sheet.classList.add('open'); bEl.sheet.scrollTop = 0;
   }
   function bCloseSheet() {
-    Baby.sheet = false; Baby.bt = null; Baby.confirm = ''; document.body.classList.remove('b-sheet-on');
+    Baby.sheet = false; Baby.bt = null; Baby.st = null; Baby.confirm = ''; document.body.classList.remove('b-sheet-on');
     bEl.scrim.classList.remove('open'); bEl.sheet.classList.remove('open');
     document.documentElement.style.setProperty('--kb', '0px');
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
@@ -5076,6 +5103,198 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       '<div class="b-field"><label for="bpR">Right (mL)</label><input class="b-in" id="bpR" type="number" inputmode="numeric" min="0" max="500" value="' + (e.rightMl || '') + '"></div></div>' +
       '<div class="b-row"><button class="b-btn g" data-b="pump-skip">Skip</button><button class="b-btn p" data-b="pump-save">Save</button></div>');
   }
+  // ---------- the freezer stash ----------
+  // What is in the freezer, how long it lasts, and when each batch should be used by. Shared by every screen as
+  // pip.stash (batches of { ml in each bag, n bags, d the day they were frozen }, oldest first) and pip.stashPlan
+  // ({ store: where it is kept, use and add: mL used and mL added a day when set by hand (null means worked out
+  // from the log), goal: days of milk to aim for }). Storage times follow the Australian Breastfeeding Association
+  // and the NHMRC guidelines: 6 to 12 months in a deep freezer (counted as 6 here), 3 months in the freezer of a
+  // fridge with its own door, 2 weeks in a freezer box inside the fridge.
+  var STASH_STORES = [['deep', 'Deep freezer', '6 months'], ['fridge', 'Fridge freezer', '3 months'], ['box', 'Box in the fridge', '2 weeks']];
+  var STASH_NOTE = 'Use by dates follow the Australian Breastfeeding Association and NHMRC storage times (a deep freezer is counted as 6 months, though they allow 6 to 12). Never refreeze milk once it has thawed. General information only, so check with your midwife or child and family health nurse.';
+  function stashList() { var l = settings.pip.stash; return Array.isArray(l) ? l : []; }
+  function stashPlan() {
+    var p = settings.pip.stashPlan || {};
+    return { store: ['deep', 'fridge', 'box'].indexOf(p.store) >= 0 ? p.store : 'deep', use: typeof p.use === 'number' ? p.use : null,
+      add: typeof p.add === 'number' ? p.add : null, goal: p.goal >= 1 && p.goal <= 60 ? Math.round(p.goal) : 7 };
+  }
+  function stashYmd(s) { return new Date(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10), 12).getTime(); }
+  function stashUseBy(from, store) {
+    var d = new Date(from);
+    if (store === 'box') d.setDate(d.getDate() + 14); else d.setMonth(d.getMonth() + (store === 'fridge' ? 3 : 6));
+    return d.getTime();
+  }
+  function stashMl(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function stashDays(d) { var r = d >= 10 ? Math.round(d) : Math.round(d * 10) / 10; return r + (r === 1 ? ' day' : ' days'); }
+  function stashShort(ms) { return new Date(ms).getFullYear() === new Date().getFullYear() ? bShortDate(ms) : bDate(ms); }
+  function stashWhen(ms, now) { var x = new Date(ms); return ms - now > 60 * DAY ? stashShort(ms) : DAYS[x.getDay()] + ' ' + x.getDate() + ' ' + MONTHS[x.getMonth()]; }
+  // What the log says about the last 7 days (or fewer, if logging started later): expressed milk drunk from bottles and
+  // milk pumped, each as mL a day, and the usual bottle size.
+  function stashLogged(now) {
+    var from = now - 7 * DAY, l = pipList(), first = now, used = 0, nb = 0, pumped = 0, i, e, days;
+    for (i = 0; i < l.length; i++) {
+      e = l[i];
+      if (e.start < from) break;   // newest first
+      if (e.start < first) first = e.start;
+      if (e.type === 'bottle' && !e.running && e.ml > 0 && e.kind !== 'formula') { used += e.ml; nb++; }
+      else if (e.type === 'pump' && !e.running) pumped += (e.leftMl || 0) + (e.rightMl || 0);
+    }
+    days = clamp(Math.ceil((now - first) / DAY), 1, 7);
+    return { use: Math.round(used / days), add: Math.round(pumped / days), size: nb ? Math.round(used / nb) : 0, days: days };
+  }
+  // Everything the card and the sheet show: totals, how long it lasts with and without pumping, the goal, and a use by
+  // status for each batch ('past' its date, 'soon' to pass it, or 'late': at this pace its turn comes after its date).
+  function stashCalc(now) {
+    var list = stashList(), plan = stashPlan(), lg = stashLogged(now), total = 0, bags = 0, i, c, order = 0;
+    for (i = 0; i < list.length; i++) { total += list[i].ml * list[i].n; bags += list[i].n; }
+    c = { list: list, plan: plan, lg: lg, total: total, bags: bags, useAuto: plan.use === null, addAuto: plan.add === null };
+    c.use = c.useAuto ? lg.use : plan.use;
+    c.add = c.addAuto ? lg.add : plan.add;
+    c.net = c.add - c.use;
+    c.days = c.use > 0 ? total / c.use : null;
+    c.out = c.days === null ? null : now + c.days * DAY;
+    c.size = lg.size;
+    c.bagMl = list.length ? list[list.length - 1].ml : 90;
+    c.need = c.use > 0 ? Math.max(0, plan.goal * c.use - total) : 0;
+    c.goalDays = c.need > 0 && c.net > 0 ? c.need / c.net : null;
+    c.netDays = c.use > 0 && c.add > 0 && c.net < 0 ? total / -c.net : null;
+    c.bad = 0;
+    c.rows = list.map(function (b) {
+      var by = stashUseBy(stashYmd(b.d), plan.store), start = c.use > 0 ? now + order / c.use * DAY : null, flag = '';
+      order += b.ml * b.n;
+      if (now > by + 12 * HOUR) flag = 'past';
+      else if (start !== null && start > by + 12 * HOUR) flag = 'late';
+      else if (by - now < (plan.store === 'box' ? 3 : 14) * DAY) flag = 'soon';
+      if (flag) c.bad++;
+      return { b: b, by: by, flag: flag };
+    });
+    return c;
+  }
+  // The card on Today: a quick look, and a tap opens the calculator.
+  function bStashCard() {
+    var now = Date.now(), c = stashCalc(now), chip = '', line, soft;
+    if (!c.list.length) { line = 'Add what is in the freezer to see how many days of milk it covers.'; soft = 'Tap to set it up.'; }
+    else {
+      if (c.days !== null) chip = '<em>' + stashDays(c.days) + '</em>';
+      line = stashMl(c.total) + ' mL in ' + c.bags + (c.bags === 1 ? ' bag' : ' bags');
+      soft = c.days !== null ? 'Lasts until ' + stashWhen(c.out, now) + ' at ' + c.use + ' mL a day.' : 'Set how much is used a day to see how long it lasts.';
+      if (c.bad) soft += ' ' + c.bad + (c.bad === 1 ? ' batch needs' : ' batches need') + ' a look.';
+    }
+    return '<button class="b-card b-stash" data-b="stash"><span class="b-lh"><b>Freezer stash</b>' + chip + '</span><span>' + bEsc(line) + '</span><span class="b-soft">' + bEsc(soft) + '</span></button>';
+  }
+  function bStashSumHtml(c, now) {
+    var h, goal = c.plan.goal, left;
+    if (!c.list.length) return '<p class="b-hint">Nothing in the freezer yet. Add the bags below and this works out how long they last.</p>';
+    h = '<div class="b-stats s2"><div class="b-stat"><b>' + stashMl(c.total) + ' mL</b><span>in ' + c.bags + (c.bags === 1 ? ' bag' : ' bags') + '</span></div>';
+    h += c.days !== null ? '<div class="b-stat"><b>' + stashDays(c.days) + '</b><span>until ' + stashWhen(c.out, now) + ', at ' + c.use + ' mL a day</span></div>'
+      : '<div class="b-stat"><b>–</b><span>Set the milk used a day below</span></div>';
+    if (c.size > 0) h += '<div class="b-stat"><b>' + Math.floor(c.total / c.size) + ' bottles</b><span>of about ' + c.size + ' mL each</span></div>';
+    if (c.use > 0 && c.add > 0) {
+      h += c.net >= 0 ? '<div class="b-stat"><b>+' + c.net + ' mL</b><span>a day with pumping, so it keeps growing</span></div>'
+        : '<div class="b-stat"><b>' + stashDays(c.netDays) + '</b><span>with pumping added, until ' + stashWhen(now + c.netDays * DAY, now) + '</span></div>';
+    }
+    h += '</div>';
+    if (c.use > 0) {
+      if (c.need <= 0) h += '<p class="b-soft">That covers your goal of ' + goal + (goal === 1 ? ' day' : ' days') + '.</p>';
+      else {
+        left = 'For ' + goal + (goal === 1 ? ' day' : ' days') + ' you need ' + stashMl(goal * c.use) + ' mL. Pump ' + stashMl(c.need) + ' mL more, about ' + Math.ceil(c.need / c.bagMl) + ' bags of ' + c.bagMl + ' mL.';
+        if (c.goalDays !== null) left += ' At your pumping rate that takes about ' + stashDays(c.goalDays) + '.';
+        else if (c.add > 0) left += ' Pumping adds less than is used, so it will not get there at this rate.';
+        h += '<p class="b-soft">' + bEsc(left) + '</p>';
+      }
+    }
+    h += '<div class="b-sh"><h2>In the freezer</h2><span>Oldest first</span></div><ul class="b-sl">' + c.rows.map(function (r, i) {
+      var b = r.b, note = r.flag === 'past' ? ' · Past its use by date' : r.flag === 'late' ? ' · May pass its date before its turn' : r.flag === 'soon' ? ' · Use soon' : '';
+      return '<li class="' + r.flag + '"><span class="b-tb"><b>' + b.n + (b.n === 1 ? ' bag' : ' bags') + ' of ' + b.ml + ' mL</b><small>Frozen ' + stashShort(stashYmd(b.d)) + ' · use by ' + stashShort(r.by) + bEsc(note) + '</small></span>' +
+        '<button class="b-sm" data-b="st-used" data-v="' + i + '">Used one</button>' +
+        '<button class="b-sm d" data-b="st-del" data-v="' + i + '">' + (Baby.st && Baby.st.del === i ? 'Tap to remove' : 'Remove') + '</button></li>';
+    }).join('') + '</ul>';
+    return h;
+  }
+  function bStStep(label, key, d, val, unit, cap) {
+    return '<div class="b-field"><label>' + label + '</label><div class="b-step sm"><button class="b-sq" data-b="st-step" data-v="' + key + ':-' + d + '" aria-label="Less">&minus;</button>' +
+      '<div class="b-val">' + val + '<em>' + unit + '</em></div><button class="b-sq" data-b="st-step" data-v="' + key + ':' + d + '" aria-label="More">+</button></div>' + (cap ? '<p class="b-hint">' + cap + '</p>' : '') + '</div>';
+  }
+  function bStashPlanHtml(c) {
+    var lg = c.lg, dd = lg.days + (lg.days === 1 ? ' day' : ' days'), store = c.plan.store, t = '';
+    STASH_STORES.forEach(function (s) { if (s[0] === store) t = s[2]; });
+    return '<div class="b-sh"><h2>Working it out</h2></div>' +
+      bStStep('Milk used a day', 'use', 10, c.use, 'mL', c.useAuto
+        ? (lg.use > 0 ? 'Worked out from the expressed milk in bottles over the last ' + dd + '. Tap + or − to set your own.' : 'No expressed bottles logged yet, so set this by hand.')
+        : 'Set by hand. <button class="b-sm" data-b="st-auto" data-v="use">Use the logged amount</button>') +
+      bStStep('Added to the freezer a day', 'add', 10, c.add, 'mL', c.addAuto
+        ? (lg.add > 0 ? 'Worked out from the pumping logged over the last ' + dd + ', counting all of it as going in. Tap + or − to set your own.' : 'No pumping logged yet. Set this by hand if the freezer is still growing.')
+        : 'Set by hand. <button class="b-sm" data-b="st-auto" data-v="add">Use the logged amount</button>') +
+      bStStep('Days of milk to aim for', 'goal', 1, c.plan.goal, c.plan.goal === 1 ? 'day' : 'days', '') +
+      '<div class="b-field"><label>Where it is stored</label><div class="b-chips">' + STASH_STORES.map(function (s) {
+        return '<button class="b-chip" data-b="st-store" data-v="' + s[0] + '" aria-pressed="' + (s[0] === store) + '">' + s[1] + '</button>';
+      }).join('') + '</div><p class="b-hint">Use by is ' + t + ' after the day it was frozen.</p></div>';
+  }
+  function bStPaint() {
+    var st = Baby.st, now, c;
+    if (!st || !$('bStSum')) return;
+    now = Date.now(); c = stashCalc(now);
+    $('bStSum').innerHTML = bStashSumHtml(c, now);
+    $('bStPlan').innerHTML = bStashPlanHtml(c);
+    $('bStMl').innerHTML = st.ml + '<em>mL</em>';
+    $('bStN').innerHTML = st.n + '<em>' + (st.n === 1 ? 'bag' : 'bags') + '</em>';
+  }
+  function bStashSheet() {
+    var list = stashList(), today = bYmd(Date.now());
+    Baby.st = { ml: list.length ? list[list.length - 1].ml : 90, n: 1, del: -1 };
+    bOpenSheet('<h3>Freezer stash</h3><div id="bStSum"></div><div id="bStPlan"></div><div class="b-sh"><h2>Add bags</h2></div>' +
+      '<div class="b-field"><label>Size of each bag</label><div class="b-step sm"><button class="b-sq" data-b="st-step" data-v="ml:-10" aria-label="Less">&minus;</button><div class="b-val" id="bStMl"></div>' +
+      '<button class="b-sq" data-b="st-step" data-v="ml:10" aria-label="More">+</button></div></div>' +
+      '<div class="b-field"><label>How many bags</label><div class="b-step sm"><button class="b-sq" data-b="st-step" data-v="n:-1" aria-label="Less">&minus;</button><div class="b-val" id="bStN"></div>' +
+      '<button class="b-sq" data-b="st-step" data-v="n:1" aria-label="More">+</button></div></div>' +
+      '<div class="b-field"><label for="bStD">Day they went in the freezer</label><input class="b-in" id="bStD" type="date" value="' + today + '" max="' + today + '"></div>' +
+      '<div class="b-stack"><button class="b-btn p" data-b="st-add">Add to the freezer</button></div>' +
+      '<p class="b-note">' + bEsc(STASH_NOTE) + '</p><div class="b-row"><button class="b-btn g" data-b="cancel">Done</button></div>');
+    bStPaint();
+  }
+  function stashSave(list) { settings.pip.stash = list; saveSettings(); Baby.html = ''; Baby.paint(); bStPaint(); }
+  function stashSavePlan(plan) { settings.pip.stashPlan = plan; saveSettings(); Baby.html = ''; Baby.paint(); bStPaint(); }
+  function bStashStep(v) {
+    var st = Baby.st, p = String(v || '').split(':'), k = p[0], d = +p[1] || 0, c, plan;
+    if (!st) return;
+    if (k === 'ml') { st.ml = clamp(st.ml + d, 10, 500); bStPaint(); return; }
+    if (k === 'n') { st.n = clamp(st.n + d, 1, 40); bStPaint(); return; }
+    c = stashCalc(Date.now()); plan = stashPlan(); st.del = -1;
+    if (k === 'use') plan.use = clamp(Math.round((c.use + d) / 10) * 10, 0, 3000);
+    else if (k === 'add') plan.add = clamp(Math.round((c.add + d) / 10) * 10, 0, 3000);
+    else if (k === 'goal') plan.goal = clamp(plan.goal + d, 1, 60);
+    else return;
+    stashSavePlan(plan);
+  }
+  function bStashAdd() {
+    var st = Baby.st, d = $('bStD') ? $('bStD').value : '', today = bYmd(Date.now()), list, hit = -1, i;
+    if (!st) return;
+    if (!okYmd(d) || d > today) d = today;
+    list = stashList().slice();
+    for (i = 0; i < list.length; i++) if (list[i].ml === st.ml && list[i].d === d) hit = i;
+    if (hit < 0 && list.length >= 60) { toast('The list is full. Remove or use up some batches first', false); return; }
+    if (hit >= 0) list[hit] = { ml: st.ml, n: Math.min(99, list[hit].n + st.n), d: d };
+    else list.push({ ml: st.ml, n: st.n, d: d });
+    list.sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : a.ml - b.ml; });
+    st.del = -1; stashSave(list);
+    toast('Added ' + st.n + (st.n === 1 ? ' bag' : ' bags') + ' of ' + st.ml + ' mL', false);
+  }
+  function bStashUsed(i) {
+    var list = stashList().slice(), b = list[i];
+    if (!Baby.st || !b) return;
+    if (b.n <= 1) list.splice(i, 1); else list[i] = { ml: b.ml, n: b.n - 1, d: b.d };
+    Baby.st.del = -1; stashSave(list);
+    toast('One bag used', false);
+  }
+  // Removing a whole batch takes two taps, so a stray touch doesn't wipe it.
+  function bStashDel(i) {
+    var st = Baby.st, list = stashList().slice();
+    if (!st || !list[i]) return;
+    if (st.del !== i) { st.del = i; bStPaint(); return; }
+    list.splice(i, 1); st.del = -1; stashSave(list);
+    toast('Batch removed', false);
+  }
+
   function bMoreSheet(when) {
     Baby.bt = { when: when || 0 };
     var opts = [['mood', 'Mood'], ['temp', 'Temperature'], ['growth', 'Weight, length or head'], ['med', 'Medicine or vitamins'], ['first', 'A first'], ['vaxpick', 'Vaccination'], ['note', 'Note']];
@@ -5769,6 +5988,13 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       case 'first-view': bFirstView(v); break;
       case 'card': bShareCard(); break;
       // sheets
+      case 'stash': bStashSheet(); break;
+      case 'st-step': bStashStep(v); break;
+      case 'st-store': if (Baby.st && ['deep', 'fridge', 'box'].indexOf(v) >= 0) { var sp = stashPlan(); sp.store = v; Baby.st.del = -1; stashSavePlan(sp); } break;
+      case 'st-auto': if (Baby.st && (v === 'use' || v === 'add')) { var ap = stashPlan(); ap[v] = null; stashSavePlan(ap); } break;
+      case 'st-add': bStashAdd(); break;
+      case 'st-used': bStashUsed(+v); break;
+      case 'st-del': bStashDel(+v); break;
       case 'cancel': bCloseSheet(); break;
       case 'ml': if (bt) { bt.ml = clamp(bt.ml + (+v), 0, 400); bBottlePaint(); } break;
       case 'kind': if (bt) { bt.kind = v; bBottlePaint(); } break;
