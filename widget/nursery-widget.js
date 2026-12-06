@@ -1,7 +1,8 @@
 // Nursery widget for Scriptable (iPhone).
 //
-// Shows the last feed, when the next one is due, sleep, nappies, the room temperature and the freezer stash on the
-// Home Screen or Lock Screen. It only reads, from your own nursery site's /api/glance. Tap the widget to open the app.
+// Shows the time since the last feed (counting up by itself), when the next one is due, sleep, nappies, the room
+// temperature and the freezer stash. It only reads, from your own nursery site's /api/glance. Tap the widget to open the app.
+// The running times tick on their own. New feeds and nappies show up when iOS next refreshes the widget (every 15 minutes or so).
 //
 // Setup: install Scriptable (free, App Store), make a new script, paste all of this in and name it "Nursery".
 // Add a Scriptable widget to the Home Screen (small or medium), long-press it, Edit Widget, and pick the "Nursery"
@@ -9,8 +10,7 @@
 
 const SITE = 'https://nursery.elijahjohnsonaus.workers.dev';   // your nursery site's address, with no slash on the end
 const PASSCODE = '';                                           // only if the site is locked
-const OPEN_URL = 'webapp://';                                    // what tapping the widget opens: your Home Screen web app (iOS 16.4 and later).
-                                                               // If it opens the wrong app or nothing, use SITE + '/#baby' instead, which opens Safari.
+const OPEN_URL = SITE + '/#baby';                              // what tapping the widget opens (this opens Safari; iOS can't open a Home Screen web app from a widget)
 
 const MIN = 60 * 1000;
 const bg = Color.dynamic(new Color('#F2F3F0'), new Color('#17140F'));
@@ -39,46 +39,56 @@ async function getData() {
   }
 }
 
-function dur(ms) {
-  const m = Math.max(0, Math.round(ms / MIN));
-  if (m < 1) return 'under 1m';
-  if (m < 60) return m + 'm';
-  const h = Math.floor(m / 60), r = m % 60;
-  if (h < 24) return h + 'h' + (r ? ' ' + r + 'm' : '');
-  return Math.floor(h / 24) + 'd';
-}
-const ago = (ms) => (ms < MIN ? 'just now' : dur(ms) + ' ago');
 function clock(ms) { const f = new DateFormatter(); f.useShortTimeStyle(); return f.string(new Date(ms)); }
 
+function fontFor(size, weight) {
+  return weight === 'bold' ? Font.boldRoundedSystemFont(size) : weight === 'semi' ? Font.semiboldSystemFont(size) : Font.systemFont(size);
+}
 function text(parent, s, size, color, weight) {
   const t = parent.addText(String(s));
-  t.font = weight === 'bold' ? Font.boldRoundedSystemFont(size) : weight === 'semi' ? Font.semiboldSystemFont(size) : Font.systemFont(size);
+  t.font = fontFor(size, weight);
   t.textColor = color;
   t.lineLimit = 1;
   t.minimumScaleFactor = 0.7;
   return t;
 }
+// A timer that counts up from a moment in the past, by itself, without the widget being refreshed.
+function live(parent, ms, size, color, weight) {
+  const t = parent.addDate(new Date(ms));
+  t.applyTimerStyle();
+  t.font = fontFor(size, weight);
+  t.textColor = color;
+  t.lineLimit = 1;
+  t.minimumScaleFactor = 0.7;
+  return t;
+}
+// A label and a value. The value is text, or { since: ms } for a timer that counts up by itself.
 function row(parent, label, value, color) {
   const s = parent.addStack();
   s.layoutHorizontally();
   s.centerAlignContent();
   text(s, label, 11, soft);
   s.addSpacer();
-  text(s, value, 12, color || ink, 'semi');
+  if (typeof value === 'object') live(s, value.since, 12, color || ink, 'semi');
+  else text(s, value, 12, color || ink, 'semi');
   parent.addSpacer(3);
 }
 
 function feedColumn(col, d, now, small) {
   const f = d.feed;
   if (!f) { text(col, 'No feeds yet', 16, ink, 'bold'); return; }
-  text(col, f.running ? 'FEEDING NOW' : 'LAST FEED', 10, soft, 'semi');
-  text(col, f.running ? dur(now - f.start) : ago(now - f.endedAt), small ? 20 : 22, ink, 'bold');
+  text(col, f.running ? 'FEEDING NOW' : 'SINCE LAST FEED', 10, soft, 'semi');
+  live(col, f.running ? f.start : f.endedAt, small ? 20 : 22, ink, 'bold');
   text(col, f.type === 'bottle' ? 'Bottle' + (f.ml ? ' ' + f.ml + ' mL' : '') : 'Breast feed', 12, soft);
   col.addSpacer(6);
   if (d.nextFeed && !f.running) {
-    const over = now - d.nextFeed.due;
-    if (over < 0) text(col, 'Next ' + clock(d.nextFeed.due), 14, accent, 'bold');
-    else text(col, over < 5 * MIN ? 'Feed due now' : 'Overdue ' + dur(over), 14, alert, 'bold');
+    if (now < d.nextFeed.due) text(col, 'Next ' + clock(d.nextFeed.due), 14, accent, 'bold');
+    else {
+      const s = col.addStack();
+      s.layoutHorizontally();
+      text(s, 'Overdue ', 14, alert, 'bold');
+      live(s, d.nextFeed.due, 14, alert, 'bold');
+    }
   }
 }
 
@@ -91,7 +101,12 @@ function build(got, family) {
   if (small) {
     feedColumn(w, d, now, true);
     w.addSpacer(6);
-    if (d.nappy) text(w, 'Nappy ' + ago(now - d.nappy.at), 12, soft);
+    if (d.nappy) {
+      const n = w.addStack();
+      n.layoutHorizontally();
+      text(n, 'Nappy ', 12, soft);
+      live(n, d.nappy.at, 12, soft);
+    }
     if (got.offline) text(w, 'Offline, last seen ' + clock(got.at), 9, soft);
     return w;
   }
@@ -105,8 +120,8 @@ function build(got, family) {
   body.addSpacer(18);
   const right = body.addStack();
   right.layoutVertically();
-  if (d.sleep) row(right, d.sleep.asleep ? 'Asleep' : 'Awake', dur(now - d.sleep.since));
-  if (d.nappy) row(right, 'Nappy', ago(now - d.nappy.at));
+  if (d.sleep) row(right, d.sleep.asleep ? 'Asleep' : 'Awake', { since: d.sleep.since });
+  if (d.nappy) row(right, 'Nappy', { since: d.nappy.at });
   row(right, 'Today', d.day.wet + ' wet, ' + d.day.dirty + ' dirty');
   if (d.room && d.room.age < 30 * MIN) row(right, 'Room', d.room.temp.toFixed(1) + '°C');
   if (d.stash) row(right, 'Freezer', d.stash.ml + ' mL');
