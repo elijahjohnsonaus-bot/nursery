@@ -125,12 +125,15 @@ The **Camera** page (second page, or Camera in the menu) shows the Owlet camera'
 A website can't make a Home Screen widget by itself, so the widget is a small script for the free Scriptable app (`widget/nursery-widget.js`). It reads `/api/glance`, a read-only summary from the Worker, and shows:
 
 - the last feed (or "feeding now"), and when the next one is due (red once it is overdue);
-- whether the baby is asleep or awake and for how long, the last nappy, and today's wet and dirty count;
+- sleep, said the way the app's sleep strip says it: asleep or settling and for how long, or awake for how long with the next sleep (red "Ready for sleep" once she is past her usual awake time), and at night the widget goes dark and amber like the app;
+- the last nappy and today's wet and dirty count;
 - the room temperature (only while the pod's reading is fresh) and the freezer stash total.
+
+The times are worked out each time the widget refreshes (they don't tick on their own). The script asks iOS for a refresh every minute (`REFRESH_MINUTES` at the top), but iOS decides how often it really happens, usually every few minutes.
 
 Set it up once: install Scriptable, make a new script called Nursery, paste in `widget/nursery-widget.js` (open `/widget/nursery-widget.js` on the site to copy it), then add a Scriptable widget to the Home Screen, long-press it, Edit Widget and pick Nursery. Small and medium sizes both work. If the site is locked, put the passcode in the `PASSCODE` line at the top of the script. Tapping the widget opens the app in Safari, because iOS has no way to open a Home Screen web app from a widget (`webapp://` was tried and only opens Scriptable). The running times (since the last feed, sleep, the last nappy, overdue) tick on their own without a refresh. New feeds and nappies appear when iOS next refreshes the widget, which it decides itself (usually every 15 minutes or more). With no signal it shows the last reading it had, marked offline.
 
-`/api/glance` follows the app: the next feed is one gap (Settings) after the last feed started, and "since last feed" counts from when the baby last stopped feeding. It is open unless the site is locked, like everything else here, so anyone with the site address can read it.
+`/api/glance` follows the app: the next feed is one gap (Settings) after the last feed started, and "since last feed" counts from when the baby last stopped feeding. It is open unless the site is locked, like everything else here, so anyone with the site address can read it. The sleep plan (`plan`) is the same one the Today tab shows: awake times for her age (due date or birthday, as chosen in Settings), learned from the last week of sleeps, with the bedtime from Settings or worked out. The widget sends `?off=` (its minutes east of UTC) so day and night follow the phone's clock, and `WAKE` in `server/glance-data.js` must match `WAKE` in `guide.js`.
 
 ## Pages
 
