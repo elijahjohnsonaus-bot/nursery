@@ -9,6 +9,8 @@
 
 const SITE = 'https://nursery.elijahjohnsonaus.workers.dev';   // your nursery site's address, with no slash on the end
 const PASSCODE = '';                                           // only if the site is locked
+const OPEN_URL = SITE + '/#baby';                              // what tapping the widget opens. This opens Safari. To try opening your Home Screen
+                                                               // web app instead, change it to 'webapp://' (iOS 16.4 and later; see the README).
 
 const MIN = 60 * 1000;
 const bg = Color.dynamic(new Color('#F2F3F0'), new Color('#17140F'));
@@ -126,7 +128,7 @@ function problem() {
 
 const got = await getData();
 const w = got ? build(got, config.widgetFamily || 'medium') : problem();
-w.url = SITE + '/#baby';
+w.url = OPEN_URL;
 w.refreshAfterDate = new Date(Date.now() + 5 * MIN);
 if (config.runsInWidget) Script.setWidget(w);
 else await w.presentMedium();
