@@ -31,7 +31,7 @@ Everything that matters right now, in order:
 - **The leap card**: the week, and whether a leap may be happening, about to start, or it is a calm week. Tap it for what you might notice, new skills and how to help. If the last 3 days of logs show more feeding, less or shorter sleep, or more fussy moods than the week before, it says so.
 - **Vaccines** when some are due, with **Mark as given**.
 - **Play today**: three ideas for the age, fresh each day, ticked off as you do them.
-- **Freezer stash**: a card showing how many days of milk are in the freezer. Tap it for the calculator (see Freezer stash).
+- **Freezer stash**: a card showing how much milk is in the freezer. Tap it to add bags and see what is there (see Freezer stash).
 - A line of encouragement, the last 24 hours with the nappy guide, and today's list. Tap any entry to change or delete it.
 - The first time, it asks who is logging on that phone, the birthday and due date (and girl or boy, for the growth charts), and whether to turn on reminders.
 
@@ -156,7 +156,7 @@ To run it on a laptop: `npm install`, then `npx wrangler dev`, and open `http://
 
 Every device that opens the address uses the same settings, so there is nothing to set up on each one. Type the due date on a phone and the Echo already has it.
 
-What is shared: the baby's name, birthday and due date, what leaps count from, girl or boy, the bedtime to aim for, the daily reminders, the freezer stash and how it is worked out, the time between feeds, the nappy targets and whether the 24 hour guide shows, the location, night start and end times, which TOG bags are listed and how often the slideshow changes photo. What stays on each device: "Logged as" (so each phone shows its own name), whether that screen can log, the main page, and which reminders that phone gets.
+What is shared: the baby's name, birthday and due date, what leaps count from, girl or boy, the bedtime to aim for, the daily reminders, the freezer stash, the time between feeds, the nappy targets and whether the 24 hour guide shows, the location, night start and end times, which TOG bags are listed and how often the slideshow changes photo. What stays on each device: "Logged as" (so each phone shows its own name), whether that screen can log, the main page, and which reminders that phone gets.
 
 How it behaves:
 
@@ -224,14 +224,7 @@ Everything is logged on the Baby page (tap the baby band on Home or the nursery 
 
 **Next feed** is timed from when a feed *starts*, not when it ends: a feed that starts at 3:00 pm and runs until 3:30 pm still means the next one at 6:00 pm with the default 3 hour gap. It's one gap, day and night. It counts from any feed, breast or bottle, and a feed that starts within an hour of the one before it is treated as part of it, so the schedule stays with the first (a feed at 4:41 pm and another at 5:20 pm still means 7:41 pm). It shows on the nursery and Home bands and the Baby page, turning red when it is due. The gap is in Settings (Next feed) and on the Baby page under Settings, and is shared with every screen like the other settings.
 
-**Freezer stash** is a calculator for frozen expressed milk. Tap the card on Today, then add bags (the size of each bag, how many, and the day they went in the freezer). It works out:
-
-- the total mL and how many days it lasts, with the date it runs out, plus roughly how many bottles that is at the usual bottle size;
-- how long it lasts with pumping added, or how fast it is growing;
-- how much more to pump (and about how many bags) to reach a goal of so many days of milk;
-- a use by date for each batch, oldest first, flagged when it is past its date, due soon, or will not be reached before its date at the current pace.
-
-The milk used a day and the milk added a day are worked out from the expressed bottles and pumping logged over the last 7 days (or fewer, if logging started later). Tap + or - to set your own, and **Use the logged amount** puts it back. **Used one** takes a bag off a batch when you thaw it, and **Remove** (tap twice) deletes a batch. Use by dates follow the Australian Breastfeeding Association and NHMRC storage times: 6 months in a deep freezer (they allow 6 to 12), 3 months in a fridge freezer with its own door, 2 weeks in a freezer box inside the fridge, picked in the sheet. The bags and these choices are shared with every screen like the other settings (`pip.stash` and `pip.stashPlan`, up to 60 batches).
+**Freezer stash** is a simple store for frozen expressed milk. Tap the card on Today, then add bags (the size of each bag, how many, and the day they went in the freezer). It shows the total mL and bags, and lists each batch oldest first with a use by date, flagged when it is past its date or due soon. **Used one** takes a bag off a batch when you thaw it, and **Remove** (tap twice) deletes a batch. Use by dates follow the Australian Breastfeeding Association and NHMRC storage times: 6 months in a deep freezer (they allow 6 to 12), 3 months in a fridge freezer with its own door, 2 weeks in a freezer box inside the fridge, picked in the sheet. The bags and where they are kept are shared with every screen like the other settings (`pip.stash` and `pip.stashStore`, up to 60 batches).
 
 The nappy guide is general (about one wet nappy per day of age for the first six days, then six wet and two dirty a day). It is a guide, not advice about your baby: check it with your midwife or child and family health nurse.
 
