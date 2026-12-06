@@ -9,8 +9,8 @@
 
 const SITE = 'https://nursery.elijahjohnsonaus.workers.dev';   // your nursery site's address, with no slash on the end
 const PASSCODE = '';                                           // only if the site is locked
-const OPEN_URL = SITE + '/#baby';                              // what tapping the widget opens. This opens Safari. To try opening your Home Screen
-                                                               // web app instead, change it to 'webapp://' (iOS 16.4 and later; see the README).
+const OPEN_URL = 'webapp://';                                    // what tapping the widget opens: your Home Screen web app (iOS 16.4 and later).
+                                                               // If it opens the wrong app or nothing, use SITE + '/#baby' instead, which opens Safari.
 
 const MIN = 60 * 1000;
 const bg = Color.dynamic(new Color('#F2F3F0'), new Color('#17140F'));
