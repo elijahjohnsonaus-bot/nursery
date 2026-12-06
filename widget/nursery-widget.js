@@ -1,0 +1,133 @@
+// Nursery widget for Scriptable (iPhone).
+//
+// Shows the last feed, when the next one is due, sleep, nappies, the room temperature and the freezer stash on the
+// Home Screen or Lock Screen. It only reads, from your own nursery site's /api/glance. Tap the widget to open the app.
+//
+// Setup: install Scriptable (free, App Store), make a new script, paste all of this in and name it "Nursery".
+// Add a Scriptable widget to the Home Screen (small or medium), long-press it, Edit Widget, and pick the "Nursery"
+// script. If you have locked the site with a passcode, put it in PASSCODE below.
+
+const SITE = 'https://nursery.elijahjohnsonaus.workers.dev';   // your nursery site's address, with no slash on the end
+const PASSCODE = '';                                           // only if the site is locked
+
+const MIN = 60 * 1000;
+const bg = Color.dynamic(new Color('#F2F3F0'), new Color('#17140F'));
+const ink = Color.dynamic(new Color('#1F2A24'), new Color('#F3E9DA'));
+const soft = Color.dynamic(new Color('#6B746E'), new Color('#A99B88'));
+const accent = Color.dynamic(new Color('#2F7D5B'), new Color('#E0A25A'));
+const alert = Color.dynamic(new Color('#C4443C'), new Color('#F0746A'));
+
+const fm = FileManager.local();
+const cachePath = fm.joinPath(fm.documentsDirectory(), 'nursery-glance.json');
+
+async function getData() {
+  try {
+    const r = new Request(SITE + '/api/glance');
+    r.timeoutInterval = 15;
+    if (PASSCODE) r.headers = { 'x-nursery-pass': PASSCODE };
+    const d = await r.loadJSON();
+    if (!d || d.error || !d.now) throw new Error('bad reply');
+    fm.writeString(cachePath, JSON.stringify({ at: Date.now(), d: d }));
+    return { d: d, offline: false, at: Date.now() };
+  } catch (e) {
+    if (fm.fileExists(cachePath)) {
+      try { const c = JSON.parse(fm.readString(cachePath)); return { d: c.d, offline: true, at: c.at }; } catch (e2) { /* fall through */ }
+    }
+    return null;
+  }
+}
+
+function dur(ms) {
+  const m = Math.max(0, Math.round(ms / MIN));
+  if (m < 1) return 'under 1m';
+  if (m < 60) return m + 'm';
+  const h = Math.floor(m / 60), r = m % 60;
+  if (h < 24) return h + 'h' + (r ? ' ' + r + 'm' : '');
+  return Math.floor(h / 24) + 'd';
+}
+const ago = (ms) => (ms < MIN ? 'just now' : dur(ms) + ' ago');
+function clock(ms) { const f = new DateFormatter(); f.useShortTimeStyle(); return f.string(new Date(ms)); }
+
+function text(parent, s, size, color, weight) {
+  const t = parent.addText(String(s));
+  t.font = weight === 'bold' ? Font.boldRoundedSystemFont(size) : weight === 'semi' ? Font.semiboldSystemFont(size) : Font.systemFont(size);
+  t.textColor = color;
+  t.lineLimit = 1;
+  t.minimumScaleFactor = 0.7;
+  return t;
+}
+function row(parent, label, value, color) {
+  const s = parent.addStack();
+  s.layoutHorizontally();
+  s.centerAlignContent();
+  text(s, label, 11, soft);
+  s.addSpacer();
+  text(s, value, 12, color || ink, 'semi');
+  parent.addSpacer(3);
+}
+
+function feedColumn(col, d, now, small) {
+  const f = d.feed;
+  if (!f) { text(col, 'No feeds yet', 16, ink, 'bold'); return; }
+  text(col, f.running ? 'FEEDING NOW' : 'LAST FEED', 10, soft, 'semi');
+  text(col, f.running ? dur(now - f.start) : ago(now - f.endedAt), small ? 20 : 22, ink, 'bold');
+  text(col, f.type === 'bottle' ? 'Bottle' + (f.ml ? ' ' + f.ml + ' mL' : '') : 'Breast feed', 12, soft);
+  col.addSpacer(6);
+  if (d.nextFeed && !f.running) {
+    const over = now - d.nextFeed.due;
+    if (over < 0) text(col, 'Next ' + clock(d.nextFeed.due), 14, accent, 'bold');
+    else text(col, over < 5 * MIN ? 'Feed due now' : 'Overdue ' + dur(over), 14, alert, 'bold');
+  }
+}
+
+function build(got, family) {
+  const d = got.d, now = Date.now(), w = new ListWidget();
+  w.backgroundColor = bg;
+  w.setPadding(14, 16, 12, 16);
+  const small = family === 'small';
+
+  if (small) {
+    feedColumn(w, d, now, true);
+    w.addSpacer(6);
+    if (d.nappy) text(w, 'Nappy ' + ago(now - d.nappy.at), 12, soft);
+    if (got.offline) text(w, 'Offline, last seen ' + clock(got.at), 9, soft);
+    return w;
+  }
+
+  const body = w.addStack();
+  body.layoutHorizontally();
+  body.topAlignContent();
+  const left = body.addStack();
+  left.layoutVertically();
+  feedColumn(left, d, now, false);
+  body.addSpacer(18);
+  const right = body.addStack();
+  right.layoutVertically();
+  if (d.sleep) row(right, d.sleep.asleep ? 'Asleep' : 'Awake', dur(now - d.sleep.since));
+  if (d.nappy) row(right, 'Nappy', ago(now - d.nappy.at));
+  row(right, 'Today', d.day.wet + ' wet, ' + d.day.dirty + ' dirty');
+  if (d.room && d.room.age < 30 * MIN) row(right, 'Room', d.room.temp.toFixed(1) + '°C');
+  if (d.stash) row(right, 'Freezer', d.stash.ml + ' mL');
+  w.addSpacer();
+  text(w, (got.offline ? 'Offline, last seen ' : 'Updated ') + clock(got.at) + (d.baby ? '  ·  ' + d.baby : ''), 9, soft);
+  return w;
+}
+
+function problem() {
+  const w = new ListWidget();
+  w.backgroundColor = bg;
+  text(w, 'Nursery', 16, ink, 'bold');
+  w.addSpacer(4);
+  const t = w.addText("Can't reach the site. Check the address and passcode at the top of the script.");
+  t.font = Font.systemFont(11);
+  t.textColor = soft;
+  return w;
+}
+
+const got = await getData();
+const w = got ? build(got, config.widgetFamily || 'medium') : problem();
+w.url = SITE + '/#baby';
+w.refreshAfterDate = new Date(Date.now() + 5 * MIN);
+if (config.runsInWidget) Script.setWidget(w);
+else await w.presentMedium();
+Script.complete();

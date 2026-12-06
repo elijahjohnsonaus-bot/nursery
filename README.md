@@ -120,6 +120,18 @@ The **Camera** page (second page, or Camera in the menu) shows the Owlet camera'
 - **Home Wi-Fi only.** Nothing is exposed to the internet. Away from home the page just shows no picture.
 - **If the picture is blank**, **Open camera page** opens the same page on its own. Do that once on a phone to log in, then come back. Chrome 142 and later may ask whether this site can reach devices on your network; allow it. The code for this is the `Camera` block in `index.html` (search for `camera`).
 
+## iPhone widget
+
+A website can't make a Home Screen widget by itself, so the widget is a small script for the free Scriptable app (`widget/nursery-widget.js`). It reads `/api/glance`, a read-only summary from the Worker, and shows:
+
+- the last feed (or "feeding now"), and when the next one is due (red once it is overdue);
+- whether the baby is asleep or awake and for how long, the last nappy, and today's wet and dirty count;
+- the room temperature (only while the pod's reading is fresh) and the freezer stash total.
+
+Set it up once: install Scriptable, make a new script called Nursery, paste in `widget/nursery-widget.js` (open `/widget/nursery-widget.js` on the site to copy it), then add a Scriptable widget to the Home Screen, long-press it, Edit Widget and pick Nursery. Small and medium sizes both work. If the site is locked, put the passcode in the `PASSCODE` line at the top of the script. Tapping the widget opens the app in Safari. iOS decides how often a widget refreshes (usually every 15 minutes or more), so it can be a little behind the app. With no signal it shows the last reading it had, marked offline.
+
+`/api/glance` follows the app: the next feed is one gap (Settings) after the last feed started, and "since last feed" counts from when the baby last stopped feeding. It is open unless the site is locked, like everything else here, so anyone with the site address can read it.
+
 ## Pages
 
 The screen has four pages, in this order: **Baby** (the main page, where you log), **Home** (the clock and date, the week and the leap, the weather, the family calendar, a slideshow of the family photos and the baby at a glance) and the **nursery screen** (the temperature, TOG bag and layers, the baby band and tonight's temperatures) and **Camera** (last). Swipe between them. The dots at the bottom show which page you are on and can be tapped, and on a laptop the arrow keys work too.
@@ -253,6 +265,8 @@ A pod that does not ask for requests still works. Check now then shows its next 
 - `server/calendar.js` and `server/ical.js`: the family calendar (`/api/calendar`).
 - `server/photos.js`: the family photos and the photos on firsts (`/api/photos`).
 - `server/room.js`: the sensor pod's reading (`/api/room`).
+- `server/glance.js` and `server/glance-data.js`: the read-only summary the iPhone widget shows (`/api/glance`).
+- `widget/nursery-widget.js`: the Scriptable widget script for the iPhone Home Screen.
 - `server/sound.js`: the sound remote, what should be playing on the nursery screen (`/api/sound`).
 - `server/ask.js`: Ask, which sends a question and the entries snapshot to Gemini (`/api/ask`).
 - `server/push.js` and `server/webpush.js`: the reminders (`/api/push`), and sending them with Web Push.

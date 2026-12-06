@@ -1,0 +1,40 @@
+import { getStore } from './blobs.js';
+import { refuse, reply } from './auth.js';
+import { buildGlance } from './glance-data.js';
+
+// A small read-only summary for a Home Screen widget (the iPhone Scriptable widget in widget/): the last feed, when
+// the next one is due, sleep, the last nappy, today's counts, the room temperature and the freezer stash.
+//
+// - Open unless NURSERY_PASSCODE is set, like everything else here. If it is set, the widget sends it in an
+//   x-nursery-pass header (it is one line at the top of the widget script).
+// - It only reads. It never changes anything.
+//
+//   GET /api/glance  ->  { now, baby, feed, nextFeed, sleep, nappy, day, room, stash }   (see glance-data.js)
+
+const held = async (s, k) => {
+  const e = await s.get('k/' + k, { type: 'json' });
+  return e && typeof e === 'object' ? e.v : undefined;
+};
+
+export default async (req) => {
+  const no = await refuse(req);
+  if (no) return no;
+  if (req.method !== 'GET') return reply({ error: 'method' }, 405);
+
+  const sync = getStore({ name: 'baby-entries', consistency: 'strong' });
+  const set = getStore({ name: 'nursery-settings', consistency: 'strong' });
+  const room = getStore({ name: 'nursery-room', consistency: 'strong' });
+
+  const [state, gap, baby, stash, latest] = await Promise.all([
+    sync.get('state.json', { type: 'json' }),
+    held(set, 'pip.gapDay'),
+    held(set, 'pip.baby'),
+    held(set, 'pip.stash'),
+    room.get('latest.json', { type: 'json' }),
+  ]);
+
+  return reply(buildGlance({
+    entries: state && state.entries,
+    gap, baby, stash, room: latest, now: Date.now(),
+  }));
+};
