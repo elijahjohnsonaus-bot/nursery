@@ -10,7 +10,7 @@ An always-on screen for the nursery, built for an Amazon Echo Show 8 running Lin
 - **Camera**: its own page, the Owlet camera's picture on the Echo and on phones on the home Wi-Fi, through the video bridge running on the Echo (see Camera).
 - Sun, rain, air quality and tonight's temperatures.
 - A night look (dim amber) that switches on and off by itself. **Day look** or **Night look** in the menu changes it on that device until the next scheduled change (the morning or the evening), and it stays that way if the page reloads.
-- Sounds (white, pink and brown noise, shushing, waves, heartbeat) with timers, played on the nursery screen and controlled from any phone.
+- Sounds (white, pink and brown noise, a recorded shushing loop (`shush.mp3`), waves, heartbeat) with timers, played on the nursery screen and controlled from any phone.
 - The last feed, the next feed and side, nappies, awake time and the next sleep on the Home and nursery screens, and the week and the leap under the clock on Home.
 - Home: the family calendar, the photos, the weather and the baby at a glance, with the nursery screen one swipe away (see Pages).
 - The same settings on the Echo, a laptop and a phone (see Shared settings).

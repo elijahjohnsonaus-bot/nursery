@@ -1167,7 +1167,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       <button class="sound" data-sound="white"><b>White noise</b><span>Even hiss, masks other noise</span></button>
       <button class="sound" data-sound="pink"><b>Pink noise</b><span>Softer, like steady rain</span></button>
       <button class="sound" data-sound="brown"><b>Brown noise</b><span>Deep rumble, like a car ride</span></button>
-      <button class="sound" data-sound="shush"><b>Shushing</b><span>Rhythmic shh for settling</span></button>
+      <button class="sound" data-sound="shush"><b>Shushing</b><span>A real recorded shh for settling</span></button>
       <button class="sound" data-sound="ocean"><b>Ocean waves</b><span>Slow rolling waves</span></button>
       <button class="sound" data-sound="heart"><b>Heartbeat</b><span>Womb-like heartbeat</span></button>
     </div>
@@ -2086,10 +2086,11 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   }
   el.checkBtn.addEventListener('click', checkNow);
 
-  // ---------- sounds (made on the Echo, no downloads) ----------
+  // ---------- sounds (made on the Echo; the shushing is a real recording, shush.mp3, a 2 minute seamless loop) ----------
   var SOUND_NAMES = { white: 'White noise', pink: 'Pink noise', brown: 'Brown noise', shush: 'Shushing', ocean: 'Ocean waves', heart: 'Heartbeat' };
   var Sound = (function () {
     var ctx = null, master = null, nodes = [], beatTimer = null, stopTimer = null;
+    var shushBuf = null, shushLoading = false, shushReal = false, lastVol = 30;
     var api = { playing: null, endsAt: null };
     function context() {
       if (!ctx) {
@@ -2120,6 +2121,18 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       }
       return buf;
     }
+    // The recorded shh is fetched and decoded once. Until it is ready (first play, or no signal and never cached) the
+    // old made-up shush plays, then it swaps to the recording as soon as it has loaded.
+    function loadShush() {
+      if (shushBuf || shushLoading || !ctx) return;
+      shushLoading = true;
+      fetch('/shush.mp3').then(function (r) { if (!r.ok) throw new Error('shush'); return r.arrayBuffer(); })
+        .then(function (ab) { return new Promise(function (ok, no) { var p = ctx.decodeAudioData(ab, ok, no); if (p && p.then) p.then(ok, no); }); })
+        .then(function (b) {
+          shushBuf = b; shushLoading = false;
+          if (api.playing === 'shush' && !shushReal) { var end = api.endsAt; api.play('shush', lastVol, 'never'); if (end) api.setEnd(end); }
+        }, function () { shushLoading = false; });
+    }
     function loop(buf) { var s = ctx.createBufferSource(); s.buffer = buf; s.loop = true; nodes.push(s); return s; }
     function node(n) { nodes.push(n); return n; }
     function lfo(freq, depth, param, base) {
@@ -2138,7 +2151,12 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       var out = node(ctx.createGain()), s, f, g;
       if (type === 'white' || type === 'pink' || type === 'brown') {
         s = loop(noise(type, 12)); s.connect(out); s.start();
+      } else if (type === 'shush' && shushBuf) {
+        shushReal = true;
+        s = loop(shushBuf); g = node(ctx.createGain()); g.gain.value = 1.25;
+        s.connect(g); g.connect(out); s.start();
       } else if (type === 'shush') {
+        shushReal = false; loadShush();
         s = loop(noise('white', 12)); f = node(ctx.createBiquadFilter()); g = node(ctx.createGain());
         f.type = 'bandpass'; f.frequency.value = 2600; f.Q.value = 0.7;
         s.connect(f); f.connect(g); g.connect(out); lfo(0.7, 0.42, g.gain, 0.58); s.start();
@@ -2161,6 +2179,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     function gainFor(v) { return 0.8 * Math.pow(clamp(v, 0, 100) / 100, 1.5); }
     api.play = function (type, volume, timer) {
       if (!context()) return false;
+      lastVol = volume;
       api.stop(true);
       master = ctx.createGain(); master.connect(ctx.destination);
       build(type).connect(master);
@@ -2172,6 +2191,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       return true;
     };
     api.setVolume = function (v) {
+      lastVol = v;
       if (!master) return;
       var t = ctx.currentTime;
       master.gain.cancelScheduledValues(t);
@@ -2189,7 +2209,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       api.setEnd(ms > 0 ? Date.now() + ms : 0);
     };
     api.running = function () { return !!ctx && ctx.state === 'running'; };
-    api.unlock = function () { context(); };
+    api.unlock = function () { context(); loadShush(); };
     api.stop = function (quick) {
       clearInterval(beatTimer); beatTimer = null; clearTimeout(stopTimer); stopTimer = null;
       api.playing = null; api.endsAt = null;
