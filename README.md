@@ -76,11 +76,13 @@ Limits: 60 questions a day (it starts again overnight), so a leaked address can'
 
 ### Sounds from your phone
 
-The sound is made on the nursery screen (the Echo), and any phone can run it. On a phone, Menu, Sounds starts and stops it, picks the sound, sets the volume and sets the timer (30 minutes, 1 or 2 hours, in the morning, or keep going). The panel and the pill on the phone show what is playing and how long is left, and say if the Echo hasn't checked in lately.
+**The Echo switch** is at the top of the Home page on a phone. On: the Echo shows the same page, Baby tab and Sounds panel as the phone, and the sounds play on the Echo. Off: the phone is on its own and its sounds play on the phone. Pop-ups and Settings aren't copied. A sound that is playing moves across when the switch is flicked.
 
-How it works: what should be playing (sound, volume, stop time) is kept by the Worker (`/api/sound`). The nursery screen asks every 4 seconds and plays what it says, so a change from a phone reaches it within a few seconds. A phone asks every 16 seconds, or every 4 while the Sounds panel is open. A phone makes no sound itself.
+The sound is made on the nursery screen (the Echo), and a phone with the Echo switch on can run it. On a phone, Menu, Sounds starts and stops it, picks the sound, sets the volume and sets the timer (30 minutes, 1 or 2 hours, in the morning, or keep going). The panel and the pill on the phone show what is playing and how long is left, and say if the Echo hasn't checked in lately.
 
-Which screen plays: the one told it is the nursery screen (the button on Today, "This is the nursery screen"), or whichever has Settings, This screen, Sound plays on set to This screen. Set it once on the Echo. If you want a phone, laptop or second Echo to play as well, set it the same way. If a browser refuses sound until someone touches it (for example after the Echo restarts), the pill on the Echo says "Tap here to start the sound"; one tap anywhere on the screen is enough.
+How it works: what should be playing (sound, volume, stop time) is kept by the Worker (`/api/sound`). The nursery screen asks every 4 seconds and plays what it says, so a change from a phone with the switch on reaches it within a few seconds. A phone asks every 16 seconds, or every 4 while the Sounds panel is open. A phone with the Echo switch off plays its own sounds and sends nothing (an iPhone may stop them when it locks).
+
+Which screen plays: the one told it is the nursery screen (the button on Today, "This is the nursery screen"), or whichever has Settings, This screen, This is the nursery screen set to Yes. Set it once on the Echo. If you want a phone, laptop or second Echo to play as well, set it the same way. If a browser refuses sound until someone touches it (for example after the Echo restarts), the pill on the Echo says "Tap here to start the sound"; one tap anywhere on the screen is enough.
 
 ### The guide
 

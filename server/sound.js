@@ -12,7 +12,13 @@ import { refuse, reply } from './auth.js';
 // - The Echo asks with ?speaker=1, which leaves a note of when it last did, so a phone can say whether the Echo
 //   is there to hear it (`speakerAge`, in milliseconds, or null if it never has).
 //
-//   GET  /api/sound                 ->  { s, now, speakerAge }
+// - A phone with its Echo switch on also says what it is looking at (page, tab, Sounds open, how far down), and the
+//   Echo shows the same. That is `m` in the reply, or null when no phone is showing on it. The last phone to change
+//   something wins, and a phone not heard from for 10 minutes is dropped.
+//
+//   POST /api/sound  { mirror: { id, on, page, tab, hist, day, sounds, scroll } }  ->  { m }
+//        on: false stops it. { id, beat: true } just says the phone is still there.
+//   GET  /api/sound                 ->  { s, now, speakerAge, m }
 //   GET  /api/sound?speaker=1       ->  the same, and notes that a speaker is listening
 //   POST /api/sound  { type?, volume?, timer?, ms?, play?, by? }  ->  { s, now, speakerAge }
 //        type: white pink brown shush ocean heart. volume: 0 to 100. timer: 30 60 120 morning never.
@@ -28,6 +34,35 @@ const SEEN_EVERY = 30 * 1000;      // how often the speaker's note is rewritten
 const store = () => getStore({ name: 'nursery-sound', consistency: 'strong' });
 const STATE = 'state.json';
 const SEEN = 'seen.json';
+
+const MIRROR = 'mirror.json';
+const MIRROR_FOR = 10 * 60 * 1000;
+const PAGES = ['home', 'nursery', 'baby', 'camera'];
+const TABS = ['today', 'sleep', 'leaps', 'health', 'history', 'settings'];
+const live = (m, now) => (m && m.on && now - m.at < MIRROR_FOR ? m : null);
+
+async function mirror(s, b, now) {
+  const cur = await s.get(MIRROR, { type: 'json' });
+  const id = typeof b.id === 'string' ? b.id.slice(0, 40) : '';
+  if (!id) return reply({ error: 'bad-mirror' }, 400);
+  const mine = !!cur && cur.id === id;
+  let next = cur;
+  if (b.on === false) {
+    if (mine) next = { on: false, id, rev: cur.rev + 1, at: now };
+  } else if (b.beat) {
+    if (mine && live(cur, now)) next = { ...cur, at: now };
+  } else {
+    if (!PAGES.includes(b.page) || !TABS.includes(b.tab)) return reply({ error: 'bad-mirror' }, 400);
+    next = {
+      on: true, id, rev: (cur ? cur.rev : 0) + 1, at: now,
+      page: b.page, tab: b.tab, hist: b.hist === 'week' ? 'week' : 'day', sounds: b.sounds === true,
+      day: Number.isFinite(b.day) ? b.day : 0,
+      scroll: Number.isFinite(b.scroll) ? Math.max(0, Math.min(1, b.scroll)) : 0,
+    };
+  }
+  if (next !== cur) await s.setJSON(MIRROR, next);
+  return reply({ m: live(next, now) });
+}
 
 const fresh = () => ({ rev: 0, playing: false, type: 'brown', volume: 30, timer: '60', endsAt: 0, by: '', at: 0 });
 
@@ -59,7 +94,7 @@ export default async (req) => {
       seen = { at: now };
       await s.setJSON(SEEN, seen);
     }
-    return reply(view(await read(s), seen, now));
+    return reply({ ...view(await read(s), seen, now), m: live(await s.get(MIRROR, { type: 'json' }), now) });
   }
   if (req.method !== 'POST') return reply({ error: 'method' }, 405);
 
@@ -72,6 +107,8 @@ export default async (req) => {
     return reply({ error: 'bad-json' }, 400);
   }
   if (!b || typeof b !== 'object') return reply({ error: 'bad-json' }, 400);
+
+  if (b.mirror && typeof b.mirror === 'object') return mirror(s, b.mirror, now);
 
   const v = await read(s);
   const wasPlaying = !!v.playing && !(v.endsAt && now >= v.endsAt);
