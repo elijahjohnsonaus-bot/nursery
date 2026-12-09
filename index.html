@@ -4460,6 +4460,36 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   // ---------- what an entry says about itself ----------
   function moodName(k) { var i; for (i = 0; i < MOODS.length; i++) if (MOODS[i][0] === k) return MOODS[i][1]; return k || ''; }
   function vaxName(k) { var i; if (G) for (i = 0; i < G.vax.length; i++) if (G.vax[i].k === k) return G.vax[i].name || G.vax[i].t; return 'Vaccination'; }
+  // Active and quiet sleep can't be told from a start and finish time, so this is an estimate from what is usual for a
+  // young baby: cycles of about 40 minutes, each about half active (first) and half quiet (Raising Children Network;
+  // Oregon WIC says quiet sleep starts after about 20 minutes). Age is counted from the due date where there is one,
+  // and from 3 months the pattern changes, so nothing is estimated after that.
+  var CYCLE = 40, ACTIVE = 20, KINDS_UNTIL = 91;
+  function youngAt(ms) { var a = ageNow(), from = a.due || a.dob; return !!from && (ms - ymdMs(from)) / DAY < KINDS_UNTIL; }
+  function stageNow(since, now) {
+    var m = Math.floor((now - since) / MIN), pos = m % CYCLE;
+    if (m < 0 || !youngAt(since)) return '';
+    return pos < ACTIVE ? 'Likely active sleep (wakes easily), quiet from about ' + bAt(since + (m - pos + ACTIVE) * MIN)
+      : 'Likely quiet sleep (less likely to wake) until about ' + bAt(since + (m - pos + CYCLE) * MIN);
+  }
+  function stageList(e) {
+    if (!sleepKinds(e)) return '';
+    var s = e.fell || e.start, len = Math.floor(sleepLen(e) / MIN), rows = [], at = 0, step, active = true;
+    while (at < len) {
+      step = Math.min(active ? ACTIVE : CYCLE - ACTIVE, len - at);
+      rows.push(bAt(s + at * MIN) + ' to ' + bAt(s + (at + step) * MIN) + ': ' + (active ? 'active' : 'quiet') + ', ' + pdur(step * MIN));
+      at += step; active = !active;
+    }
+    return '<details><summary>Estimated sleep stages</summary>' + bList(rows) + '<p class="b-hint">A guide from her age and the length of the sleep, not a measurement.</p></details>';
+  }
+  function sleepKinds(e) {
+    if (e.type !== 'sleep' || e.running || !e.end) return null;
+    var m = Math.floor(sleepLen(e) / MIN);
+    if (m < 1 || !youngAt(e.fell || e.start)) return null;
+    var act = Math.floor(m / CYCLE) * ACTIVE + Math.min(m % CYCLE, ACTIVE);
+    return { active: act * MIN, quiet: (m - act) * MIN };
+  }
+  function kindText(k) { return k ? 'est. ' + pdur(k.active) + ' active' + (k.quiet ? ', ' + pdur(k.quiet) + ' quiet' : '') : ''; }
   function bDesc(e) {
     var bits, tot;
     switch (e.type) {
@@ -4483,7 +4513,8 @@ body.night .appage .h-cal .cal-ev{background:transparent}
         return { t: 'Nappy', d: bits.join(' and ') + (e.colour ? ', ' + e.colour : '') };
       case 'sleep':
         if (e.running) return { t: 'Sleep', d: e.settling ? 'settling now' : 'asleep now' };
-        return { t: 'Sleep', d: e.end ? pdur(sleepLen(e)) + (e.fell ? ', settled in ' + pdur(e.fell - e.start) : '') : 'still going' };
+        var k = sleepKinds(e);
+        return { t: 'Sleep', d: e.end ? pdur(sleepLen(e)) + (e.fell ? ', settled in ' + pdur(e.fell - e.start) : '') + (k ? ' (' + kindText(k) + ')' : '') : 'still going' };
       case 'growth':
         bits = [];
         if (e.weightG) bits.push((e.weightG / 1000).toFixed(3) + ' kg');
@@ -4560,6 +4591,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     if (p.state === 'asleep' || p.state === 'settling') {
       b = (p.state === 'settling' ? 'Settling ' + pdur(now - p.began) : 'Asleep ' + pdur(now - p.since));
       sm = p.state === 'settling' ? 'Tap Asleep when ' + say('{she}') + ' drops off' : p.night ? 'Night sleep since ' + bAt(p.since) : 'Since ' + bAt(p.since) + ', naps usually last about ' + pdur(p.napLen);
+      if (p.state === 'asleep' && stageNow(p.since, now)) sm += '. ' + stageNow(p.since, now);
       cls = ' on';
       return '<div class="b-zz' + cls + '">' + ic + '<div><b>' + b + '</b><small>' + bEsc(sm) + '</small></div>' +
         '<button class="b-btn p" data-b="sleep">' + (p.state === 'settling' ? 'Asleep' : 'Woke up') + '</button>' +
@@ -4909,7 +4941,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       '<i class="sd"></i><b>Day ' + pdur(x.day.ms) + '</b>, ' + x.day.n + (x.day.n === 1 ? ' nap' : ' naps') + ' (' + bAt(x.morning) + ' to ' + bAt(x.to) + ')</p>' +
       (rows.length ? '<ul class="b-pl">' + rows.map(function (e) {
         var s = e.fell || e.start, en = e.end || now, nt = over(s, en, x.from, x.morning), dy = over(s, en, x.morning, x.to);
-        return '<li><button data-b="edit" data-v="' + bEsc(e.id) + '"><span class="b-sdot ' + (nt >= dy ? 'sn' : 'sd') + '"></span><span>' + bAt(s) + ' to ' + (e.end ? bAt(en) : 'now') + '</span><span>' +
+        return '<li><button data-b="edit" data-v="' + bEsc(e.id) + '"><span class="b-sdot ' + (nt >= dy ? 'sn' : 'sd') + '"></span><span>' + bAt(s) + ' to ' + (e.end ? bAt(en) : 'now') + (sleepKinds(e) ? '<br><small>' + kindText(sleepKinds(e)) + '</small>' : '') + '</span><span>' +
           (nt && dy ? 'night ' + pdur(nt) + ', day ' + pdur(dy) : pdur(nt + dy)) + '</span></button></li>';
       }).join('') + '</ul>' : '<p class="b-soft">No sleeps logged.</p>');
   }
@@ -5433,7 +5465,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     if (!e || e.deleted) return;
     var d = bDesc(e), endEdit = (e.type === 'breast' || e.type === 'sleep' || e.type === 'pump') && e.end;
     Baby.bt = { id: id };
-    bOpenSheet('<h3>' + bEsc(d.t) + '</h3><p class="b-hint">' + bEsc(d.d) + (e.by ? (d.d ? '. ' : '') + 'Logged by ' + bEsc(e.by) : '') + '</p>' + bTimeField('bTime', e.start, e.type === 'sleep' && e.fell ? 'Started settling' : e.type === 'vax' || e.type === 'first' ? 'When' : 'Started') +
+    bOpenSheet('<h3>' + bEsc(d.t) + '</h3><p class="b-hint">' + bEsc(d.d) + (e.by ? (d.d ? '. ' : '') + 'Logged by ' + bEsc(e.by) : '') + '</p>' + stageList(e) + bTimeField('bTime', e.start, e.type === 'sleep' && e.fell ? 'Started settling' : e.type === 'vax' || e.type === 'first' ? 'When' : 'Started') +
       (e.type === 'sleep' && e.fell ? bTimeField('bFell', e.fell, 'Fell asleep') : '') +
       (endEdit ? bTimeField('bEnd', e.type === 'breast' ? feedEnded(e) : e.end, 'Finished') : '') +
       (e.type === 'bottle' ? '<div class="b-field"><label for="beMl">Amount (mL)</label><input class="b-in" id="beMl" type="number" inputmode="numeric" value="' + (e.ml || 0) + '"></div>' : '') +
@@ -5859,11 +5891,12 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     bDownload('baby-' + bStamp() + '.json', JSON.stringify({ exported: new Date().toISOString(), baby: settings.pip.baby || '', dob: settings.pip.dob || '', due: settings.pip.due || '', entries: pipList() }, null, 2), 'application/json');
   }
   function bExportCsv() {
-    var cols = ['date', 'time', 'type', 'detail', 'duration_min', 'ml', 'logged_by'];
+    var cols = ['date', 'time', 'type', 'detail', 'duration_min', 'ml', 'logged_by', 'est_active_min', 'est_quiet_min'];
     var rows = pipList().slice().sort(function (a, b) { return a.start - b.start; }).map(function (e) {
-      var d = bDesc(e), x = new Date(e.start), ml = e.ml || ((e.leftMl || 0) + (e.rightMl || 0)) || '';
+      var d = bDesc(e), x = new Date(e.start), ml = e.ml || ((e.leftMl || 0) + (e.rightMl || 0)) || '', k = sleepKinds(e);
       return [x.getDate() + '/' + (x.getMonth() + 1) + '/' + x.getFullYear(), bPad(x.getHours()) + ':' + bPad(x.getMinutes()) + ':' + bPad(x.getSeconds()), e.type, d.t + (d.d ? ': ' + d.d : ''),
-        e.end ? Math.round((e.type === 'sleep' ? sleepLen(e) : e.end - e.start) / MIN) : '', ml, e.by || '']
+        e.end ? Math.round((e.type === 'sleep' ? sleepLen(e) : e.end - e.start) / MIN) : '', ml, e.by || '',
+        k ? k.active / MIN : '', k ? k.quiet / MIN : '']
         .map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(',');
     });
     bDownload('baby-' + bStamp() + '.csv', [cols.join(',')].concat(rows).join('\n'), 'text/csv');
