@@ -26,12 +26,13 @@ export default async (req) => {
   const set = getStore({ name: 'nursery-settings', consistency: 'strong' });
   const room = getStore({ name: 'nursery-room', consistency: 'strong' });
 
-  const [state, gap, baby, stash, latest, dob, due, basis, bed] = await Promise.all([
+  const [state, gap, baby, stash, latest, power, dob, due, basis, bed] = await Promise.all([
     sync.get('state.json', { type: 'json' }),
     held(set, 'pip.gapDay'),
     held(set, 'pip.baby'),
     held(set, 'pip.stash'),
     room.get('latest.json', { type: 'json' }),
+    room.get('on.json', { type: 'json' }),
     held(set, 'pip.dob'),
     held(set, 'pip.due'),
     held(set, 'pip.basis'),
@@ -42,7 +43,7 @@ export default async (req) => {
 
   return reply(buildGlance({
     entries: state && state.entries,
-    gap, baby, stash, room: latest, now: Date.now(), off,
+    gap, baby, stash, room: power && power.on ? latest : null, now: Date.now(), off,
     age: { dob, due, basis, bed },
   }));
 };

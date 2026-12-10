@@ -89,7 +89,7 @@ body.night :focus-visible{outline-color:var(--amber)}
 .temp .deg{font-size:.42em; font-weight:400; margin:.06em 0 0 .03em}
 .trend{font-size:3.6vmin; font-weight:500; margin-top:2.4vmin}
 .facts{margin-top:2.2vmin; font-size:3vmin; line-height:1.5; color:var(--ink-soft)}
-#checkRow{margin-top:1.4vmin}
+#sensorRow, #checkRow{margin-top:1.4vmin}
 .checkmsg{font-size:2.6vmin; margin-left:1.8vmin}
 #checkBtn:disabled{opacity:.6}
 
@@ -1114,6 +1114,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       <p id="room" hidden></p>
       <p id="hum" hidden></p>
       <p id="updated" hidden></p>
+      <p id="sensorRow" hidden><button class="pill" id="sensorBtn" type="button">Turn room sensor on</button><span class="checkmsg" id="sensorMsg" role="status" aria-live="polite"></span></p>
       <p id="checkRow" hidden><button class="pill" id="checkBtn" type="button">Check now</button><span class="checkmsg" id="checkMsg" role="status" aria-live="polite"></span></p>
     </div>
   </section>
@@ -1403,7 +1404,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     frame: $('frame'), fNote: $('fNote'),
     pager: $('pager'), dots: $('dots'), home: $('home'), hClock: $('hClock'), hDate: $('hDate'), hWx: $('hWx'),
     hCal: $('hCal'), hPhoto: $('hPhoto'), hEmpty: $('hEmpty'), hPip: $('hPip'),
-    checkRow: $('checkRow'), checkBtn: $('checkBtn'), checkMsg: $('checkMsg'),
+    sensorRow: $('sensorRow'), sensorBtn: $('sensorBtn'), sensorMsg: $('sensorMsg'), checkRow: $('checkRow'), checkBtn: $('checkBtn'), checkMsg: $('checkMsg'),
     camera: $('pageCam'), camState: $('camState'), camOff: $('camOff'), camBox: $('camBox'), camFrame: $('camFrame'), camMsg: $('camMsg'), camBtn: $('camBtn'), camOpen: $('camOpen'), camAddr: $('camAddr'), camSave: $('camSave'), camFor: $('camFor')
   };
 
@@ -1472,14 +1473,20 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     }).catch(function () { /* render() hides it once stale */ }).then(render);
   }
 
+  // The room sensor's switch, shared by every screen (null until the site has said). Off means no room reading.
+  var sensorOn = null, sensorSetAt = 0, sensorBusy = false, sensorTimer = null, roomReadAt = 0;
   function readRoom() {
-    if (!roomOn) return;
+    if (!roomOn) return Promise.resolve();
+    var started = Date.now();
+    roomReadAt = started;
     var ctrl = window.AbortController ? new AbortController() : null;
     var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 8000);
-    fetch('/api/room', { cache: 'no-store', headers: sync.pass ? { 'x-nursery-pass': sync.pass } : {}, signal: ctrl ? ctrl.signal : undefined })
+    return fetch('/api/room', { cache: 'no-store', headers: sync.pass ? { 'x-nursery-pass': sync.pass } : {}, signal: ctrl ? ctrl.signal : undefined })
       .then(function (r) { clearTimeout(timer); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (d) {
         var t = num(d && d.temp), age = num(d && d.age);
+        if (started < sensorSetAt) return;   // asked before the switch was last tapped here
+        if (d && typeof d.on === 'boolean') sensorOn = d.on;
         room = (t === null || age === null) ? null : { temp: t, hum: num(d.hum), at: Date.now() - age };
       })
       .catch(function () { clearTimeout(timer); /* keep the last reading; reading() drops it once it is stale */ })
@@ -1852,7 +1859,9 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     renderPill(now);
     renderPip(now);
     homeRender(now);
-    show(el.checkRow, roomOn && !!room);   // the Check now button, once the pod has reported at least once
+    show(el.sensorRow, roomOn && sensorOn !== null);
+    setText(el.sensorBtn, sensorOn ? 'Turn room sensor off' : 'Turn room sensor on');
+    show(el.checkRow, roomOn && sensorOn === true && !!room);   // the Check now button, once the pod has reported
 
     var r = reading(now);
     if (!r) {
@@ -1928,7 +1937,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     if (on) controlsTimer = setTimeout(function () { showControls(false); }, 12000);
   }
   el.stage.addEventListener('click', function (e) {
-    if (e.target.closest && e.target.closest('#pill, #checkBtn')) return;
+    if (e.target.closest && e.target.closest('#pill, #checkBtn, #sensorBtn')) return;
     // Tapping the baby band goes to the Baby page (or to Settings when the site needs its passcode).
     if (e.target.closest && e.target.closest('#pip') && pipOn()) {
       if (pip.status === 'pass') openPanel(el.settings); else Pager.go(P_BABY);
@@ -2127,6 +2136,35 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       .catch(function () { checkDone('Can’t reach the site.'); });
   }
   el.checkBtn.addEventListener('click', checkNow);
+
+  // After switching on, look every 5 seconds until the pod's reading turns up (a minute at most).
+  function sensorWait(tries) {
+    readRoom().then(function () {
+      if (!sensorOn) return;
+      if (room && Date.now() - room.at < 5 * 60000) setText(el.sensorMsg, '');
+      else if (tries >= 12) setText(el.sensorMsg, 'No answer from the pod.');
+      else sensorTimer = setTimeout(function () { sensorWait(tries + 1); }, 5000);
+    });
+  }
+  function sensorToggle() {
+    if (sensorBusy || sensorOn === null) return;
+    var next = !sensorOn;
+    sensorBusy = true;
+    clearTimeout(sensorTimer);
+    setText(el.sensorMsg, '');
+    fetch('/api/room', { method: 'POST', headers: roomHeaders(true), body: JSON.stringify({ on: next }) })
+      .then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        sensorOn = next;
+        sensorSetAt = Date.now();
+        if (!next) { room = null; return; }
+        setText(el.sensorMsg, 'Waiting for the pod');
+        sensorWait(0);
+      })
+      .catch(function () { setText(el.sensorMsg, 'Can’t reach the site.'); })
+      .then(function () { sensorBusy = false; render(); });
+  }
+  el.sensorBtn.addEventListener('click', sensorToggle);
 
   // ---------- sounds (made on this screen; the shushing is a real recording, shush.mp3, a 2 minute seamless loop) ----------
   var SOUND_NAMES = { white: 'White noise', pink: 'Pink noise', brown: 'Brown noise', shush: 'Shushing', ocean: 'Ocean waves', heart: 'Heartbeat' };
@@ -6650,7 +6688,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   }
 
   document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) { frameTouched(); render(); pipLoad(); syncSoon(0); homeCalCheck(); if (Date.now() - Remind.checked > 60000) Remind.check(); } });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { frameTouched(); render(); readRoom(); pipLoad(); syncSoon(0); homeCalCheck(); if (Date.now() - Remind.checked > 60000) Remind.check(); } });
   window.addEventListener('online', function () { loadWeather(); loadAir(); pipLoad(); syncSoon(0); homeCalCheck(); });
 
   render();
@@ -6682,7 +6720,8 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   setInterval(loadWeather, 15 * 60000);
   setInterval(loadAir, 30 * 60000);
   if (podMode) setInterval(readPod, 30000);
-  if (roomOn) setInterval(readRoom, 30000);
+  // While the sensor is off, only look every couple of minutes (in case another screen switched it on).
+  if (roomOn) setInterval(function () { if (sensorOn !== false || Date.now() - roomReadAt > 110000) readRoom(); }, 30000);
   setInterval(function () { tipIndex++; }, 20000);
   setInterval(nudge, 2 * 60000);
   setInterval(checkForUpdate, 5 * 60000);

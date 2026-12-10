@@ -13,13 +13,18 @@ import { refuse, reply } from './auth.js';
 //   lasts a minute or until the pod posts its next reading, whichever comes first. The pod finds the note by
 //   asking GET /api/room?want=1 every few seconds, then reads its sensor and posts straight away.
 //
+// - The sensor has an on/off switch on the screen, off until someone turns it on. While it is off the screen is
+//   told there is no reading, and the pod only asks now and then whether it has been switched on.
+//
+//   POST /api/room   body { on: true/false } ->  { ok: true }   (the switch)
 //   POST /api/room   body { temp, hum }   ->  { ok: true }
 //   POST /api/room   body { request: true } ->  { ok: true }   (the screen asking for a reading now)
-//   GET  /api/room                        ->  { temp, hum, age, want }   (temp, hum and age are null if the pod has never posted)
-//   GET  /api/room?want=1                 ->  { want }   (the small one the pod asks every few seconds)
+//   GET  /api/room                        ->  { temp, hum, age, want, on }   (temp, hum and age are null while off or before the first reading)
+//   GET  /api/room?want=1                 ->  { want, on }   (the small one the pod asks)
 
 const KEY = 'latest.json';
 const WANT = 'want.json';          // { at } when the screen last asked for a reading
+const ON = 'on.json';             // { on } the switch on the screen
 const WANT_FOR = 60 * 1000;        // a request is forgotten after a minute
 const MAX_BODY = 1000;
 
@@ -33,14 +38,16 @@ export default async (req) => {
   const s = store();
 
   if (req.method === 'GET') {
-    const [held, asked] = await Promise.all([s.get(KEY, { type: 'json' }), s.get(WANT, { type: 'json' })]);
+    // Read together, so they go to the store as one request.
+    const [held, asked, power] = await Promise.all([s.get(KEY, { type: 'json' }), s.get(WANT, { type: 'json' }), s.get(ON, { type: 'json' })]);
+    const on = !!(power && power.on);
     const now = Date.now();
     const fresh = held && isNum(held.temp, -40, 85) && Number.isFinite(held.at);
     // Wanted while the request is recent and the pod has not posted anything since.
-    const want = !!(asked && Number.isFinite(asked.at) && now - asked.at < WANT_FOR && (!fresh || held.at < asked.at));
-    if (new URL(req.url).searchParams.has('want')) return reply({ want });
-    if (!fresh) return reply({ temp: null, hum: null, age: null, want });
-    return reply({ temp: held.temp, hum: held.hum, age: Math.max(0, now - held.at), want });
+    const want = on && !!(asked && Number.isFinite(asked.at) && now - asked.at < WANT_FOR && (!fresh || held.at < asked.at));
+    if (new URL(req.url).searchParams.has('want')) return reply({ want, on });
+    if (!on || !fresh) return reply({ temp: null, hum: null, age: null, want, on });
+    return reply({ temp: held.temp, hum: held.hum, age: Math.max(0, now - held.at), want, on });
   }
 
   if (req.method !== 'POST') return reply({ error: 'method' }, 405);
@@ -52,6 +59,13 @@ export default async (req) => {
     body = JSON.parse(text);
   } catch {
     return reply({ error: 'bad-json' }, 400);
+  }
+
+  if (body && typeof body.on === 'boolean') {
+    await s.setJSON(ON, { on: body.on });
+    // Switching on also asks for a reading straight away.
+    if (body.on) await s.setJSON(WANT, { at: Date.now() });
+    return reply({ ok: true });
   }
 
   if (body && body.request === true) {

@@ -248,6 +248,8 @@ The nappy guide is general (about one wet nappy per day of age for the first six
 
 A small ESP32 with a temperature and humidity sensor posts the real room temperature to `/api/room`, and the screen uses it in place of the outside figure (the page can also read `data.json` straight from a pod at an IP address).
 
+**On and off.** The sensor is off until you tap **Turn room sensor on**, and the switch is shared by every screen. Off, the screen uses the outside temperature and the pod only asks every 30 seconds whether it has been switched on. On, it works as below.
+
 **Check now.** The button under the temperature asks for a reading straight away instead of waiting for the pod's next regular one:
 
 1. The page sends `POST /api/room` with `{ "request": true }`. The site keeps a request note for a minute, or until the pod posts its next reading.
@@ -255,7 +257,7 @@ A small ESP32 with a temperature and humidity sensor posts the real room tempera
 3. When it sees `want: true`, the pod reads its sensor and posts a reading as normal (`POST /api/room` with `{ "temp": 21.5, "hum": 55 }`).
 4. The page asks for the latest reading every 1.5 seconds until one newer than the tap arrives (it says "Updated just now"), and gives up after 20 seconds with "No answer yet" and how old the last reading is.
 
-A pod that does not ask for requests still works. Check now then shows its next regular reading if that arrives within the 20 seconds. The pod's asking is a tiny request, so every 5 seconds is roughly 17,000 a day, well inside the free plan's 100,000.
+A pod that does not ask for requests still works. Check now then shows its next regular reading if that arrives within the 20 seconds. The pod's asking is a tiny request, so every 30 seconds while off is roughly 2,900 a day, and every 5 seconds while on is roughly 17,000, inside the free plan's 100,000.
 
 ## Files
 
