@@ -89,12 +89,14 @@ export default async (req) => {
 
   if (req.method === 'GET') {
     const url = new URL(req.url);
-    let seen = await s.get(SEEN, { type: 'json' });
+    // Asked for together so they go to the store as one request, not three (the nursery screen asks every few
+    // seconds, and the free plan counts each one).
+    let [seen, state, m] = await Promise.all([s.get(SEEN, { type: 'json' }), read(s), s.get(MIRROR, { type: 'json' })]);
     if (url.searchParams.get('speaker') === '1' && (!seen || !Number.isFinite(seen.at) || now - seen.at > SEEN_EVERY)) {
       seen = { at: now };
       await s.setJSON(SEEN, seen);
     }
-    return reply({ ...view(await read(s), seen, now), m: live(await s.get(MIRROR, { type: 'json' }), now) });
+    return reply({ ...view(state, seen, now), m: live(m, now) });
   }
   if (req.method !== 'POST') return reply({ error: 'method' }, 405);
 
