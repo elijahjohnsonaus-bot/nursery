@@ -215,15 +215,6 @@ body.night input[type=range]::-webkit-slider-thumb{background:var(--amber)}
 input[type=text], input[type=time], input[type=password], input[type=date]{font-size:3.2vmin; padding:1.2vmin 2vmin; border:.3vmin solid var(--line); border-radius:1.6vmin; background:transparent; margin-right:1.6vmin; min-height:8vmin}
 input[type=text], input[type=password]{width:56vmin}
 a.btn{display:inline-block; text-decoration:none; color:inherit}
-.mirsw{flex:none; display:flex; align-items:center; gap:.5em; height:2.5em; padding:0 .45em 0 .9em; border:0; border-radius:2em; background:var(--sf); box-shadow:var(--shadow); color:inherit; font:inherit; font-weight:600; cursor:pointer}
-.mirsw[hidden], #mirNote[hidden]{display:none}
-.panel-head .mirsw{margin-left:auto; margin-right:.8em}
-.mirsw i{position:relative; width:2.6em; height:1.6em; border-radius:2em; background:var(--hair, rgba(128,128,128,.28)); transition:background .2s}
-.mirsw i:after{content:""; position:absolute; top:.15em; left:.15em; width:1.3em; height:1.3em; border-radius:50%; background:#fff; box-shadow:0 .1em .3em rgba(0,0,0,.25); transition:left .2s}
-.mirsw[aria-checked="true"] i{background:var(--brand)} .mirsw[aria-checked="true"] i:after{left:1.15em}
-body.night .mirsw{box-shadow:inset 0 0 0 1px var(--hair)} body.night .mirsw i:after{background:var(--amber-dim)} body.night .mirsw[aria-checked="true"] i:after{background:var(--amber)}
-#mirNote{position:fixed; z-index:40; left:50%; bottom:.5em; transform:translateX(-50%); padding:.25em .9em; border-radius:2em; background:rgba(34,48,43,.82); color:#fff; font-size:2.4vmin; pointer-events:none; white-space:nowrap}
-body.night #mirNote{background:#000; color:var(--amber-dim); box-shadow:inset 0 0 0 1px var(--line)}
 .sound-grid{display:flex; flex-wrap:wrap; margin-bottom:2vmin}
 .sound{width:calc(33.333% - 1.6vmin); margin:0 1.6vmin 1.6vmin 0; text-align:left; background:transparent; border:.3vmin solid var(--line); border-radius:2vmin; padding:2vmin 2.4vmin; min-height:13vmin}
 .sound b{display:block; font-size:3.3vmin; font-weight:600}
@@ -1063,7 +1054,6 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       <nav class="b-tabs" id="bTabs" aria-label="Baby"></nav>
       <span class="b-clock" data-clock></span>
       <button class="b-pill" id="bPill" data-b="pill" aria-label="Sync now"><i></i><span id="bPillT">Connecting</span></button>
-      <button class="mirsw" type="button" role="switch" aria-checked="false" aria-label="Show on the nursery screen" hidden><span>Echo</span><i></i></button>
       <button class="b-menu b-askb" data-b="ask" aria-label="Ask a question"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4l1.9 5.1L17 11l-5.1 1.9L10 18l-1.9-5.1L3 11l5.1-1.9z"/><path d="M18 3v4M16 5h4"/></svg></button>
       <button class="b-menu" data-b="menu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </header>
@@ -1075,7 +1065,6 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   <header class="b-head">
     <span class="b-av pg-av" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-6.5 8 6.5"/><path d="M6 9.5V19h12V9.5"/><path d="M10 19v-5h4v5"/></svg></span>
     <div class="b-who"><p class="b-name">Home</p><p class="b-age" id="hDate"></p></div>
-    <button class="mirsw" type="button" role="switch" aria-checked="false" aria-label="Show on the nursery screen" hidden><span>Echo</span><i></i></button>
     <button class="b-menu" data-menu aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </header>
   <div class="b-body pg-body">
@@ -1112,7 +1101,6 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     <div class="b-who"><p class="b-name">Nursery</p><p class="b-age" id="date"></p></div>
     <button class="pill" id="pill" hidden></button>
     <span class="b-clock" id="clock"></span>
-    <button class="mirsw" type="button" role="switch" aria-checked="false" aria-label="Show on the nursery screen" hidden><span>Echo</span><i></i></button>
     <button class="b-menu" data-menu aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </header>
   <div class="b-body pg-body">
@@ -1175,7 +1163,6 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       <span class="b-av cam-av" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="13" height="10" rx="2.5"/><path d="M16 11l5-3v8l-5-3"/></svg></span>
       <div class="b-who"><p class="b-name">Camera</p><p class="b-age" id="camState">Off</p></div>
       <span class="b-clock" data-clock></span>
-      <button class="mirsw" type="button" role="switch" aria-checked="false" aria-label="Show on the nursery screen" hidden><span>Echo</span><i></i></button>
       <button class="b-menu" id="camMenu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </header>
     <div class="b-body">
@@ -1215,12 +1202,11 @@ body.night .appage .h-cal .cal-ev{background:transparent}
 </nav>
 
 
-<p id="mirNote" hidden>Showing a phone</p>
 <div class="logtoast" id="logToast" role="status" aria-live="polite"><span id="lt-msg"></span><button id="lt-undo" hidden>Undo</button></div>
 
 <section class="overlay" id="sounds" aria-label="Sounds">
   <div class="panel">
-    <div class="panel-head"><h2>Sounds</h2><button class="mirsw" type="button" role="switch" aria-checked="false" aria-label="Show on the nursery screen" hidden><span>Echo</span><i></i></button><button class="btn" data-close>Done</button></div>
+    <div class="panel-head"><h2>Sounds</h2><button class="btn" data-close>Done</button></div>
     <div class="sound-grid" id="soundGrid">
       <button class="sound" data-sound="white"><b>White noise</b><span>Even hiss, masks other noise</span></button>
       <button class="sound" data-sound="pink"><b>Pink noise</b><span>Softer, like steady rain</span></button>
@@ -1239,7 +1225,6 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     </div>
     <div class="row"><span class="lbl">Volume</span><input type="range" id="vol" min="0" max="100" step="1" aria-label="Volume"></div>
     <div class="row end"><span class="lbl" id="soundStatus"></span><button class="btn primary" id="playBtn">Play</button></div>
-    <p class="hint" id="soundWhere"></p>
     <p class="hint">Keep it quiet and as far from the cot as you can. A timer is gentler than playing all night. If you can&rsquo;t hear it, turn up the volume.</p>
   </div>
 </section>
@@ -1252,7 +1237,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
 
 <section class="overlay" id="settings" aria-label="Settings">
   <div class="panel">
-    <div class="panel-head"><h2>Settings</h2><button class="mirsw" type="button" role="switch" aria-checked="false" aria-label="Show on the nursery screen" hidden><span>Echo</span><i></i></button><button class="btn" data-close>Done</button></div>
+    <div class="panel-head"><h2>Settings</h2><button class="btn" data-close>Done</button></div>
 
     <div class="set" id="syncSet" hidden>
       <h3>Shared settings</h3>
@@ -1269,7 +1254,6 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       <div class="row"><span class="lbl">Logged as</span><input type="text" id="pipBy" placeholder="Nursery screen" autocomplete="off" aria-label="Name shown on entries logged here"><span class="muted">shown next to everything logged here</span></div>
       <div class="row"><span class="lbl">Logging</span><button class="chip" id="pipLog">Let this screen log feeds, nappies and sleep</button></div>
             <div class="row"><span class="lbl">Main page</span><button class="chip" data-main="baby">Baby</button><button class="chip" data-main="home">Home</button></div>
-            <div class="row"><span class="lbl">This is the nursery screen (Echo)</span><button class="chip" data-speaker="yes">Yes</button><button class="chip" data-speaker="no">No</button></div>
     </div>
 
     <div class="set">
@@ -1325,7 +1309,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
 (function () {
   'use strict';
 
-  var VERSION = '9 Dec 2026, v31';
+  var VERSION = '11 Dec 2026, v32';
 
   // ---------- small helpers ----------
   function $(id) { return document.getElementById(id); }
@@ -1859,7 +1843,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       lastMode = mode;
       tlKey = '';
       // night is the nursery screen, day is Home, unless someone is in the middle of using the screen (a phone mid-feed)
-      if (left && !Mir.live && window.innerWidth > window.innerHeight) Pager.go(mode === 'night' ? P_NURSERY : mainPage(), true);
+      if (left && window.innerWidth > window.innerHeight) Pager.go(mode === 'night' ? P_NURSERY : mainPage(), true);
     }
     setText(el.clock, clockText(now));
     setText(el.date, dateText(now) + pipAge());
@@ -1868,7 +1852,6 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     renderPill(now);
     renderPip(now);
     homeRender(now);
-    mirPaint();
     show(el.checkRow, roomOn && !!room);   // the Check now button, once the pod has reported at least once
 
     var r = reading(now);
@@ -1975,7 +1958,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   function openPanel(node) {
     openOverlay = node;
     node.classList.add('open');
-    if (node === el.sounds) { syncSounds(); sndGet(); }
+    if (node === el.sounds) syncSounds();
     if (node === el.settings) { pip.dirty = false; sync.dirty = false; syncSettings(); syncSoon(0); phRefresh(); }
   }
   function closePanel() {
@@ -2145,7 +2128,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   }
   el.checkBtn.addEventListener('click', checkNow);
 
-  // ---------- sounds (made on the Echo; the shushing is a real recording, shush.mp3, a 2 minute seamless loop) ----------
+  // ---------- sounds (made on this screen; the shushing is a real recording, shush.mp3, a 2 minute seamless loop) ----------
   var SOUND_NAMES = { white: 'White noise', pink: 'Pink noise', brown: 'Brown noise', shush: 'Shushing', ocean: 'Ocean waves', heart: 'Heartbeat' };
   var Sound = (function () {
     var ctx = null, master = null, nodes = [], beatTimer = null, stopTimer = null;
@@ -2284,38 +2267,18 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     return api;
   })();
 
-  // ---------- the sound remote ----------
-  // What should be playing lives on the server (/api/sound). Any screen can start or stop it, change the volume or
-  // set the timer; the nursery screen (the Echo) asks every few seconds and makes the sound. So a phone is a remote:
-  // it plays nothing itself unless it is set to (Settings, This screen).
-  var Snd = { st: null, local: null, skew: 0, age: null, pending: 0, drag: 0, blocked: false, err: false, vol: -1, volT: null, tick: 0 };
-  // The Echo switch on a phone's Home page. On: the Echo shows what this phone shows and plays its sounds. Off: this
-  // phone is on its own, and its sounds play here. `live` and `rev` are the Echo's side of it.
-  var Mir = { on: load('nursery.mirror') === true, id: load('nursery.mirrorId'), last: '', sentAt: 0, live: false, rev: -1 };
-  if (!Mir.id) { Mir.id = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); save('nursery.mirrorId', Mir.id); }
-  function localOnly() { return !isSpeaker() && !Mir.on; }
-  function isSpeaker() {
-    var v = load('nursery.speaker');
-    if (v === true || v === false) return v;
-    return load('nursery.byok') === true && settings.pip.by === 'Nursery screen';   // the screen that was told it is the nursery screen
-  }
+  // ---------- sounds ----------
+  // Each screen plays its own sounds. Nothing is sent to the server.
+  var Snd = { local: null, vol: -1, volT: null };
   function timerMs(key) { return key === 'never' ? 0 : key === 'morning' ? Math.max(0, nextMorning(new Date()) - Date.now()) : (+key || 60) * 60000; }
-  function sndHdr(json) { var h = {}; if (sync && sync.pass) h['x-nursery-pass'] = sync.pass; if (json) h['content-type'] = 'application/json'; return h; }
-  // What is wanted, with the stop time in this device's own clock.
   function sndView() {
-    var st = Snd.st, d = settings.sound, l = Snd.local;
-    if (localOnly()) {
-      if (!l) return { playing: false, type: d.type, volume: d.volume, timer: d.timer, endsAt: 0 };
-      return { playing: l.playing && !(l.endsAt && Date.now() >= l.endsAt - 1500), type: l.type, volume: l.volume, timer: l.timer, endsAt: l.endsAt };
-    }
-    if (!st) return { playing: false, type: d.type, volume: d.volume, timer: d.timer, endsAt: 0 };
-    var end = st.endsAt ? st.endsAt - Snd.skew : 0;
-    return { playing: !!st.playing && !(end && Date.now() >= end - 1500), type: st.type, volume: st.volume, timer: st.timer, endsAt: end };
+    var d = settings.sound, l = Snd.local;
+    if (!l) return { playing: false, type: d.type, volume: d.volume, timer: d.timer, endsAt: 0 };
+    return { playing: l.playing && !(l.endsAt && Date.now() >= l.endsAt - 1500), type: l.type, volume: l.volume, timer: l.timer, endsAt: l.endsAt };
   }
   function soundStatus(now) {
     var v = sndView();
     if (!v.playing) return '';
-    if (Snd.blocked && isSpeaker()) return 'Tap here to start the sound';
     var name = SOUND_NAMES[v.type];
     if (!v.endsAt) return name;
     var left = v.endsAt - now.getTime();
@@ -2327,83 +2290,34 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     show(el.pill, !!s);
     if (s) setText(el.pill, s);
   }
-  // Make the sound this screen should be making: the server's on the nursery screen, its own on a phone with the
-  // switch off, and none on a phone with the switch on (the Echo makes it).
+  // Make the sound that is wanted.
   function sndApply() {
-    if (!isSpeaker() && Mir.on) { if (Sound.playing) Sound.stop(false); return; }
-    if (isSpeaker() && !Snd.st) return;
     var v = sndView();
-    if (!v.playing) { if (Sound.playing) Sound.stop(false); Snd.blocked = false; return; }
+    if (!v.playing) { if (Sound.playing) Sound.stop(false); return; }
     if (v.endsAt && v.endsAt - Date.now() < 3000) return;   // about to stop: don't start it again
-    if (Sound.playing !== v.type) {
-      Sound.play(v.type, v.volume, 'never'); Snd.vol = v.volume;
-      // A browser can refuse sound until someone taps the screen once. Say so rather than sit there silent.
-      setTimeout(function () { if (sndView().playing && Sound.playing && !Sound.running()) { Snd.blocked = true; renderPill(new Date()); syncSounds(); } }, 700);
-    } else if (Snd.vol !== v.volume) { Sound.setVolume(v.volume); Snd.vol = v.volume; }
+    if (Sound.playing !== v.type) { Sound.play(v.type, v.volume, 'never'); Snd.vol = v.volume; }
+    else if (Snd.vol !== v.volume) { Sound.setVolume(v.volume); Snd.vol = v.volume; }
     if (Sound.playing && Math.abs((Sound.endsAt || 0) - v.endsAt) > 2500) Sound.setEnd(v.endsAt);
   }
-  function sndTake(j) {
-    if (!j || !j.s) return;
-    Snd.st = j.s; Snd.skew = j.now - Date.now(); Snd.err = false;
-    Snd.age = typeof j.speakerAge === 'number' ? j.speakerAge : null;
+  function sndSend(patch) {
+    var v = sndView();
+    if (patch.type !== undefined) settings.sound.type = patch.type;
+    if (patch.volume !== undefined) settings.sound.volume = patch.volume;
+    if (patch.timer !== undefined) settings.sound.timer = patch.timer;
+    var l = { playing: v.playing, type: patch.type || v.type, volume: patch.volume !== undefined ? patch.volume : v.volume, timer: patch.timer || v.timer, endsAt: v.endsAt };
+    if (patch.play !== undefined) l.playing = patch.play;
+    if (patch.play === true || patch.timer !== undefined) { var len = timerMs(l.timer); l.endsAt = len ? Date.now() + len : 0; }
+    Snd.local = l; saveSettings();
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* iPhone only */ }
     sndApply(); syncSounds(); renderPill(new Date());
   }
-  function sndPost(body) {
-    return fetch('/api/sound', { method: 'POST', headers: sndHdr(true), body: JSON.stringify(body), cache: 'no-store' })
-      .then(function (r) { return r.ok ? r.json() : null; });
-  }
-  function sndGet() {
-    fetch('/api/sound' + (isSpeaker() ? '?speaker=1' : ''), { headers: sndHdr(false), cache: 'no-store' })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) {
-        if (!j) { Snd.err = true; syncSounds(); return; }
-        if (!Snd.pending && Date.now() > Snd.drag) sndTake(j);   // not while a change is on its way or a finger is on the slider
-        mirTake(j.m);
-      }, function () { Snd.err = true; syncSounds(); });
-  }
-  // A change: show it at once, play it here if this is the nursery screen, and tell the server.
-  function sndSend(patch) {
-    var v = sndView(), st = { rev: Snd.st ? Snd.st.rev : 0, playing: v.playing, type: v.type, volume: v.volume, timer: v.timer, endsAt: v.endsAt ? v.endsAt + Snd.skew : 0 };
-    if (localOnly()) {
-      if (patch.type !== undefined) settings.sound.type = patch.type;
-      if (patch.volume !== undefined) settings.sound.volume = patch.volume;
-      if (patch.timer !== undefined) settings.sound.timer = patch.timer;
-      var l = { playing: v.playing, type: patch.type || v.type, volume: patch.volume !== undefined ? patch.volume : v.volume, timer: patch.timer || v.timer, endsAt: v.endsAt };
-      if (patch.play !== undefined) l.playing = patch.play;
-      if (patch.play === true || patch.timer !== undefined) { var len = timerMs(l.timer); l.endsAt = len ? Date.now() + len : 0; }
-      Snd.local = l; saveSettings();
-      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* iPhone only */ }
-      sndApply(); syncSounds(); renderPill(new Date());
-      return;
-    }
-    if (patch.play === true || patch.timer !== undefined) patch.ms = timerMs(patch.timer !== undefined ? patch.timer : v.timer);
-    patch.by = settings.pip.by || '';
-    if (patch.type !== undefined) st.type = patch.type;
-    if (patch.volume !== undefined) st.volume = patch.volume;
-    if (patch.timer !== undefined) st.timer = patch.timer;
-    if (patch.play === true) { st.playing = true; st.endsAt = patch.ms ? Date.now() + Snd.skew + patch.ms : 0; }
-    else if (patch.play === false) { st.playing = false; st.endsAt = 0; }
-    else if (patch.timer !== undefined && st.playing) st.endsAt = patch.ms ? Date.now() + Snd.skew + patch.ms : 0;
-    Snd.st = st; sndApply(); syncSounds(); renderPill(new Date());
-    Snd.pending++;
-    sndPost(patch)
-      .then(function (j) { Snd.pending--; if (!j) Snd.err = true; if (j && !Snd.pending) sndTake(j); else syncSounds(); },
-            function () { Snd.pending--; Snd.err = true; syncSounds(); });
-  }
   function syncSounds() {
-    var v = sndView(), i, bs = el.sounds.querySelectorAll('[data-sound]'), ts = el.sounds.querySelectorAll('[data-timer]'), w = $('soundWhere'), t;
+    var v = sndView(), i, bs = el.sounds.querySelectorAll('[data-sound]'), ts = el.sounds.querySelectorAll('[data-timer]');
     for (i = 0; i < bs.length; i++) bs[i].classList.toggle('on', bs[i].getAttribute('data-sound') === v.type);
     for (i = 0; i < ts.length; i++) ts[i].classList.toggle('on', ts[i].getAttribute('data-timer') === v.timer);
-    if (Date.now() > Snd.drag) el.vol.value = v.volume;
+    el.vol.value = v.volume;
     setText(el.playBtn, v.playing ? 'Stop' : 'Play');
     setText(el.soundStatus, v.playing ? soundStatus(new Date()) : 'Not playing');
-    if (localOnly()) t = 'Plays on this phone only. Turn on the Echo switch on Home to use the nursery screen.';
-    else if (isSpeaker()) t = Snd.blocked ? 'Tap the screen once to let it make sound.' : 'Plays on this screen. Phones can start, stop and change it.';
-    else if (Snd.err) t = 'Can’t reach the nursery server. Check the connection.';
-    else if (Snd.age === null) t = 'Plays on the nursery screen. It hasn’t checked in yet: on that screen, open Menu, Settings, This screen and set This is the nursery screen to Yes.';
-    else if (Snd.age > 60000) t = 'Plays on the nursery screen, which hasn’t checked in for a while. Check it’s on and the app is open.';
-    else t = 'Plays on the nursery screen.';
-    if (w) setText(w, t);
   }
   el.sounds.addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('button') : null;
@@ -2414,110 +2328,11 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   });
   el.vol.addEventListener('input', function () {
     var val = +el.vol.value;
-    Snd.drag = Date.now() + 1500;
-    if (localOnly()) { settings.sound.volume = val; if (Snd.local) Snd.local.volume = val; }
-    else if (Snd.st) Snd.st.volume = val; else settings.sound.volume = val;
+    settings.sound.volume = val;
+    if (Snd.local) Snd.local.volume = val;
     sndApply();
-    clearTimeout(Snd.volT); Snd.volT = setTimeout(function () { sndSend({ volume: val }); }, 250);
+    clearTimeout(Snd.volT); Snd.volT = setTimeout(saveSettings, 250);
   });
-  el.vol.addEventListener('change', function () { clearTimeout(Snd.volT); Snd.drag = 0; sndSend({ volume: +el.vol.value }); });
-  // One tap on the nursery screen lets the browser play sound; after a restart that is all it takes.
-  function sndUnlock() { if (isSpeaker()) { Sound.unlock(); if (Snd.blocked) { Snd.blocked = false; renderPill(new Date()); syncSounds(); } } }
-  document.addEventListener('pointerdown', sndUnlock, true);
-  document.addEventListener('touchstart', sndUnlock, true);
-  // The nursery screen asks every 4 seconds; a phone every 16, or every 4 while the Sounds panel is open.
-  setInterval(function () {
-    if (document.hidden) return;
-    Snd.tick++;
-    if (isSpeaker() || openOverlay === el.sounds || !Snd.st || Snd.tick % 4 === 0) sndGet();
-  }, 4000);
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) sndGet(); });
-  sndGet();
-
-  // ---------- the Echo switch: show this phone on the nursery screen ----------
-  var mirSws = document.querySelectorAll('.mirsw');
-  function mirPaint() {
-    for (var i = 0; i < mirSws.length; i++) {
-      show(mirSws[i], !isSpeaker() && /^https?:$/.test(location.protocol));
-      mirSws[i].setAttribute('aria-checked', Mir.on && !isSpeaker() ? 'true' : 'false');
-    }
-    show($('mirNote'), isSpeaker() && Mir.live);
-  }
-  // The part of what is showing that scrolls.
-  function mirBox() {
-    if (openOverlay === el.sounds) return el.sounds.querySelector('.panel');
-    return document.getElementById(PAGES[Pager.at].id).querySelector('.b-body');
-  }
-  function mirScroll() { var b = mirBox(), room = b ? b.scrollHeight - b.clientHeight : 0; return room > 0 ? Math.round(b.scrollTop / room * 50) / 50 : 0; }
-  // On the phone: say what changed, and every 20 seconds that it is still here. Settings stay private to the phone.
-  function mirSend() {
-    if (!Mir.on || isSpeaker() || document.hidden) return;
-    var now = Date.now(), priv = openOverlay === el.settings || (Pager.at === P_BABY && Baby.tab === 'settings');
-    var s = { id: Mir.id, on: true, page: PAGES[Pager.at].hash, tab: Baby.tab, hist: Baby.hist, day: bDay0(Baby.day), sounds: openOverlay === el.sounds, scroll: mirScroll() };
-    var key = JSON.stringify(s), beat = !!Mir.last && (priv || key === Mir.last);
-    if (beat && now - Mir.sentAt < 20000) return;
-    if (!beat && priv) return;
-    if (!beat) Mir.last = key;
-    Mir.sentAt = now;
-    sndPost({ mirror: beat ? { id: Mir.id, beat: true } : s }).then(function (j) {
-      if (!j) Mir.last = '';
-      else if (beat && !j.m) Mir.last = '';   // it had been dropped, so send the whole picture again
-    }, function () { Mir.last = ''; });
-  }
-  function mirSet(on) {
-    var v = sndView(), left = v.endsAt ? Math.max(0, v.endsAt - Date.now()) : 0;
-    var move = v.playing ? { type: v.type, volume: v.volume, timer: v.timer, play: true, ms: left, by: settings.pip.by || '' } : null;
-    Mir.on = on; Mir.last = ''; save('nursery.mirror', on);
-    mirPaint();
-    if (on) {
-      // a sound playing on the phone moves to the Echo, with the time it had left
-      Snd.local = null; sndApply();
-      (move ? sndPost(move) : Promise.resolve()).then(sndGet, sndGet);
-      mirSend();
-      if (Snd.age === null || Snd.age > 60000) toast('The nursery screen hasn’t checked in. Open the app on it.', false);
-      else toast('Showing on the nursery screen', false);
-    } else {
-      // and a sound on the Echo moves back to the phone
-      Snd.local = move ? { playing: true, type: v.type, volume: v.volume, timer: v.timer, endsAt: v.endsAt } : null;
-      sndApply();
-      if (move) sndPost({ play: false }).then(sndGet, sndGet);
-      sndPost({ mirror: { id: Mir.id, on: false } }).then(null, function () { /* it drops off by itself */ });
-      toast('Just this phone', false);
-    }
-    syncSounds(); renderPill(new Date());
-  }
-  // On the Echo: follow the phone, and go back to normal when it lets go.
-  function mirTake(m) {
-    if (!isSpeaker()) return;
-    if (!m) {
-      if (!Mir.live) return;
-      Mir.live = false; Mir.rev = -1; mirPaint();
-      if (openOverlay === el.sounds) closePanel();
-      Baby.tab = 'today'; Baby.html = '';
-      Pager.go(modeNow(new Date()) === 'night' ? P_NURSERY : mainPage());
-      Baby.paint();
-      return;
-    }
-    Mir.live = true; mirPaint(); frameTouched();
-    if (Frame.on) Frame.close();
-    if (m.rev === Mir.rev) return;
-    Mir.rev = m.rev;
-    if (openOverlay && openOverlay !== el.sounds) return;   // someone is in Settings on the Echo
-    if (Baby.sheet) bCloseSheet();
-    if (openOverlay && !m.sounds) closePanel();
-    var i = pageIn(m.page);
-    if (m.page === 'baby') { Baby.tab = m.tab; Baby.hist = m.hist; if (m.day) Baby.day = m.day + 12 * HOUR; Baby.html = ''; }
-    if (i >= 0 && i !== Pager.at) Pager.go(i);
-    if (m.page === 'baby') Baby.paint();
-    if (m.sounds && openOverlay !== el.sounds) openPanel(el.sounds);
-    setTimeout(function () { var b = mirBox(); if (b) b.scrollTop = m.scroll * Math.max(0, b.scrollHeight - b.clientHeight); }, 400);
-  }
-  Array.prototype.forEach.call(mirSws, function (b) {
-    b.addEventListener('click', function (e) { e.stopPropagation(); mirSet(!Mir.on); });
-  });
-  setInterval(mirSend, 700);
-  setInterval(function () { if (Mir.live && isSpeaker() && !document.hidden) sndGet(); }, 1200);
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) Mir.last = ''; });
 
   // ---------- settings panel ----------
   function syncSettings() {
@@ -2548,12 +2363,6 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     } else if (b.id === 'syncSave') { syncConnect(); return; }
     else if (b.id === 'syncOff') { syncDisconnect(); return; }
     else if (b.hasAttribute('data-main')) { save('nursery.main', b.getAttribute('data-main')); syncScreen(); return; }
-    else if (b.hasAttribute('data-speaker')) {
-      save('nursery.speaker', b.getAttribute('data-speaker') === 'yes');
-      setTimeout(mirPaint, 0);
-      if (!isSpeaker() && Sound.playing) Sound.stop(true);
-      Snd.blocked = false; syncScreen(); sndGet(); return;
-    }
     else if (b.id === 'pipLog') { settings.pip.log = settings.pip.log === false; }
     else if (b.id === 'placeFind') { findPlace(); return; }
     else if (b.hasAttribute('data-lat')) {
@@ -3093,8 +2902,6 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     $('pipLog').classList.toggle('on', settings.pip.log !== false);
     var m = mainPage() === P_HOME ? 'home' : 'baby', cs = document.querySelectorAll('[data-main]');
     for (var i = 0; i < cs.length; i++) cs[i].classList.toggle('on', cs[i].getAttribute('data-main') === m);
-    var ss = document.querySelectorAll('[data-speaker]');
-    for (var k = 0; k < ss.length; k++) ss[k].classList.toggle('on', (ss[k].getAttribute('data-speaker') === 'yes') === isSpeaker());
   }
   el.pipBy.addEventListener('input', function () { pip.dirty = true; });
   el.pipBy.addEventListener('change', function () {
@@ -3802,7 +3609,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   // Back to the main page once the screen has been left alone (not while the camera is on).
   function pagerIdle() {
     var m = mainPage();
-    if (Pager.at === m || lastMode !== 'day' || openOverlay || Frame.on || Baby.sheet || Camera.on || Mir.live || el.controls.classList.contains('show')) return;
+    if (Pager.at === m || lastMode !== 'day' || openOverlay || Frame.on || Baby.sheet || Camera.on || el.controls.classList.contains('show')) return;
     if (window.innerHeight > window.innerWidth) return;   // a phone held upright is being used, not left on a shelf
     if (Date.now() - frameTouch.at >= HOME_RETURN) Pager.go(m);
   }
@@ -6571,7 +6378,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
         if (!n) { toast('Type your name first', false); break; }
         settings.pip.by = n.slice(0, 40); save('nursery.byok', true); saveSettings(); Baby.html = ''; Baby.paint(); toast('Logging as ' + n, false);
         break;
-      case 'whoecho': save('nursery.byok', true); save('nursery.speaker', true); sndGet(); Baby.html = ''; Baby.paint(); break;
+      case 'whoecho': save('nursery.byok', true); save('nursery.speaker', true); Baby.html = ''; Baby.paint(); break;
       case 'guide-toggle': settings.pip.guide = settings.pip.guide === false; saveSettings(); Baby.html = ''; Baby.paint(); break;
       case 'gap': n = String(v || '').split(':'); gapStep(n[0], +n[1] || 0); Baby.html = ''; refresh(); Remind.soon(); break;
       case 'bed-clear': bSetShared('bed', ''); break;
@@ -6837,7 +6644,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       var tag = r.headers.get('etag') || r.headers.get('last-modified');
       if (!r.ok || !tag) return;
       if (pageTag === null) { pageTag = tag; return; }
-      var busy = Mir.live || Sound.playing || Frame.on || openOverlay || el.controls.classList.contains('show') || Baby.sheet || bTyping();
+      var busy = Sound.playing || Frame.on || openOverlay || el.controls.classList.contains('show') || Baby.sheet || bTyping();
       if (tag !== pageTag && !busy && modeNow(new Date()) === 'day') location.reload();
     }).catch(function () { /* offline; try again later */ });
   }

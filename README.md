@@ -10,7 +10,7 @@ An always-on screen for the nursery, built for an Amazon Echo Show 8 running Lin
 - **Camera**: its own page, the Owlet camera's picture on the Echo and on phones on the home Wi-Fi, through the video bridge running on the Echo (see Camera).
 - Sun, rain, air quality and tonight's temperatures.
 - A night look (dim amber) that switches on and off by itself. **Day look** or **Night look** in the menu changes it on that device until the next scheduled change (the morning or the evening), and it stays that way if the page reloads.
-- Sounds (white, pink and brown noise, a recorded shushing loop (`shush.mp3`), waves, heartbeat) with timers, played on the nursery screen and controlled from any phone.
+- Sounds (white, pink and brown noise, a recorded shushing loop (`shush.mp3`), waves, heartbeat) with timers, played on whichever screen you start them on.
 - The last feed, the next feed and side, nappies, awake time and the next sleep on the Home and nursery screens, and the week and the leap under the clock on Home.
 - Home: the family calendar, the photos, the weather and the baby at a glance, with the nursery screen one swipe away (see Pages).
 - The same settings on the Echo, a laptop and a phone (see Shared settings).
@@ -74,15 +74,9 @@ Setting it up: the Gemini key is never kept in this repo or in the page. Either 
 
 Limits: 60 questions a day (it starts again overnight), so a leaked address can't run up a bill. Entries are sent to Google when you ask, and on a free key Google may use them to improve its products. Keep the address to yourselves, or lock the site with a passcode (below).
 
-### Sounds from your phone
+### Sounds
 
-**The Echo switch** is at the top of every page on a phone, including Sounds and Settings. On: the Echo shows the same page, Baby tab and Sounds panel as the phone, and the sounds play on the Echo. Off: the phone is on its own and its sounds play on the phone. Pop-ups and Settings aren't copied. A sound that is playing moves across when the switch is flicked.
-
-The sound is made on the nursery screen (the Echo), and a phone with the Echo switch on can run it. On a phone, Menu, Sounds starts and stops it, picks the sound, sets the volume and sets the timer (30 minutes, 1 or 2 hours, in the morning, or keep going). The panel and the pill on the phone show what is playing and how long is left, and say if the Echo hasn't checked in lately.
-
-How it works: what should be playing (sound, volume, stop time) is kept by the Worker (`/api/sound`). The nursery screen asks every 4 seconds and plays what it says, so a change from a phone with the switch on reaches it within a few seconds. A phone asks every 16 seconds, or every 4 while the Sounds panel is open. A phone with the Echo switch off plays its own sounds and sends nothing (an iPhone may stop them when it locks).
-
-Which screen plays: the one told it is the nursery screen (the button on Today, "This is the nursery screen"), or whichever has Settings, This screen, This is the nursery screen set to Yes. Set it once on the Echo. If you want a phone, laptop or second Echo to play as well, set it the same way. If a browser refuses sound until someone touches it (for example after the Echo restarts), the pill on the Echo says "Tap here to start the sound"; one tap anywhere on the screen is enough.
+Menu, Sounds on any screen starts and stops a sound on that screen, picks it, sets the volume and sets the timer (30 minutes, 1 or 2 hours, in the morning, or keep going). Each screen plays its own sounds and nothing is sent to the server, so one screen can't control another. An iPhone may stop a sound when it locks.
 
 ### The medicine taper
 
@@ -277,7 +271,6 @@ A pod that does not ask for requests still works. Check now then shows its next 
 - `server/room.js`: the sensor pod's reading (`/api/room`).
 - `server/glance.js` and `server/glance-data.js`: the read-only summary the iPhone widget shows (`/api/glance`).
 - `widget/nursery-widget.js`: the Scriptable widget script for the iPhone Home Screen.
-- `server/sound.js`: the sound remote, what should be playing on the nursery screen (`/api/sound`).
 - `server/ask.js`: Ask, which sends a question and the entries snapshot to Gemini (`/api/ask`).
 - `server/push.js` and `server/webpush.js`: the reminders (`/api/push`), and sending them with Web Push.
 - `server/store.js` and `server/blobs.js`: the Durable Object storage everything above uses, and its alarm for reminders.
