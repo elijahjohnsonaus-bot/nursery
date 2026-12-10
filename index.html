@@ -5213,12 +5213,17 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       if (navigator.clipboard && w) navigator.clipboard.writeText(box.value).then(done, no); else no();
     }
   }
-  // The reminders: each dose at its time, a nudge an hour later if it isn't logged, and the pre-feed wait.
+  // The reminders: each dose at its time, then again an hour later and every 2 hours after that until it is logged
+  // (not past 10 pm, and in the split plan not close to the evening dose), and the pre-feed wait.
   function wnPlanItems(now, items) {
     var w = wnCfg();
     if (!w) return;
-    function add(at, title, body, key) {
-      if (at >= now - 2 * MIN && at <= now + 60 * DAY) items.push({ id: 'med:' + key, at: Math.round(at), kind: 'med', title: title.slice(0, 80), body: say(body).slice(0, 240), night: false });
+    // dose is the entry that makes this reminder pointless: the server skips it once that is logged.
+    function add(at, title, body, key, dose) {
+      if (at < now - 2 * MIN || at > now + 60 * DAY) return;
+      var item = { id: 'med:' + key, at: Math.round(at), kind: 'med', title: title.slice(0, 80), body: say(body).slice(0, 240), night: false };
+      if (dose) item.dose = dose;
+      items.push(item);
     }
     var days = wnDays(w), b = wnBottle(w, days, now);
     days.forEach(function (d) {
@@ -5232,8 +5237,17 @@ body.night .appage .h-cal .cal-ev{background:transparent}
           return;
         }
         var at = wnTimeOf(w, d, x.slot), late = b.discard && d.ts > b.discard ? ' The bottle is past its date, check first.' : '';
-        add(at, x.slot === 'am' ? wnName(w) + ' before first feed' : wnName(w) + ' evening dose', 'Shake the bottle and draw up ' + x.ml + ' mL. Give it 15 to 30 minutes before the feed.' + late, d.ymd + x.slot + Math.round(at / MIN));
-        add(at + 60 * MIN, wnName(w) + ' not logged yet', 'Check whether it was given before giving it. If it was, log it.', 'n' + d.ymd + x.slot + Math.round(at / MIN));
+        var id = wnDoseId(d.ymd, x.slot), key = d.ymd + x.slot + Math.round(at / MIN);
+        add(at, x.slot === 'am' ? wnName(w) + ' before first feed' : wnName(w) + ' evening dose', 'Shake the bottle and draw up ' + x.ml + ' mL. Give it 15 to 30 minutes before the feed.' + late, key, id);
+        // Repeats only for the week ahead, so the list stays short; it is remade whenever the app is open.
+        if (at > now + 7 * DAY) return;
+        var stop = new Date(d.ts), t = at + HOUR;
+        stop.setHours(22, 0, 0, 0);
+        var end = stop.getTime();
+        if (x.slot === 'am' && w.plan === 'split' && d.p === 1) end = Math.min(end, wnTimeOf(w, d, 'pm') - 3 * HOUR);
+        for (var k = 0; t < end; k++, t += 2 * HOUR) {
+          add(t, wnName(w) + ' still not logged', 'Make sure it hasn’t been given already. If not, give it 15 to 30 minutes before the next feed, then log it.', 'n' + k + key, id);
+        }
       });
     });
   }

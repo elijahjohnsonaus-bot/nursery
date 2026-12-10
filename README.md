@@ -86,7 +86,7 @@ Which screen plays: the one told it is the nursery screen (the button on Today, 
 
 ### The medicine taper
 
-On the Baby page (Today and Health): an omeprazole weaning plan with a dose card, a 15 to 30 minute pre-feed timer, the bottle and its use-by date, a calendar, phase extensions, a daily check-in with warnings, and a summary to copy for the paediatrician. Dose reminders come through the app's own reminders (Settings, Reminders, Medicine doses). Check the plan with the prescriber before using it.
+On the Baby page (Today and Health): an omeprazole weaning plan with a dose card, a 15 to 30 minute pre-feed timer, the bottle and its use-by date, a calendar, phase extensions, a daily check-in with warnings, and a summary to copy for the paediatrician. Dose reminders come through the app's own reminders (Settings, Reminders, Medicine doses). A dose that isn't logged is reminded again after an hour and then every 2 hours until 10 pm; the server checks the log before each one. Check the plan with the prescriber before using it.
 
 ### The guide
 

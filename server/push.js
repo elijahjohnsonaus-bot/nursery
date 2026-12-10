@@ -1,6 +1,7 @@
 import { env } from 'cloudflare:workers';
 import { refuse, reply } from './auth.js';
 import { makeVapid, sendPush } from './webpush.js';
+import { getStore } from './blobs.js';
 
 // Reminders, sent straight to the phones from this site (no other app needed).
 //
@@ -54,7 +55,9 @@ function cleanItems(list) {
   const out = [];
   for (const i of list.slice(0, MAX_ITEMS)) {
     if (!i || typeof i !== 'object' || !isStr(i.id, 80) || !Number.isFinite(i.at) || !KINDS.includes(i.kind) || !isStr(i.title, 80)) continue;
-    out.push({ id: i.id, at: Math.round(i.at), kind: i.kind, title: i.title, body: typeof i.body === 'string' ? i.body.slice(0, 240) : '', night: i.night === true });
+    const item = { id: i.id, at: Math.round(i.at), kind: i.kind, title: i.title, body: typeof i.body === 'string' ? i.body.slice(0, 240) : '', night: i.night === true };
+    if (isStr(i.dose, 64)) item.dose = i.dose;   // the log entry that makes this reminder pointless
+    out.push(item);
   }
   return out;
 }
@@ -213,6 +216,21 @@ export async function pushOp(store, op, a) {
 }
 
 // The alarm: send whatever is due, then set the alarm for the next one.
+// Dose reminders repeat until the dose is logged. The phone that logs it may be closed before it can send the new
+// list of reminders, so look at the log itself. If that can't be read, remind anyway.
+async function loggedDoses(due) {
+  const out = new Set();
+  if (!due.some((i) => i.dose)) return out;
+  try {
+    const state = await getStore({ name: 'baby-entries', consistency: 'strong' }).get('state.json', { type: 'json' });
+    for (const i of due) {
+      const e = i.dose && state && state.entries && state.entries[i.dose];
+      if (e && !e.deleted) out.add(i.dose);
+    }
+  } catch (e) { console.error('reminders: could not read the log', e && e.stack || e); }
+  return out;
+}
+
 export async function pushAlarm(store) {
   const now = Date.now();
   const { plan, subs, sent, vapid } = await read(store, ['plan', 'subs', 'sent', 'vapid']);
@@ -221,7 +239,9 @@ export async function pushAlarm(store) {
   const due = plan.items.filter((i) => !done[i.id] && i.at <= now + EARLY && i.at >= now - LATE);
   const gone = new Set();
   const list = Object.entries(subs || {});
+  const logged = await loggedDoses(due);
   for (const item of due) {
+    if (item.dose && logged.has(item.dose)) continue;
     for (const [id, sub] of list) {
       if (gone.has(id) || !wants(sub, item)) continue;
       const status = await deliver(vapid, sub, item);
