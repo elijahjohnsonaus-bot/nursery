@@ -31,6 +31,11 @@ const MAX_MS = 24 * 3600 * 1000;
 const MAX_BODY = 1000;
 const SEEN_EVERY = 30 * 1000;      // how often the speaker's note is rewritten
 
+// What was last read, kept in the Worker for a few seconds so that most checks don't touch the store at all. A
+// change sent through this Worker drops it, and it isn't used while a phone is showing on the Echo.
+const KEEP_FOR = 20 * 1000;
+let kept = null;
+
 const store = () => getStore({ name: 'nursery-sound', consistency: 'strong' });
 const STATE = 'state.json';
 const SEEN = 'seen.json';
@@ -61,6 +66,7 @@ async function mirror(s, b, now) {
     };
   }
   if (next !== cur) await s.setJSON(MIRROR, next);
+  kept = null;
   return reply({ m: live(next, now) });
 }
 
@@ -91,12 +97,17 @@ export default async (req) => {
     const url = new URL(req.url);
     // Asked for together so they go to the store as one request, not three (the nursery screen asks every few
     // seconds, and the free plan counts each one).
-    let [seen, state, m] = await Promise.all([s.get(SEEN, { type: 'json' }), read(s), s.get(MIRROR, { type: 'json' })]);
-    if (url.searchParams.get('speaker') === '1' && (!seen || !Number.isFinite(seen.at) || now - seen.at > SEEN_EVERY)) {
-      seen = { at: now };
-      await s.setJSON(SEEN, seen);
+    const speaker = url.searchParams.get('speaker') === '1';
+    let c = kept && now - kept.read < KEEP_FOR && !live(kept.m, now) ? kept : null;
+    if (!c) {
+      let [seen, state, m] = await Promise.all([s.get(SEEN, { type: 'json' }), read(s), s.get(MIRROR, { type: 'json' })]);
+      if (speaker && (!seen || !Number.isFinite(seen.at) || now - seen.at > SEEN_EVERY)) {
+        seen = { at: now };
+        await s.setJSON(SEEN, seen);
+      }
+      c = kept = { read: now, seen, state, m };
     }
-    return reply({ ...view(state, seen, now), m: live(m, now) });
+    return reply({ ...view(c.state, c.seen, now), m: live(c.m, now) });
   }
   if (req.method !== 'POST') return reply({ error: 'method' }, 405);
 
@@ -110,6 +121,7 @@ export default async (req) => {
   }
   if (!b || typeof b !== 'object') return reply({ error: 'bad-json' }, 400);
 
+  kept = null;
   if (b.mirror && typeof b.mirror === 'object') return mirror(s, b.mirror, now);
 
   const v = await read(s);
@@ -143,5 +155,6 @@ export default async (req) => {
   v.rev += 1;
   v.at = now;
   await s.setJSON(STATE, v);
+  kept = null;
   return reply(view(v, await s.get(SEEN, { type: 'json' }), now));
 };
