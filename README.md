@@ -84,6 +84,10 @@ How it works: what should be playing (sound, volume, stop time) is kept by the W
 
 Which screen plays: the one told it is the nursery screen (the button on Today, "This is the nursery screen"), or whichever has Settings, This screen, This is the nursery screen set to Yes. Set it once on the Echo. If you want a phone, laptop or second Echo to play as well, set it the same way. If a browser refuses sound until someone touches it (for example after the Echo restarts), the pill on the Echo says "Tap here to start the sound"; one tap anywhere on the screen is enough.
 
+### The medicine taper
+
+On the Baby page (Today and Health): an omeprazole weaning plan with a dose card, a 15 to 30 minute pre-feed timer, the bottle and its use-by date, a calendar, phase extensions, a daily check-in with warnings, and a summary to copy for the paediatrician. Dose reminders come through the app's own reminders (Settings, Reminders, Medicine doses). Check the plan with the prescriber before using it.
+
 ### The guide
 
 The words for leaps, the week by week guide, firsts, play ideas, the short reads, the encouragement, the vaccination schedule, awake times and the WHO tables are in `guide.js`, written for this app from public guidance (Raising Children Network, healthdirect, Red Nose, NSW Health, the National Immunisation Program, ASCIA, WHO). It is general information, not medical advice. `{She}`, `{she}`, `{Her}`, `{her}` and `{him}` in the text become she or he (or the baby's name) to match the Girl or Boy setting.

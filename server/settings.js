@@ -55,6 +55,8 @@ export const RULES = {
     v.every((b) => b && typeof b === 'object' && Number.isInteger(b.ml) && b.ml >= 10 && b.ml <= 500 &&
       Number.isInteger(b.n) && b.n >= 1 && b.n <= 99 && typeof b.d === 'string' && DATE.test(b.d)),
   'pip.stashStore': (v) => v === 'deep' || v === 'fridge' || v === 'box',
+  // The medicine taper: the plan, its times, the bottle and any extensions. The doses themselves are entries.
+  'pip.wean': (v) => !!v && typeof v === 'object' && !Array.isArray(v) && typeof v.on === 'boolean' && JSON.stringify(v).length < 4000,
 };
 
 const blobKey = (k) => 'k/' + k;

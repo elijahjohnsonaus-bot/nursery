@@ -5,7 +5,8 @@ import { makeVapid, sendPush } from './webpush.js';
 // Reminders, sent straight to the phones from this site (no other app needed).
 //
 // - Each phone that taps Turn on reminders sends its push subscription here, with which kinds it wants: the next
-//   feed, nap and bedtime wind-downs, the weekly update and leaps, and care (vaccinations and daily reminders).
+//   feed, nap and bedtime wind-downs, the weekly update and leaps, care (vaccinations and daily reminders) and
+//   medicine doses.
 //   Overnight ones (10 pm to 6 am) only go to phones that asked for them.
 // - What to send and when is worked out on the devices, from the same entries and settings they all share, and
 //   posted here as a plan whenever something changes. The newest plan wins (rev is the time of the newest change
@@ -21,15 +22,15 @@ import { makeVapid, sendPush } from './webpush.js';
 //   POST /api/push { op: 'test', endpoint }                 sends one straight away, answers with the push service's status
 //   POST /api/push { op: 'plan', rev, items: [{ id, at, kind, title, body, night }] }
 
-export const KINDS = ['feed', 'sleep', 'leap', 'care'];
+export const KINDS = ['feed', 'sleep', 'leap', 'care', 'med'];
 const MAX_BODY = 200_000;
 const MAX_ITEMS = 300;
 const MAX_SUBS = 20;
 const LATE = 10 * 60000;          // a reminder more than 10 minutes late is skipped, not sent
 const EARLY = 20000;              // sent up to 20 seconds early, so an alarm a moment early still counts
 const KEEP_SENT = 3 * 86400000;
-const TTL = { feed: 1800, sleep: 1200, leap: 86400, care: 43200 };
-const DEFAULT_PREFS = { feed: true, sleep: true, leap: true, care: true, night: false };
+const TTL = { feed: 1800, sleep: 1200, leap: 86400, care: 43200, med: 3600 };
+const DEFAULT_PREFS = { feed: true, sleep: true, leap: true, care: true, med: true, night: false };
 
 const stub = () => env.STORE.getByName('nursery-push', { locationHint: 'oc' });
 const isStr = (v, max) => typeof v === 'string' && v.length > 0 && v.length <= max;
@@ -145,7 +146,7 @@ function wants(sub, item) {
 async function deliver(vapid, sub, item) {
   try {
     return await sendPush(sub, { title: item.title, body: item.body, tag: item.kind, url: '/#baby' }, vapid, vapid.subject,
-      { ttl: TTL[item.kind] || 3600, urgency: item.kind === 'feed' || item.kind === 'sleep' ? 'high' : 'normal', topic: item.kind });
+      { ttl: TTL[item.kind] || 3600, urgency: item.kind === 'feed' || item.kind === 'sleep' || item.kind === 'med' ? 'high' : 'normal', topic: item.kind });
   } catch {
     return 0;
   }

@@ -638,7 +638,26 @@ body.night .b-pi i{color:#000}
 .b-list li:last-child .b-dot::after{display:none}
 .b-ti[data-t="breast"]{--rc:var(--honey)} .b-ti[data-t="bottle"]{--rc:var(--sky)} .b-ti[data-t="pump"]{--rc:var(--plum)}
 .b-ti[data-t="nappy"]{--rc:var(--sage)} .b-ti[data-t="sleep"]{--rc:var(--slate)} .b-ti[data-t="first"], .b-ti[data-t="mood"], .b-ti[data-t="growth"]{--rc:var(--lav)}
-.b-ti[data-t="temp"], .b-ti[data-t="med"], .b-ti[data-t="vax"]{--rc:var(--rose)}
+.b-ti[data-t="temp"], .b-ti[data-t="med"], .b-ti[data-t="vax"], .b-ti[data-t="wean"], .b-ti[data-t="weancheck"]{--rc:var(--rose)}
+.wn-card > b{display:block; font-size:1.15em; margin-bottom:.5em}
+.wn-card p{margin-bottom:.6em; line-height:1.45}
+.wn-card .wn-k{font-size:.8em; font-weight:600; color:var(--mute); margin-bottom:.2em}
+.wn-big{width:100%; margin-bottom:.7em}
+.baby .wn-card .b-btn, .b-sheet .wn-card .b-btn{background:var(--sf2); box-shadow:none}
+.baby .wn-card .b-btn.p{background:var(--brand); color:#fff}
+body.night .baby .wn-card .b-btn.p{background:var(--ink); color:#000}
+.wn-card .b-stack{margin-bottom:0}
+.wn-warn{background:var(--rose-t); color:var(--rose); border-radius:var(--r1); padding:.7em .85em; font-size:.9em; line-height:1.45; margin:.4em 0 .7em; font-weight:600}
+.wn-timer{font-family:var(--fd); font-size:1.5em; text-align:center; padding:.4em; margin-bottom:.5em; border-radius:var(--r1); background:var(--sf2)}
+.wn-timer.go{background:var(--brand-t); color:var(--brand)}
+.wn-timer.late{background:var(--rose-t); color:var(--rose)}
+.wn-cal{display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:.3em; margin:.7em 0 .3em}
+.baby .wn-d{min-width:0; padding:.35em 0; border:2px solid transparent; border-radius:.6em; background:var(--sf2); line-height:1.2; text-align:center}
+.wn-d b{display:block; font-size:.95em} .wn-d small{display:block; font-size:.62em}
+.baby .wn-d.given{background:var(--brand-t); color:var(--brand)}
+.baby .wn-d.missed{background:var(--rose-t); color:var(--rose)}
+.wn-d.rest, .wn-d.watch{opacity:.55}
+.baby .wn-d.due, .baby .wn-d.now{border-color:var(--brand); opacity:1}
 .b-tb{flex:1; min-width:0; padding-bottom:.3em}
 .b-tb b{font-weight:600}
 .b-tb small{display:block; font-size:.86em; color:var(--mute); word-break:break-word; line-height:1.35}
@@ -1354,7 +1373,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     // count from; sex picks the WHO growth chart; bed is a bedtime to aim for; daily is the daily care reminders.
     pip: { dob: '', due: '', basis: 'due', sex: '', auto: false, log: true, by: 'Nursery screen', baby: '', wet: 6, dirty: 2, guide: true,
       gapDay: 180, bed: '', daily: [],   // next feed: minutes between feeds, day and night
-      stash: [], stashStore: 'deep' }   // freezer stash: the bags, and where they are kept
+      stash: [], stashStore: 'deep', wean: { on: false } }   // freezer stash: the bags, and where they are kept
   };
   function withDefaults(s) {
     var out = JSON.parse(JSON.stringify(DEFAULTS));
@@ -3091,7 +3110,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   // the passcode once. Sounds and the "Logged as" name stay on each device. Each setting carries the
   // time the server last saw it change, so two devices changing different settings never overwrite each other.
   var SYNC_KEYS = ['place', 'nightFrom', 'nightTo', 'bags', 'slideSecs', 'pip.dob', 'pip.due', 'pip.basis', 'pip.sex', 'pip.baby', 'pip.wet', 'pip.dirty', 'pip.guide',
-    'pip.gapDay', 'pip.bed', 'pip.daily', 'pip.stash', 'pip.stashStore'];
+    'pip.gapDay', 'pip.bed', 'pip.daily', 'pip.stash', 'pip.stashStore', 'pip.wean'];
   var HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
   var BAG_KEYS = ['0.2', '1.0', '2.5', '3.5'];
   function okStr(v, n) { return typeof v === 'string' && v.length <= n; }
@@ -3128,6 +3147,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       });
     },
     'pip.stashStore': function (v) { return v === 'deep' || v === 'fridge' || v === 'box'; },
+    'pip.wean': function (v) { return !!v && typeof v === 'object' && !Array.isArray(v) && typeof v.on === 'boolean' && JSON.stringify(v).length < 4000; },
   };
   function skGet(k) { return k.indexOf('pip.') === 0 ? settings.pip[k.slice(4)] : settings[k]; }
   function skSet(k, v) { if (k.indexOf('pip.') === 0) settings.pip[k.slice(4)] = v; else settings[k] = v; }
@@ -4394,9 +4414,9 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   // the server sends each reminder at its time (see server/push.js). On an iPhone this works once the app has been
   // added to the Home Screen and opened from there.
   var Remind = { key: '', subs: 0, names: [], mine: null, checked: 0, busy: false, msg: '', posted: '', postedAt: 0, timer: null, endpoint: '' };
-  var REMIND_KINDS = [['feed', 'Next feed'], ['sleep', 'Naps and bedtime'], ['leap', 'Weekly update and leaps'], ['care', 'Vaccines and daily reminders'], ['night', 'Overnight too (10 pm to 6 am)']];
+  var REMIND_KINDS = [['feed', 'Next feed'], ['sleep', 'Naps and bedtime'], ['leap', 'Weekly update and leaps'], ['care', 'Vaccines and daily reminders'], ['med', 'Medicine doses'], ['night', 'Overnight too (10 pm to 6 am)']];
   function remindPrefs() {
-    var p = load('nursery.remind') || {}, out = { feed: true, sleep: true, leap: true, care: true, night: false }, k;
+    var p = load('nursery.remind') || {}, out = { feed: true, sleep: true, leap: true, care: true, med: true, night: false }, k;
     for (k in out) if (typeof p[k] === 'boolean') out[k] = p[k];
     return out;
   }
@@ -4520,6 +4540,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
         add('care', t.getTime(), r.name, 'Your daily reminder for ' + name + '.', 'd' + i + ':' + bYmd(t.getTime()) + r.at);
       }
     });
+    wnPlanItems(now, items);
     items.sort(function (x, y) { return x.at - y.at; });
     return items.slice(0, 250);
   };
@@ -4658,6 +4679,8 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       case 'vax': return { t: vaxName(e.key), d: e.text || 'given' };
       case 'first': return { t: say(e.title || firstTitle(e.key) || 'A first'), d: e.text || '' };
       case 'play': return { t: 'Play', d: say(e.name || '') };
+      case 'wean': var fed = wnFeedOf(e); return { t: wnName(settings.pip.wean), d: e.ml + ' mL' + (fed ? ', fed ' + Math.round((fed - e.start) / MIN) + ' min later' : '') };
+      case 'weancheck': return { t: 'Reflux check-in', d: wnCheckWords(e) };
       default: return { t: String(e.type || 'Entry'), d: '' };
     }
   }
@@ -4864,6 +4887,357 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     var i = Math.round(bDay0(Date.now()) / DAY) % G.cheer.length;
     return '<p class="b-cheer">' + bIcon('health') + '<span>' + bEsc(say(G.cheer[i])) + '</span></p>';
   }
+  // ---------- the omeprazole taper ----------
+  // The plan is shared like any other setting (pip.wean). Each dose given is an entry with a fixed id for its day and
+  // morning or evening, so two phones logging the same dose make one entry, not two. Check-ins are entries too.
+  function wnCfg() { var w = settings.pip.wean; return w && w.on && okYmd(w.start) ? w : null; }
+  function wnEntry(id) { var e = pip.entries[id]; return e && !e.deleted ? e : null; }
+  function wnDoseId(ymd, slot) { return 'wean-' + ymd + '-' + slot; }
+  function wnName(w) { return (w && w.name) || 'Omeprazole'; }
+  // Every day of the plan, in order: which phase it is in and what is due. An extension lengthens its phase, so
+  // everything after it moves along.
+  function wnDays(w) {
+    var lens = [14, 7, 7, 14], out = [], n = 0, p, i;
+    (w.ext || []).forEach(function (x) { if (x.p >= 1 && x.p <= 3) lens[x.p - 1] += x.d; });
+    var first = ymdMs(w.start);
+    for (p = 1; p <= 4; p++) {
+      for (i = 0; i < lens[p - 1]; i++) {
+        var ts = addDays(first, n), doses = [], every2 = i % 2 === 0;
+        if (p === 1) {
+          if (w.plan === 'split') doses = [{ slot: 'am', ml: 0.75 }, { slot: 'pm', ml: 0.75 }];
+          else doses = [{ slot: 'am', ml: 1.5 }];
+        } else if (p === 2) {
+          if (w.plan !== 'alt') doses = [{ slot: 'am', ml: 0.75 }];
+          else if (every2) doses = [{ slot: 'am', ml: 1.5 }];
+        } else if (p === 3 && every2) doses = [{ slot: 'am', ml: 0.75 }];
+        out.push({ n: ++n, ts: ts, ymd: bYmd(ts), p: p, i: i, len: lens[p - 1], doses: doses });
+      }
+    }
+    return out;
+  }
+  function wnToday(days, now) { var y = bYmd(now); return days.filter(function (d) { return d.ymd === y; })[0] || null; }
+  function wnLastDoseDay(days) { var l = days.filter(function (d) { return d.doses.length; }); return l[l.length - 1]; }
+  function wnTimeOf(w, d, slot) { var t = new Date(d.ts), v = slot === 'pm' ? (w.pm || '18:00') : (w.at || '07:00'); t.setHours(Math.floor(hm(v) / 60), hm(v) % 60, 0, 0); return t.getTime(); }
+  var WN_PHASE = ['', 'Phase 1', 'Phase 2', 'Phase 3', 'Stopped, watching'];
+  function wnDoseWords(d) {
+    if (!d.doses.length) return d.p === 4 ? 'No dose, stopped' : 'Rest day, no dose today';
+    return d.doses.map(function (x) { return x.ml + ' mL ' + (x.slot === 'pm' ? 'evening' : 'morning'); }).join(' and ');
+  }
+  // The feed after a dose: the one marked from the card, or else the first feed logged in the next 3 hours.
+  function wnFeedOf(e) {
+    if (e.feed) return e.feed;
+    var best = 0;
+    pipList().forEach(function (f) {
+      if ((f.type === 'breast' || f.type === 'bottle') && f.start >= e.start && f.start < e.start + 3 * HOUR && (!best || f.start < best)) best = f.start;
+    });
+    return best;
+  }
+  function wnBottle(w, days, now) {
+    var used = 0, need = 0, y = bYmd(now);
+    pipList().forEach(function (e) { if (e.type === 'wean' && e.start >= (w.from || 0)) used += +e.ml || 0; });
+    days.forEach(function (d) { if (d.ymd >= y) d.doses.forEach(function (x) { if (!wnEntry(wnDoseId(d.ymd, x.slot))) need += x.ml; }); });
+    var left = Math.round(((+w.ml || 0) - used - (+w.waste || 0)) * 100) / 100;
+    var discard = okYmd(w.made) ? addDays(ymdMs(w.made), +w.days || 30) : 0, last = wnLastDoseDay(days), today = bDay0(now), warn = [];
+    if (discard && today > discard) warn.push('This bottle is past its date (' + bDate(discard) + '). Check with the pharmacy before using it.');
+    else if (discard && last && discard < last.ts) warn.push('The bottle is out of date on ' + bDate(discard) + ', before the last dose on ' + bDate(last.ts) + '. Ask the pharmacy for a new one.');
+    else if (discard && discard - today <= 5 * DAY && need) warn.push('The bottle is out of date on ' + bDate(discard) + '.');
+    if (need && left - need < 5) warn.push(left < need ? 'Not enough left to finish the plan.' : 'Only just enough left to finish the plan.');
+    return { left: left, need: Math.round(need * 100) / 100, discard: discard, warn: warn };
+  }
+  function wnChecks() { var m = {}; pipList().forEach(function (e) { if (e.type === 'weancheck' && e.day) m[e.day] = e; }); return m; }
+  function wnRough(c) { return c.comfort >= 2 || c.spit >= 3 || c.intake >= 2 || c.sleep >= 2; }
+  function wnAlert(w, days, now) {
+    var checks = wnChecks(), today = bYmd(now), yest = bYmd(addDays(now, -1)), c = checks[today] || checks[yest], t = wnToday(days, now);
+    if (!c || c.day < w.start) return null;
+    var run = 0, ts = ymdMs(c.day);
+    while (checks[bYmd(ts)] && bYmd(ts) >= w.start && wnRough(checks[bYmd(ts)])) { run++; ts = addDays(ts, -1); }
+    if (c.comfort >= 3 || c.intake >= 3 || c.weight >= 2 || run >= 5) {
+      return { hold: true, text: 'Check with her paediatrician or GP and hold the taper. ' + (run >= 5 ? run + ' rough days in a row.' : c.weight >= 2 ? 'Weight or wet nappies are a concern.' : 'Arching, crying at feeds or refusing feeds.') };
+    }
+    var since = t ? t.i + 1 : 0;
+    if (t && since <= 4 && (wnRough(c) || c.spit >= 2)) return { hold: false, text: 'Expected rebound window (days 1 to 4 after a drop). A short acid flare is common. Hold steady unless feeding gets worse.' };
+    return null;
+  }
+  var WN_URGENT = 'Call 000 for trouble breathing, going blue, or green or bloody vomit. Go to emergency for a temperature of 38°C or more. See a doctor today for forceful vomiting or far fewer wet nappies.';
+  function wnWarn(t) { return '<p class="wn-warn">' + bEsc(say(t)) + '</p>'; }
+
+  // Whether this phone will get the dose alerts, and the button that turns them on.
+  function wnAlertsHtml() {
+    if (!Remind.checked) return '';
+    if (Remind.mine) return Remind.mine.prefs && Remind.mine.prefs.med === false ? '<p class="b-hint">Medicine dose alerts are unticked on this phone (Settings, Reminders).</p>' : '';
+    if (remindCan()) return '<div class="b-stack"><button class="b-btn" data-b="remind-on">Turn on dose alerts on this phone</button></div>';
+    return iosDevice() && !homeScreenApp() ? '<p class="b-hint">For dose alerts on an iPhone, add this app to the Home Screen, open it from there, then turn on reminders in Settings.</p>' : '';
+  }
+  // The card on Today.
+  function wnCardHtml() {
+    var raw = settings.pip.wean, w = wnCfg(), now = Date.now();
+    if (!w) return raw && raw.start ? '' : '<div class="b-card wn-card"><b>Omeprazole taper</b><p class="b-soft">Not started yet.</p><button class="b-btn p" data-b="wn-setup">Set it up</button></div>';
+    var days = wnDays(w), t = wnToday(days, now);
+    if (!t) return now < ymdMs(w.start) ? '<div class="b-card wn-card"><b>' + bEsc(wnName(w)) + ' taper</b><p class="b-soft">Starts ' + bEsc(bDayName(ymdMs(w.start))) + ', ' + bAt(wnTimeOf(w, days[0], 'am')) + '.</p>' + wnAlertsHtml() + '</div>' : '';
+    var last = wnLastDoseDay(days), total = days.length - 14, bottle = wnBottle(w, days, now), alert = wnAlert(w, days, now);
+    var h = '<div class="b-card wn-card"><p class="wn-k">' + WN_PHASE[t.p] + (t.p < 4 ? ' · day ' + t.n + ' of ' + total : ' · day ' + (t.n - total) + ' of 14') + '</p><b>' + bEsc(wnName(w) + ': ' + wnDoseWords(t)) + '</b>';
+    t.doses.forEach(function (x) {
+      var e = wnEntry(wnDoseId(t.ymd, x.slot));
+      if (!e) {
+        h += '<p class="b-soft">Shake the bottle well and draw up ' + x.ml + ' mL' + (x.ml < 1 ? ' (1 mL syringe)' : '') + '. 15 to 30 minutes before a feed' +
+          (x.slot === 'am' ? ', from ' + bAt(wnTimeOf(w, t, 'am')) : ', around ' + bAt(wnTimeOf(w, t, 'pm'))) + '.</p>' +
+          '<button class="b-btn p wn-big" data-b="wn-give" data-v="' + x.slot + '">Log dose given</button>';
+        return;
+      }
+      var fed = wnFeedOf(e);
+      h += '<p class="b-soft">' + e.ml + ' mL given ' + bAt(e.start) + ' by ' + bEsc(e.by === 'Nursery screen' ? 'Nursery' : e.by) +
+        (fed ? ', fed ' + Math.round((fed - e.start) / MIN) + ' min later' : '') + '.</p>';
+      if (!fed && now - e.start < 90 * MIN) h += '<div class="wn-timer" data-wn="' + bEsc(e.id) + '"></div><button class="b-btn p wn-big" data-b="wn-fed" data-v="' + bEsc(e.id) + '">Log feed started</button>';
+    });
+    if (alert) h += wnWarn(alert.text);
+    bottle.warn.forEach(function (x) { h += wnWarn(x); });
+    h += wnAlertsHtml() + '<div class="b-stack"><button class="b-btn" data-b="wn-check">' + (wnEntry('weancheck-' + t.ymd) ? 'Edit today’s check-in' : 'Today’s check-in') + '</button><button class="b-btn" data-b="wn-more">Schedule and bottle</button></div></div>';
+    return h;
+  }
+  // The pre-feed countdown, redrawn each second.
+  function wnTick() {
+    var nodes = document.querySelectorAll('.wn-timer'), now = Date.now();
+    Array.prototype.forEach.call(nodes, function (n) {
+      var e = wnEntry(n.getAttribute('data-wn'));
+      if (!e) return;
+      var s = Math.max(0, Math.floor((now - e.start) / 1000)), left = 15 * 60 - s;
+      n.className = 'wn-timer' + (s >= 30 * 60 ? ' late' : s >= 15 * 60 ? ' go' : '');
+      n.textContent = left > 0 ? 'Feed in ' + Math.floor(left / 60) + ':' + bPad(left % 60)
+        : s < 30 * 60 ? 'Ready to feed (' + Math.floor(s / 60) + ' min)' : 'Feed window closing (' + Math.floor(s / 60) + ' min)';
+    });
+  }
+
+  // The full tracker, on the Health tab.
+  function wnHealthHtml() {
+    var w = wnCfg(), now = Date.now();
+    var head = '<div class="b-sh"><h2>' + bEsc(wnName(w)) + ' taper</h2></div>';
+    if (!w) return head + '<div class="b-stack"><button class="b-btn" data-b="wn-setup">Set up the taper</button></div>';
+    var days = wnDays(w), t = wnToday(days, now), b = wnBottle(w, days, now), alert = wnAlert(w, days, now), y = bYmd(now);
+    var h = head + '<div class="b-card wn-card">';
+    if (t) h += '<p class="wn-k">' + WN_PHASE[t.p] + (t.p < 4 ? ' · day ' + t.n + ' of ' + (days.length - 14) : ' · day ' + (t.n - days.length + 14) + ' of 14') + '</p><b>' + bEsc(wnDoseWords(t)) + '</b>';
+    else h += '<b>' + (now < ymdMs(w.start) ? 'Starts ' + bEsc(bDate(ymdMs(w.start))) : 'Finished') + '</b>';
+    h += '<p class="b-soft">Bottle: ' + b.left + ' mL left, ' + b.need + ' mL still needed' + (b.discard ? ', use by ' + bEsc(bDate(b.discard)) : '') + '.</p>';
+    if (alert) h += wnWarn(alert.text);
+    b.warn.forEach(function (x) { h += wnWarn(x); });
+    h += '<div class="wn-cal">' + days.map(function (d) {
+      var given = d.doses.filter(function (x) { return wnEntry(wnDoseId(d.ymd, x.slot)); }).length, st, words;
+      if (d.doses.length && given === d.doses.length) { st = 'given'; words = 'Given'; }
+      else if (d.doses.length && d.ymd < y) { st = 'missed'; words = 'Missed'; }
+      else if (d.doses.length && d.ymd === y) { st = 'due'; words = 'Due'; }
+      else if (!d.doses.length) { st = d.p === 4 ? 'watch' : 'rest'; words = d.p === 4 ? 'Watch' : 'Rest'; }
+      else { st = 'up'; words = 'Soon'; }
+      return '<button class="wn-d ' + st + (d.ymd === y ? ' now' : '') + '" data-b="wn-day" data-v="' + d.ymd + '" aria-label="' + bEsc(bDate(d.ts) + ', ' + words) + '"><b>' + new Date(d.ts).getDate() + '</b><small>' + words + '</small></button>';
+    }).join('') + '</div><p class="b-hint">Tap a day to see it or fix a missed log. Never give two doses to make up a missed one.</p>';
+    h += '<div class="b-stack">' + (t && t.p < 4 ? '<button class="b-btn" data-b="wn-ext">Hold or extend phase</button>' : '') +
+      '<button class="b-btn" data-b="wn-check">Check-in</button><button class="b-btn" data-b="wn-sum">Paediatrician summary</button><button class="b-btn" data-b="wn-setup">Plan and bottle</button></div></div>';
+    return h;
+  }
+
+  // ---- its sheets
+  function wnChips(key, opts, cur) {
+    return '<div class="b-chips" data-wnk="' + key + '">' + opts.map(function (o) {
+      return '<button class="b-chip" data-b="wn-chip" data-v="' + o[0] + '" aria-pressed="' + (String(cur) === String(o[0])) + '">' + o[1] + '</button>';
+    }).join('') + '</div>';
+  }
+  function wnPicked(key) { var n = document.querySelector('[data-wnk="' + key + '"] [aria-pressed="true"]'); return n ? n.getAttribute('data-v') : ''; }
+  function wnField(id, label, type, value, extra) { return '<div class="b-field"><label for="' + id + '">' + label + '</label><input class="b-in" id="' + id + '" type="' + type + '" value="' + bEsc(String(value)) + '"' + (extra || '') + '></div>'; }
+  function wnSetupSheet() {
+    var w = settings.pip.wean || {}, now = Date.now(), started = !!w.start;
+    var start = w.start || bYmd(new Date(now).getHours() >= 9 ? addDays(now, 1) : now);
+    var left = started ? wnBottle(w, wnDays(w), now).left : 75;
+    bOpenSheet('<h3>' + (started ? 'Plan and bottle' : 'Set up the taper') + '</h3>' +
+      '<p class="b-hint">Standard plan: 1.5 mL each morning for 2 weeks, 0.75 mL each morning for 1 week, 0.75 mL every second morning for 1 week, then 2 weeks watching.</p>' +
+      wnField('wnStart', 'Start date', 'date', start) +
+      '<div class="b-r2">' + wnField('wnAt', 'Morning reminder', 'time', w.at || '07:00') + wnField('wnPm', 'Evening (split only)', 'time', w.pm || '18:00') + '</div>' +
+      '<div class="b-field"><label>Plan</label>' + wnChips('plan', [['std', 'Standard'], ['alt', 'Week 3: 1.5 mL every 2nd day'], ['split', 'Split dose']], w.plan || 'std') + '</div>' +
+      '<div class="b-r2">' + wnField('wnMl', 'mL in the bottle now', 'number', left, ' step="0.25" min="0" max="500" inputmode="decimal" data-was="' + left + '"') +
+      wnField('wnDays', 'Use within (days)', 'number', w.days || 30, ' min="7" max="90" inputmode="numeric"') + '</div>' +
+      wnField('wnMade', 'Date the bottle was made up', 'date', w.made || start) +
+      (started ? wnField('wnWaste', 'Spilled or wasted from it (mL)', 'number', w.waste || 0, ' step="0.25" min="0" max="500" inputmode="decimal"') : '<div class="b-chips"><button class="b-chip" data-b="wn-ok" aria-pressed="false">I’ve checked this plan with her doctor or pharmacist</button></div>') +
+      '<div class="b-row">' + (started && w.on ? '<button class="b-btn d" data-b="wn-off">Stop tracking</button>' : '<button class="b-btn g" data-b="cancel">Cancel</button>') +
+      '<button class="b-btn p" data-b="wn-save">' + (started ? 'Save' : 'Start') + '</button></div>');
+  }
+  function wnSave() {
+    var old = settings.pip.wean || {}, start = $('wnStart').value, at = $('wnAt').value, made = $('wnMade').value, ml = parseFloat($('wnMl').value);
+    var ok = document.querySelector('[data-b="wn-ok"]');
+    if (!okYmd(start) || !timeOk(at) || !isFinite(ml) || ml < 0) { toast('Check the date, time and mL', false); return; }
+    if (ok && ok.getAttribute('aria-pressed') !== 'true') { toast('Check the plan with her doctor or pharmacist first, then tick the box', false); return; }
+    var w = { on: true, name: old.name || 'Omeprazole', start: start, at: at, pm: timeOk($('wnPm').value) ? $('wnPm').value : '18:00', plan: wnPicked('plan') || 'std',
+      days: Math.max(7, Math.min(90, Math.round(+$('wnDays').value) || 30)), made: okYmd(made) ? made : start, ext: old.ext || [],
+      ml: old.ml, from: old.from || 0, waste: $('wnWaste') ? Math.max(0, parseFloat($('wnWaste').value) || 0) : 0 };
+    // A new amount typed in is what is in the bottle from this moment.
+    if (!old.start || ml !== +$('wnMl').getAttribute('data-was')) { w.ml = ml; w.from = Date.now(); w.waste = 0; }
+    bSetShared('wean', w); bCloseSheet(); toast(old.start ? 'Saved' : 'Taper set up', false);
+  }
+  function wnGive(slot, ymd, when) {
+    var w = wnCfg();
+    if (!w || !bReady()) return;
+    fresh(function () {
+      var d = wnDays(w).filter(function (x) { return x.ymd === ymd; })[0], dose = d && d.doses.filter(function (x) { return x.slot === slot; })[0];
+      if (!dose) return;
+      var id = wnDoseId(ymd, slot), had = wnEntry(id);
+      if (had) { toast('Already logged by ' + had.by + ' at ' + bAt(had.start) + '. Don’t give it again.', false); refresh(); Baby.html = ''; Baby.paint(); return; }
+      doLog(function (a) {
+        a.add('wean', { id: id, day: ymd, slot: slot, ml: dose.ml, phase: d.p, start: when || Date.now(), updated: (pip.entries[id] || {}).updated || 0 });
+        return dose.ml + ' mL logged';
+      });
+      wnRedraw();
+    });
+  }
+  function wnRedraw() { Baby.html = ''; Baby.paint(); Remind.soon(); }
+  function wnDaySheet(ymd) {
+    var w = wnCfg(), now = Date.now();
+    if (!w) return;
+    var d = wnDays(w).filter(function (x) { return x.ymd === ymd; })[0];
+    if (!d) return;
+    var c = wnEntry('weancheck-' + ymd);
+    var h = '<h3>' + bEsc(bDayName(d.ts)) + '</h3><p class="b-hint">' + bEsc(WN_PHASE[d.p] + ', day ' + d.n + '. ' + wnDoseWords(d) + '.') + '</p>';
+    d.doses.forEach(function (x) {
+      var e = wnEntry(wnDoseId(ymd, x.slot));
+      if (e) h += '<p>' + bEsc(x.ml + ' mL given ' + bAt(e.start) + ' by ' + e.by) + '</p><div class="b-stack"><button class="b-btn d" data-b="wn-undo" data-v="' + bEsc(e.id) + '">Remove this dose</button></div>';
+      else if (ymd <= bYmd(now)) h += wnField('wnT' + x.slot, x.ml + ' mL ' + (x.slot === 'pm' ? 'evening' : 'morning') + ', given at', 'time', w[x.slot === 'pm' ? 'pm' : 'at'] || '07:00') +
+        '<div class="b-stack"><button class="b-btn" data-b="wn-past" data-v="' + ymd + ' ' + x.slot + '">Mark as given</button></div>';
+    });
+    if (c) h += '<p class="b-hint">' + bEsc('Check-in: ' + wnCheckWords(c)) + '</p>';
+    h += '<div class="b-row"><button class="b-btn g" data-b="cancel">Close</button>' + (ymd <= bYmd(now) ? '<button class="b-btn p" data-b="wn-check" data-v="' + ymd + '">Check-in</button>' : '') + '</div>';
+    bOpenSheet(h);
+  }
+  var WN_Q = [['spit', 'Spit-up', ['Normal', 'Increased', 'Heavy']], ['comfort', 'Feeding comfort', ['Calm', 'Mild fussing', 'Arching or crying']],
+    ['intake', 'Feed intake', ['Normal', 'Reduced', 'Refusing']], ['sleep', 'Sleep lying flat', ['Settled', 'Waking uncomfortable']], ['weight', 'Weight and wet nappies', ['On track', 'Concern']]];
+  function wnCheckWords(c) {
+    var bits = WN_Q.map(function (q) { return c[q[0]] > 1 ? q[1].toLowerCase() + ' ' + q[2][c[q[0]] - 1].toLowerCase() : ''; }).filter(Boolean);
+    return (bits.join(', ') || 'all normal') + (c.text ? '. ' + c.text : '');
+  }
+  function wnCheckSheet(ymd) {
+    ymd = ymd || bYmd(Date.now());
+    var c = wnEntry('weancheck-' + ymd) || {};
+    bOpenSheet('<h3>Check-in, ' + bEsc(bDayName(ymdMs(ymd))) + '</h3>' + WN_Q.map(function (q) {
+      return '<div class="b-field"><label>' + q[1] + '</label>' + wnChips(q[0], q[2].map(function (o, i) { return [i + 1, o]; }), c[q[0]] || 1) + '</div>';
+    }).join('') + '<div class="b-field"><label for="wnNote">Note (optional)</label><textarea class="b-in" id="wnNote" rows="2">' + bEsc(c.text || '') + '</textarea></div>' +
+      wnWarn(WN_URGENT) + '<div class="b-row"><button class="b-btn g" data-b="cancel">Cancel</button><button class="b-btn p" data-b="wn-check-save" data-v="' + ymd + '">Save</button></div>');
+  }
+  function wnCheckSave(ymd) {
+    if (!bReady()) return;
+    var id = 'weancheck-' + ymd, old = wnEntry(id), f = { day: ymd, text: $('wnNote').value.trim().slice(0, 500) };
+    WN_Q.forEach(function (q) { f[q[0]] = +wnPicked(q[0]) || 1; });
+    doLog(function (a) {
+      if (old) a.edit(old, function (e) { for (var k in f) e[k] = f[k]; });
+      else { f.id = id; f.updated = (pip.entries[id] || {}).updated || 0; if (ymd !== bYmd(Date.now())) f.start = ymdMs(ymd) + 12 * HOUR; a.add('weancheck', f); }
+      return 'Check-in saved';
+    });
+    bCloseSheet(); wnRedraw();
+  }
+  function wnExtSheet() {
+    var w = wnCfg(), t = w && wnToday(wnDays(w), Date.now());
+    if (!t || t.p > 3) return;
+    var ext = w.ext || [];
+    bOpenSheet('<h3>Extend ' + WN_PHASE[t.p].toLowerCase() + '</h3><p class="b-hint">Stays on this dose longer and moves everything after it back. Logs are kept.</p>' +
+      wnField('wnWhy', 'Why (optional)', 'text', '', ' autocomplete="off" placeholder="for example rough nights"') +
+      '<div class="b-row"><button class="b-btn p" data-b="wn-ext-add" data-v="3">+3 days</button><button class="b-btn p" data-b="wn-ext-add" data-v="7">+7 days</button></div>' +
+      (ext.length ? '<div class="b-stack"><button class="b-btn d" data-b="wn-ext-undo">Undo the last extension (+' + ext[ext.length - 1].d + ' days)</button></div>' : '') + CANCEL);
+  }
+  function wnExtend(d) {
+    var w = wnCfg(), t = w && wnToday(wnDays(w), Date.now());
+    if (!t || t.p > 3) return;
+    var next = JSON.parse(JSON.stringify(w)), why = $('wnWhy').value.trim().slice(0, 100);
+    next.ext = (next.ext || []).slice(-19);
+    if (d) next.ext.push({ p: t.p, d: d, why: why, on: bYmd(Date.now()) }); else next.ext.pop();
+    bSetShared('wean', next); bCloseSheet(); toast(d ? 'Phase extended by ' + d + ' days' : 'Extension removed', false);
+  }
+  function wnSummary() {
+    var w = wnCfg(), now = Date.now(), days = wnDays(w), t = wnToday(days, now), y = bYmd(now), checks = wnChecks();
+    var due = 0, given = 0, gaps = [], lines = [];
+    days.forEach(function (d) {
+      var bits = [];
+      d.doses.forEach(function (x) {
+        var e = wnEntry(wnDoseId(d.ymd, x.slot));
+        if (e) { due++; given++; var f = wnFeedOf(e); if (f) gaps.push((f - e.start) / MIN); bits.push(e.ml + ' mL at ' + bAt(e.start) + (f ? ' (fed ' + Math.round((f - e.start) / MIN) + ' min later)' : '')); }
+        else if (d.ymd < y) { due++; bits.push('missed ' + x.ml + ' mL'); }
+      });
+      if (checks[d.ymd]) bits.push(wnCheckWords(checks[d.ymd]));
+      if (bits.length && d.ymd <= y) lines.push('Day ' + d.n + ', ' + bDate(d.ts) + ': ' + bits.join('; '));
+    });
+    var trend = [1, 2, 3, 4].map(function (p) {
+      var list = days.filter(function (d) { return d.p === p && checks[d.ymd]; }).map(function (d) { return checks[d.ymd]; });
+      function n(fn) { return list.filter(fn).length; }
+      var label = p === 4 ? 'After stopping' : 'Phase ' + p;
+      return label + ': ' + (list.length ? 'check-ins ' + list.length + ', ' + n(wnRough) + ' rough days, ' + n(function (c) { return c.spit >= 2; }) + ' with more spit-up, ' +
+        n(function (c) { return c.comfort >= 3; }) + ' with arching or crying, ' + n(function (c) { return c.intake >= 3; }) + ' with feed refusal' : 'no check-ins yet');
+    });
+    var plan = { std: 'standard', alt: 'week 3 at 1.5 mL every 2nd day', split: 'split dose' }[w.plan] || 'standard';
+    return [babyName() + ': ' + wnName(w) + ' taper (' + plan + ')', 'Started ' + bDate(ymdMs(w.start)) + '. ' + (t ? WN_PHASE[t.p] + ', day ' + t.n + ' of ' + days.length + ' including 2 weeks watching.' : ''),
+      'Doses given: ' + given + ' of ' + due + (due ? ' (' + Math.round(given / due * 100) + '%)' : '') + '.',
+      gaps.length ? 'Average time from dose to feed: ' + Math.round(gaps.reduce(function (a, b) { return a + b; }, 0) / gaps.length) + ' min.' : '',
+      'Extensions: ' + ((w.ext || []).length ? w.ext.map(function (x) { return 'phase ' + x.p + ' +' + x.d + ' days on ' + bDate(ymdMs(x.on)) + (x.why ? ' (' + x.why + ')' : ''); }).join('; ') : 'none') + '.',
+      '', trend.join('\n'), '', lines.join('\n')].filter(function (x, i) { return x || i > 3; }).join('\n');
+  }
+  function wnSumSheet() {
+    if (!wnCfg()) return;
+    bOpenSheet('<h3>Paediatrician summary</h3><div class="b-field"><textarea class="b-in" id="wnSumT" rows="12" readonly>' + bEsc(wnSummary()) + '</textarea></div>' +
+      '<div class="b-row"><button class="b-btn g" data-b="cancel">Close</button><button class="b-btn p" data-b="wn-copy">Copy</button></div>');
+  }
+  function wnAct(a, v, node) {
+    var w = wnCfg(), e;
+    if (a === 'wn-setup') wnSetupSheet();
+    else if (a === 'wn-save') wnSave();
+    else if (a === 'wn-off') { var off = JSON.parse(JSON.stringify(settings.pip.wean)); off.on = false; bSetShared('wean', off); bCloseSheet(); toast('Tracking stopped. The logs are kept.', false); }
+    else if (a === 'wn-ok') node.setAttribute('aria-pressed', node.getAttribute('aria-pressed') !== 'true');
+    else if (a === 'wn-chip') Array.prototype.forEach.call(node.parentNode.children, function (c) { c.setAttribute('aria-pressed', c === node); });
+    else if (a === 'wn-give') wnGive(v, bYmd(Date.now()));
+    else if (a === 'wn-past') {
+      var p = String(v).split(' '), val = $('wnT' + p[1]).value;
+      if (!timeOk(val)) { toast('Add the time it was given', false); return; }
+      var when = Math.min(Date.now(), ymdMs(p[0]) + hm(val) * MIN);
+      bCloseSheet(); wnGive(p[1], p[0], when);
+    } else if (a === 'wn-undo') {
+      e = wnEntry(v);
+      if (!e || !bReady()) return;
+      doLog(function (x) { x.edit(e, function (y) { y.deleted = true; }); return 'Dose removed'; });
+      bCloseSheet(); wnRedraw();
+    } else if (a === 'wn-fed') {
+      e = wnEntry(v);
+      if (!e || !bReady()) return;
+      doLog(function (x) { x.edit(e, function (y) { y.feed = Date.now(); }); return 'Feed started'; });
+      wnRedraw();
+    } else if (a === 'wn-more') { Baby.tab = 'health'; Baby.html = ''; bEl.body.scrollTop = 0; Baby.paint(); }
+    else if (a === 'wn-day') wnDaySheet(v);
+    else if (a === 'wn-check') wnCheckSheet(v);
+    else if (a === 'wn-check-save') wnCheckSave(v);
+    else if (a === 'wn-ext') wnExtSheet();
+    else if (a === 'wn-ext-add') wnExtend(+v);
+    else if (a === 'wn-ext-undo') wnExtend(0);
+    else if (a === 'wn-sum') wnSumSheet();
+    else if (a === 'wn-copy') {
+      var box = $('wnSumT');
+      var done = function () { toast('Copied', false); }, no = function () { box.focus(); box.select(); toast('Press and hold the text to copy it', false); };
+      if (navigator.clipboard && w) navigator.clipboard.writeText(box.value).then(done, no); else no();
+    }
+  }
+  // The reminders: each dose at its time, a nudge an hour later if it isn't logged, and the pre-feed wait.
+  function wnPlanItems(now, items) {
+    var w = wnCfg();
+    if (!w) return;
+    function add(at, title, body, key) {
+      if (at >= now - 2 * MIN && at <= now + 60 * DAY) items.push({ id: 'med:' + key, at: Math.round(at), kind: 'med', title: title.slice(0, 80), body: say(body).slice(0, 240), night: false });
+    }
+    var days = wnDays(w), b = wnBottle(w, days, now);
+    days.forEach(function (d) {
+      d.doses.forEach(function (x) {
+        var e = wnEntry(wnDoseId(d.ymd, x.slot));
+        if (e) {
+          if (!wnFeedOf(e)) {
+            add(e.start + 15 * MIN, 'Ready to feed', '15 minutes since the ' + wnName(w) + '.', 'r' + Math.round(e.start / MIN));
+            add(e.start + 30 * MIN, 'Feed window closing', '30 minutes since the ' + wnName(w) + '. Feed now.', 'c' + Math.round(e.start / MIN));
+          }
+          return;
+        }
+        var at = wnTimeOf(w, d, x.slot), late = b.discard && d.ts > b.discard ? ' The bottle is past its date, check first.' : '';
+        add(at, x.slot === 'am' ? wnName(w) + ' before first feed' : wnName(w) + ' evening dose', 'Shake the bottle and draw up ' + x.ml + ' mL. Give it 15 to 30 minutes before the feed.' + late, d.ymd + x.slot + Math.round(at / MIN));
+        add(at + 60 * MIN, wnName(w) + ' not logged yet', 'Check whether it was given before giving it. If it was, log it.', 'n' + d.ymd + x.slot + Math.round(at / MIN));
+      });
+    });
+  }
+
   function bTodayHtml() {
     var now = Date.now(), c = bCounts(bWindow24()), wt = bWetTarget(), dt = settings.pip.dirty, guide = settings.pip.guide !== false, extra = [], a = ageNow();
     function cls(v, t) { return guide ? (v >= t ? ' met' : ' low') : ''; }
@@ -4871,7 +5245,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     if (c.pumpMl) extra.push(c.pumpMl + ' mL pumped');
     if (c.breastMs) extra.push(pdur(c.breastMs) + ' at the breast');
     var today = bOn(now).filter(function (e) { return e.type !== 'play'; });
-    return bAskHtml() + bSetupHtml() + '<div class="b-today"><div class="b-l"><div class="b-hero" id="bHero"></div>' + bRunHtml() + '<div id="bSleep"></div>' + bActsHtml() + bMoodHtml() +
+    return bAskHtml() + bSetupHtml() + '<div class="b-today"><div class="b-l">' + wnCardHtml() + '<div class="b-hero" id="bHero"></div>' + bRunHtml() + '<div id="bSleep"></div>' + bActsHtml() + bMoodHtml() +
       '<button class="b-cry" data-b="cry">' + bIcon('cry') + '<span>' + bEsc(say('Crying? See what to check')) + '</span>' + bChev() + '</button></div>' +
       '<div class="b-r">' + bLeapCard() + bVaxCard() + bStashCard() + bPlayHtml(playToday(a.days)) + bCheerHtml() +
       '<div class="b-sh"><h2>Last 24 hours</h2><span>' + bEsc(extra.join(', ')) + '</span></div>' +
@@ -5024,7 +5398,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   }
   function bHealthHtml() {
     var help = G ? G.help : [];
-    return '<div class="b-wide">' + bGrowthHtml() + bVaxHtml() + bTempHtml() + bMedHtml() +
+    return '<div class="b-wide">' + wnHealthHtml() + bGrowthHtml() + bVaxHtml() + bTempHtml() + bMedHtml() +
       '<div class="b-sh"><h2>Crying?</h2></div><button class="b-cry" data-b="cry">' + bIcon('cry') + '<span>' + bEsc(say('See what to check, from what’s been logged')) + '</span>' + bChev() + '</button>' +
       '<div class="b-sh"><h2>Short reads</h2></div><ul class="b-rows">' + (G ? G.guides.map(function (g) {
         return '<li><button class="b-ti" data-b="guide" data-v="' + g.id + '"><span class="b-tb"><b>' + bEsc(g.title) + '</b><small>' + bEsc(say(g.short)) + '</small></span>' + bChev() + '</button></li>';
@@ -5321,14 +5695,14 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       bEl.body.innerHTML = html; bEl.body.scrollTop = top;
       Baby.html = html; Baby.hero = ''; Baby.sleepHtml = '';
     }
-    if (t === 'today') { bPaintHero(); bTimes(); }
+    if (t === 'today') { bPaintHero(); bTimes(); wnTick(); }
     if (t === 'settings') bPaintImp();
   };
   Baby.tick = function () {
     if (Pager.at !== P_BABY || document.hidden) return;
     var m = Math.floor(Date.now() / MIN);
     if (m !== Baby.minute) { Baby.minute = m; Baby.paint(); }
-    if (Baby.tab === 'today') { bPaintHero(); bTimes(); }
+    if (Baby.tab === 'today') { bPaintHero(); bTimes(); wnTick(); }
     bPaintHead();
   };
   function bFade() {
@@ -5591,6 +5965,8 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       '<div class="b-row"><button class="b-btn g" data-b="cancel">Cancel</button><button class="b-btn p" data-b="span-save">Save</button></div>');
   }
   function bEditSheet(id) {
+    var wn = pip.entries[id];
+    if (wn && (wn.type === 'wean' || wn.type === 'weancheck')) { if (wn.type === 'wean') wnDaySheet(wn.day); else wnCheckSheet(wn.day); return; }
     var e = pip.entries[id];
     if (!e || e.deleted) return;
     var d = bDesc(e), endEdit = (e.type === 'breast' || e.type === 'sleep' || e.type === 'pump') && e.end;
@@ -6098,6 +6474,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   function bSetShared(k, v) { settings.pip[k] = v; saveSettings(); Baby.html = ''; render(); Baby.paint(); Remind.soon(); }
   function bAct(a, node) {
     var v = node.getAttribute ? node.getAttribute('data-v') : null, bt = Baby.bt, n;
+    if (a.indexOf('wn-') === 0) { wnAct(a, v, node); return; }
     switch (a) {
       case 'tab': Baby.tab = v; Baby.html = ''; Baby.confirm = ''; bEl.body.scrollTop = 0; if (Baby.sheet) bCloseSheet(); Baby.paint(); bFade(); if (v === 'settings') Remind.check(); break;
       case 'menu': showControls(true); break;
