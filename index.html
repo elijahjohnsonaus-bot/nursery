@@ -217,7 +217,8 @@ input[type=text], input[type=password]{width:56vmin}
 a.btn{display:inline-block; text-decoration:none; color:inherit}
 .mirsw{flex:none; display:flex; align-items:center; gap:.5em; height:2.5em; padding:0 .45em 0 .9em; border:0; border-radius:2em; background:var(--sf); box-shadow:var(--shadow); color:inherit; font:inherit; font-weight:600; cursor:pointer}
 .mirsw[hidden], #mirNote[hidden]{display:none}
-.mirsw i{position:relative; width:2.6em; height:1.6em; border-radius:2em; background:var(--hair); transition:background .2s}
+.panel-head .mirsw{margin-left:auto; margin-right:.8em}
+.mirsw i{position:relative; width:2.6em; height:1.6em; border-radius:2em; background:var(--hair, rgba(128,128,128,.28)); transition:background .2s}
 .mirsw i:after{content:""; position:absolute; top:.15em; left:.15em; width:1.3em; height:1.3em; border-radius:50%; background:#fff; box-shadow:0 .1em .3em rgba(0,0,0,.25); transition:left .2s}
 .mirsw[aria-checked="true"] i{background:var(--brand)} .mirsw[aria-checked="true"] i:after{left:1.15em}
 body.night .mirsw{box-shadow:inset 0 0 0 1px var(--hair)} body.night .mirsw i:after{background:var(--amber-dim)} body.night .mirsw[aria-checked="true"] i:after{background:var(--amber)}
@@ -1043,6 +1044,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       <nav class="b-tabs" id="bTabs" aria-label="Baby"></nav>
       <span class="b-clock" data-clock></span>
       <button class="b-pill" id="bPill" data-b="pill" aria-label="Sync now"><i></i><span id="bPillT">Connecting</span></button>
+      <button class="mirsw" type="button" role="switch" aria-checked="false" aria-label="Show on the nursery screen" hidden><span>Echo</span><i></i></button>
       <button class="b-menu b-askb" data-b="ask" aria-label="Ask a question"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4l1.9 5.1L17 11l-5.1 1.9L10 18l-1.9-5.1L3 11l5.1-1.9z"/><path d="M18 3v4M16 5h4"/></svg></button>
       <button class="b-menu" data-b="menu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </header>
@@ -1054,7 +1056,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   <header class="b-head">
     <span class="b-av pg-av" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-6.5 8 6.5"/><path d="M6 9.5V19h12V9.5"/><path d="M10 19v-5h4v5"/></svg></span>
     <div class="b-who"><p class="b-name">Home</p><p class="b-age" id="hDate"></p></div>
-    <button class="mirsw" id="mirSw" type="button" role="switch" aria-checked="false" aria-label="Show on the nursery screen" hidden><span>Echo</span><i></i></button>
+    <button class="mirsw" type="button" role="switch" aria-checked="false" aria-label="Show on the nursery screen" hidden><span>Echo</span><i></i></button>
     <button class="b-menu" data-menu aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </header>
   <div class="b-body pg-body">
@@ -1091,6 +1093,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     <div class="b-who"><p class="b-name">Nursery</p><p class="b-age" id="date"></p></div>
     <button class="pill" id="pill" hidden></button>
     <span class="b-clock" id="clock"></span>
+    <button class="mirsw" type="button" role="switch" aria-checked="false" aria-label="Show on the nursery screen" hidden><span>Echo</span><i></i></button>
     <button class="b-menu" data-menu aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </header>
   <div class="b-body pg-body">
@@ -1153,6 +1156,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       <span class="b-av cam-av" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="13" height="10" rx="2.5"/><path d="M16 11l5-3v8l-5-3"/></svg></span>
       <div class="b-who"><p class="b-name">Camera</p><p class="b-age" id="camState">Off</p></div>
       <span class="b-clock" data-clock></span>
+      <button class="mirsw" type="button" role="switch" aria-checked="false" aria-label="Show on the nursery screen" hidden><span>Echo</span><i></i></button>
       <button class="b-menu" id="camMenu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </header>
     <div class="b-body">
@@ -1197,7 +1201,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
 
 <section class="overlay" id="sounds" aria-label="Sounds">
   <div class="panel">
-    <div class="panel-head"><h2>Sounds</h2><button class="btn" data-close>Done</button></div>
+    <div class="panel-head"><h2>Sounds</h2><button class="mirsw" type="button" role="switch" aria-checked="false" aria-label="Show on the nursery screen" hidden><span>Echo</span><i></i></button><button class="btn" data-close>Done</button></div>
     <div class="sound-grid" id="soundGrid">
       <button class="sound" data-sound="white"><b>White noise</b><span>Even hiss, masks other noise</span></button>
       <button class="sound" data-sound="pink"><b>Pink noise</b><span>Softer, like steady rain</span></button>
@@ -1229,7 +1233,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
 
 <section class="overlay" id="settings" aria-label="Settings">
   <div class="panel">
-    <div class="panel-head"><h2>Settings</h2><button class="btn" data-close>Done</button></div>
+    <div class="panel-head"><h2>Settings</h2><button class="mirsw" type="button" role="switch" aria-checked="false" aria-label="Show on the nursery screen" hidden><span>Echo</span><i></i></button><button class="btn" data-close>Done</button></div>
 
     <div class="set" id="syncSet" hidden>
       <h3>Shared settings</h3>
@@ -2412,9 +2416,12 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   sndGet();
 
   // ---------- the Echo switch: show this phone on the nursery screen ----------
+  var mirSws = document.querySelectorAll('.mirsw');
   function mirPaint() {
-    show($('mirSw'), !isSpeaker() && /^https?:$/.test(location.protocol));
-    $('mirSw').setAttribute('aria-checked', Mir.on && !isSpeaker() ? 'true' : 'false');
+    for (var i = 0; i < mirSws.length; i++) {
+      show(mirSws[i], !isSpeaker() && /^https?:$/.test(location.protocol));
+      mirSws[i].setAttribute('aria-checked', Mir.on && !isSpeaker() ? 'true' : 'false');
+    }
     show($('mirNote'), isSpeaker() && Mir.live);
   }
   // The part of what is showing that scrolls.
@@ -2486,7 +2493,9 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     if (m.sounds && openOverlay !== el.sounds) openPanel(el.sounds);
     setTimeout(function () { var b = mirBox(); if (b) b.scrollTop = m.scroll * Math.max(0, b.scrollHeight - b.clientHeight); }, 400);
   }
-  $('mirSw').addEventListener('click', function (e) { e.stopPropagation(); mirSet(!Mir.on); });
+  Array.prototype.forEach.call(mirSws, function (b) {
+    b.addEventListener('click', function (e) { e.stopPropagation(); mirSet(!Mir.on); });
+  });
   setInterval(mirSend, 700);
   setInterval(function () { if (Mir.live && isSpeaker() && !document.hidden) sndGet(); }, 1200);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) Mir.last = ''; });

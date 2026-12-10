@@ -76,7 +76,7 @@ Limits: 60 questions a day (it starts again overnight), so a leaked address can'
 
 ### Sounds from your phone
 
-**The Echo switch** is at the top of the Home page on a phone. On: the Echo shows the same page, Baby tab and Sounds panel as the phone, and the sounds play on the Echo. Off: the phone is on its own and its sounds play on the phone. Pop-ups and Settings aren't copied. A sound that is playing moves across when the switch is flicked.
+**The Echo switch** is at the top of every page on a phone, including Sounds and Settings. On: the Echo shows the same page, Baby tab and Sounds panel as the phone, and the sounds play on the Echo. Off: the phone is on its own and its sounds play on the phone. Pop-ups and Settings aren't copied. A sound that is playing moves across when the switch is flicked.
 
 The sound is made on the nursery screen (the Echo), and a phone with the Echo switch on can run it. On a phone, Menu, Sounds starts and stops it, picks the sound, sets the volume and sets the timer (30 minutes, 1 or 2 hours, in the morning, or keep going). The panel and the pill on the phone show what is playing and how long is left, and say if the Echo hasn't checked in lately.
 
