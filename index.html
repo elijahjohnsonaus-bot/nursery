@@ -1310,7 +1310,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
 (function () {
   'use strict';
 
-  var VERSION = '11 Dec 2026, v32';
+  var VERSION = '11 Dec 2026, v33';
 
   // ---------- small helpers ----------
   function $(id) { return document.getElementById(id); }
@@ -2702,7 +2702,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     v.c24 = { v: s.c.feeds + (s.c.feeds === 1 ? ' feed' : ' feeds'), s: s.c.wet + ' wet · ' + s.c.dirty + ' dirty' };
     var sp = sleepPlan(ms);
     if (s.runSleep) v.sleep = { k: s.runSleep.settling ? 'Settling' : 'Asleep', v: pdur(ms - (s.runSleep.fell || s.runSleep.start)), s: 'Since ' + clockText(new Date(s.runSleep.fell || s.runSleep.start)) };
-    else if (s.lastSleep) v.sleep = { k: 'Awake for', v: pdur(ms - s.lastSleep.end), s: sp && sp.next && !sp.night ? (sp.over ? 'Ready for sleep now' : 'Next sleep about ' + clockText(new Date(sp.next))) : (s.c.sleepMs / HOUR).toFixed(1) + ' h sleep in 24 h' };
+    else if (s.lastSleep) v.sleep = { k: 'Awake for', v: pdur(ms - s.lastSleep.end), s: sp && sp.next && !sp.night ? (ms > sp.to ? 'Past wake window, settle now' : ms >= sp.wind ? 'Start settling now' : 'Start settling ' + clockText(new Date(sp.wind))) : (s.c.sleepMs / HOUR).toFixed(1) + ' h sleep in 24 h' };
     return v;
   }
 
@@ -4042,6 +4042,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     if (!last || now - last.end > 12 * HOUR) { p.state = 'unknown'; return p; }
     p.state = 'awake'; p.woke = last.end; p.awake = now - last.end;
     p.next = last.end + p.gap; p.wind = p.next - 10 * MIN; p.over = now > p.next;
+    p.from = p.next - (hi - lo) / 2; p.to = p.next + (hi - lo) / 2;
     if (p.bed !== null && !p.night) {
       var room = p.bed - p.next - p.napLen - p.gap;
       if (room < -30 * MIN) { p.naps = 0; p.bedNext = true; }
@@ -4364,7 +4365,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     }
     if (sp && sp.state === 'awake' && sp.next && !sp.night) {
       if (sp.bedNext && sp.bed) add('sleep', sp.bed - 20 * MIN, 'Bedtime soon', 'Bedtime is around ' + bAt(sp.bed) + '. Time to start the wind-down.', 'b' + Math.round(sp.bed / MIN));
-      else add('sleep', sp.wind, 'Wind down for a sleep', '{She}’s been awake ' + pdur(sp.wind - sp.woke) + '. Next sleep around ' + bAt(sp.next) + '.', 's' + Math.round(sp.next / MIN));
+      else add('sleep', sp.wind, 'Time to start settling', '{She}’s been awake ' + pdur(sp.wind - sp.woke) + '. Aim for asleep between ' + bAt(sp.from) + ' and ' + bAt(sp.to) + '.', 's' + Math.round(sp.next / MIN));
     }
     if (G && a.days !== null && a.from) {
       for (var d = 1; d <= 42; d++) {
@@ -4596,21 +4597,26 @@ body.night .appage .h-cal .cal-ev{background:transparent}
         (p.state === 'asleep' && !p.night ? bZbar((now - p.since) / p.napLen) : '') + '</div>';
     }
     if (p.state === 'unknown') {
-      return '<div class="b-zz">' + ic + '<div><b>Sleep</b><small>' + bEsc('Log a sleep and the next one will show here. At this age most babies manage ' + pdur(p.lo) + ' to ' + pdur(p.hi) + ' awake.') + '</small></div></div>';
+      return '<div class="b-zz">' + ic + '<div><b>Sleep</b><small>' + bEsc('Tap Sleep when ' + say('{she}') + ' goes down, then Woke up, to see when to settle ' + say('{her}') + ' next. Usual wake window: ' + pdur(p.lo) + ' to ' + pdur(p.hi) + '.') + '</small></div><button class="b-btn" data-b="sleep-menu">Sleep</button></div>';
     }
+    var act = '<button class="b-btn" data-b="sleep-menu">Sleep</button>';
     if (p.night) {
       b = 'Awake ' + pdur(p.awake);
       sm = 'Night time: keep it dark, quiet and boring';
-    } else if (p.over) {
-      b = 'Ready for sleep';
-      sm = 'Awake ' + pdur(p.awake) + ', past ' + say('{her}') + ' usual ' + pdur(p.gap) + '. Look for tired signs.';
-      cls = ' due';
     } else {
-      b = 'Next sleep around ' + bAt(p.next);
-      sm = 'Awake ' + pdur(p.awake) + '. ' + (p.bedNext ? 'Next is bedtime' : p.naps !== undefined ? (p.naps === 1 ? '1 nap left' : p.naps + ' naps left') + ', bedtime around ' + bAt(p.bed) : 'Wind down at ' + bAt(p.wind)) +
-        (p.learned ? '' : ' (by age)');
+      var span = bAt(p.from) + ' and ' + bAt(p.to), aim = 'Aim for asleep between ' + span;
+      if (now < p.wind) {
+        b = 'Start settling at ' + bAt(p.wind);
+        sm = 'Awake ' + pdur(p.awake) + '. ' + aim + (p.bedNext ? '. Next is bedtime' : p.naps !== undefined ? '. ' + (p.naps === 1 ? '1 nap left' : p.naps + ' naps left') + ', bedtime around ' + bAt(p.bed) : '') + (p.learned ? '' : ' (by age)');
+      } else {
+        var late = now > p.to;
+        b = late ? 'Settle ' + say('{her}') + ' now' : 'Start settling now';
+        sm = 'Awake ' + pdur(p.awake) + (late ? ', past ' + say('{her}') + ' wake window (ended ' + bAt(p.to) + ').' : '. ' + aim + '.') + ' Look for tired signs.';
+        cls = ' due';
+        act = '<button class="b-btn p" data-b="sleep-settle">Settling</button>';
+      }
     }
-    return '<div class="b-zz' + cls + '">' + ic + '<div><b>' + bEsc(b) + '</b><small>' + bEsc(sm) + '</small></div><button class="b-btn" data-b="sleep-menu">Sleep</button>' +
+    return '<div class="b-zz' + cls + '">' + ic + '<div><b>' + bEsc(b) + '</b><small>' + bEsc(sm) + '</small></div>' + act +
       (p.night ? '' : bZbar(p.awake / p.gap)) + '</div>';
   }
   function bZbar(f) { return '<span class="b-zbar"><i style="width:' + Math.round(Math.max(0.02, Math.min(1, f)) * 100) + '%"></i></span>'; }
@@ -5451,7 +5457,9 @@ body.night .appage .h-cal .cal-ev{background:transparent}
         ['Bedtime', p.bed ? bAt(p.bed) : 'Not set yet', settings.pip.bed ? 'The bedtime you chose in Settings' : p.bed ? 'Worked out from the sleeps logged' : 'Set one in Settings, or log a few nights and it works it out'],
         ['Naps a day at this age', p.band.naps, 'About ' + p.band.day + ' of sleep in 24 hours, day and night']
       ];
-      if (p.state === 'awake' && !p.night) rows.splice(1, 0, ['Next sleep', p.over ? 'Now' : bAt(p.next), p.over ? 'Past ' + say('{her}') + ' usual awake time, so look for tired signs' : p.bedNext ? 'Next is bedtime' : p.naps !== undefined ? (p.naps === 1 ? '1 nap left today' : p.naps + ' naps left today') : 'Start winding down at ' + bAt(p.wind)]);
+      if (p.state === 'awake' && !p.night) rows.splice(1, 0,
+        ['Start settling', now >= p.wind ? 'Now' : bAt(p.wind), now > p.to ? 'Past ' + say('{her}') + ' wake window, so look for tired signs' : p.bedNext ? 'Next is bedtime' : p.naps !== undefined ? (p.naps === 1 ? '1 nap left today' : p.naps + ' naps left today') : 'About 10 minutes before the next sleep'],
+        ['Asleep between', bAt(p.from) + ' – ' + bAt(p.to), 'The estimated end of this wake window']);
       h += '<div class="b-sh"><h2>' + bEsc(say('{Her} sleep plan')) + '</h2></div><ul class="b-rows">' + rows.map(function (r) {
         return '<li><div class="b-ti"><span class="b-tb"><b>' + bEsc(r[0]) + '</b><small>' + bEsc(r[2]) + '</small></span><span class="b-zv">' + bEsc(r[1]) + '</span></div></li>';
       }).join('') + '</ul>';
@@ -5766,7 +5774,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   function bSleepMenu() {
     var p = sleepPlan(Date.now()), s = pipLive('sleep');
     if (s) { bAct('sleep', bEl.body); return; }
-    bOpenSheet('<h3>Sleep</h3>' + (p && p.state === 'awake' ? '<p class="b-hint">' + bEsc('Awake ' + pdur(p.awake) + '. ' + (p.night ? 'Night time, so keep it dark and quiet.' : p.over ? 'Past the usual awake time.' : 'Next sleep around ' + bAt(p.next) + '.')) + '</p>' : '') +
+    bOpenSheet('<h3>Sleep</h3>' + (p && p.state === 'awake' ? '<p class="b-hint">' + bEsc('Awake ' + pdur(p.awake) + '. ' + (p.night ? 'Night time, so keep it dark and quiet.' : Date.now() > p.to ? 'Past the wake window, so settle now.' : 'Start settling ' + (Date.now() >= p.wind ? 'now' : 'at ' + bAt(p.wind)) + '. Aim for asleep between ' + bAt(p.from) + ' and ' + bAt(p.to) + '.')) + '</p>' : '') +
       '<div class="b-stack"><button class="b-btn p" data-b="sleep">Asleep now</button><button class="b-btn" data-b="sleep-settle">Start settling</button><button class="b-btn" data-b="past-pick" data-v="sleep">A sleep that’s over</button></div>' +
       '<p class="b-hint">Start settling when you begin putting ' + bEsc(say('{him}')) + ' down, then tap Asleep. The app learns how long settling takes.</p>' + CANCEL);
   }
