@@ -507,6 +507,7 @@ body.night .b-vl, body.night .b-help, body.night .b-stat, body.night .b-chart, b
 .b-zz b{display:block; font-weight:600; line-height:1.25}
 .b-zz small{display:block; font-size:.84em; color:var(--mute); line-height:1.35; margin-top:.1em}
 .b-zz .b-btn{flex:none; min-height:2.4em; padding:.45em .95em}
+.b-zbtns{display:flex; flex-wrap:wrap; justify-content:flex-end; gap:.4em; flex:none}
 .b-zi{flex:none; width:2.3em; height:2.3em; border-radius:50%; display:flex; align-items:center; justify-content:center; background:var(--slate-t); color:var(--slate)}
 .b-zi svg{width:1.2em; height:1.2em}
 .b-zbar{flex:1 0 100%; height:.3em; border-radius:999px; background:var(--track); overflow:hidden; margin-top:.6em}
@@ -2583,7 +2584,21 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     return s;
   }
   // How long a sleep lasted, from falling asleep (after any settling) to waking.
-  function sleepLen(e) { return Math.max(0, (e.end || Date.now()) - (e.fell || e.start)); }
+  // Time spent unsettled inside a sleep (stirred and fussed, then went back to sleep) is left out. gaps holds the
+  // finished stirs as [from, to] pairs, and unsettled is when a stir that is still going began.
+  function sleepGapMs(e, from, to) {
+    var g = (e.gaps || []).slice(), t = 0, i, a, b;
+    if (e.unsettled) g.push([e.unsettled, e.end || Date.now()]);
+    for (i = 0; i < g.length; i++) {
+      a = Math.max(g[i][0], from); b = Math.min(g[i][1], to);
+      if (b > a) t += b - a;
+    }
+    return t;
+  }
+  function sleepLen(e) {
+    var s = e.fell || e.start, en = e.end || Date.now();
+    return Math.max(0, en - s - sleepGapMs(e, s, en));
+  }
   function pdur(ms) {
     if (!(ms > 0)) ms = 0;
     var m = Math.floor(ms / MIN), h = Math.floor(m / 60), r = m % 60;
@@ -2701,7 +2716,8 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     if (s.anchor) v.next = feedNextView(s.anchor, ms);
     v.c24 = { v: s.c.feeds + (s.c.feeds === 1 ? ' feed' : ' feeds'), s: s.c.wet + ' wet · ' + s.c.dirty + ' dirty' };
     var sp = sleepPlan(ms);
-    if (s.runSleep) v.sleep = { k: s.runSleep.settling ? 'Settling' : 'Asleep', v: pdur(ms - (s.runSleep.fell || s.runSleep.start)), s: 'Since ' + clockText(new Date(s.runSleep.fell || s.runSleep.start)) };
+    if (s.runSleep && s.runSleep.unsettled && !s.runSleep.settling) v.sleep = { k: 'Unsettled', v: pdur(ms - s.runSleep.unsettled), s: 'Asleep ' + pdur(sleepLen(s.runSleep)) + ' so far' };
+    else if (s.runSleep) v.sleep = { k: s.runSleep.settling ? 'Settling' : 'Asleep', v: pdur(s.runSleep.settling ? ms - s.runSleep.start : sleepLen(s.runSleep)), s: 'Since ' + clockText(new Date(s.runSleep.fell || s.runSleep.start)) };
     else if (s.lastSleep) v.sleep = { k: 'Awake for', v: pdur(ms - s.lastSleep.end), s: sp && sp.next && !sp.night ? (ms > sp.to ? 'Past wake window, settle now' : ms >= sp.wind ? 'Start settling now' : 'Start settling ' + clockText(new Date(sp.wind))) : (s.c.sleepMs / HOUR).toFixed(1) + ' h sleep in 24 h' };
     return v;
   }
@@ -2918,9 +2934,31 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       var s = pipLive('sleep'), now = Date.now();
       doLog(function (a) {
         if (s && s.settling) { a.edit(s, function (x) { x.settling = false; x.fell = now; }); return 'Asleep, after ' + pdur(now - s.start) + ' settling'; }
-        if (s) { a.edit(s, function (x) { x.end = now; x.running = false; }); return 'Sleep saved, ' + pdur(sleepLen({ start: s.start, fell: s.fell, end: now })); }
+        if (s) {
+          // Ending it while she is unsettled: she woke when the stir began, so the sleep ends there.
+          a.edit(s, function (x) { x.end = x.unsettled || now; x.unsettled = null; x.running = false; });
+          return 'Sleep saved, ' + pdur(sleepLen(s));
+        }
         a.add('sleep', settle ? { start: now, running: true, end: null, settling: true } : { start: now, running: true, end: null });
         return settle ? 'Settling started' : 'Sleep started';
+      });
+    });
+  }
+  // Pause a running sleep when she stirs and is unsettled, and carry on the same sleep when she goes back down,
+  // so it isn't ended and started again as a brand new sleep.
+  function stirSleep() {
+    if (!logReady()) return;
+    fresh(function () {
+      var s = pipLive('sleep'), now = Date.now();
+      if (!s || s.settling) return;
+      doLog(function (a) {
+        if (s.unsettled) {
+          var was = s.unsettled;
+          a.edit(s, function (x) { x.gaps = (x.gaps || []).concat([[was, now]]); x.unsettled = null; });
+          return 'Back to sleep, after ' + pdur(now - was) + ' unsettled';
+        }
+        a.edit(s, function (x) { x.unsettled = now; });
+        return 'Unsettled, sleep paused';
       });
     });
   }
@@ -4036,7 +4074,8 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     var st = pipStats(now), run = st.runSleep, last = st.lastSleep;
     if (run) {
       p.state = run.settling ? 'settling' : 'asleep'; p.since = run.fell || run.start; p.began = run.start;
-      if (!p.night) p.wake = p.since + p.napLen;
+      p.unsettled = run.unsettled || 0; p.stirMs = sleepGapMs(run, p.since, now); p.asleepMs = sleepLen(run);
+      if (!p.night) p.wake = p.since + p.napLen + p.stirMs;
       return p;
     }
     if (!last || now - last.end > 12 * HOUR) { p.state = 'unknown'; return p; }
@@ -4509,9 +4548,9 @@ body.night .appage .h-cal .cal-ev{background:transparent}
         if (e.dirty) bits.push('dirty');
         return { t: 'Nappy', d: bits.join(' and ') + (e.colour ? ', ' + e.colour : '') };
       case 'sleep':
-        if (e.running) return { t: 'Sleep', d: e.settling ? 'settling now' : 'asleep now' };
-        var k = sleepKinds(e);
-        return { t: 'Sleep', d: e.end ? pdur(sleepLen(e)) + (e.fell ? ', settled in ' + pdur(e.fell - e.start) : '') + (k ? ' (' + kindText(k) + ')' : '') : 'still going' };
+        if (e.running) return { t: 'Sleep', d: e.settling ? 'settling now' : e.unsettled ? 'unsettled now' : 'asleep now' };
+        var k = sleepKinds(e), gm = sleepGapMs(e, e.fell || e.start, e.end || Date.now());
+        return { t: 'Sleep', d: e.end ? pdur(sleepLen(e)) + (e.fell ? ', settled in ' + pdur(e.fell - e.start) : '') + (gm > MIN ? ', ' + pdur(gm) + ' unsettled' : '') + (k ? ' (' + kindText(k) + ')' : '') : 'still going' };
       case 'growth':
         bits = [];
         if (e.weightG) bits.push((e.weightG / 1000).toFixed(3) + ' kg');
@@ -4588,13 +4627,20 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     if (!p) return '<div class="b-zz none"><span class="b-zi">' + bIcon('sleep') + '</span><div><b>Sleep</b><small>Add ' + say('{her}') + ' birthday in Settings to see awake times for ' + say('{her}') + ' age.</small></div></div>';
     var ic = '<span class="b-zi">' + bIcon('sleep') + '</span>', b, sm, cls = '';
     if (p.state === 'asleep' || p.state === 'settling') {
-      b = (p.state === 'settling' ? 'Settling ' + pdur(now - p.began) : 'Asleep ' + pdur(now - p.since));
-      sm = p.state === 'settling' ? 'Tap Asleep when ' + say('{she}') + ' drops off' : p.night ? 'Night sleep since ' + bAt(p.since) : 'Since ' + bAt(p.since) + ', naps usually last about ' + pdur(p.napLen);
-      if (p.state === 'asleep' && stageNow(p.since, now)) sm += '. ' + stageNow(p.since, now);
+      var stir = p.state === 'asleep' && p.unsettled, btns;
+      b = (p.state === 'settling' ? 'Settling ' + pdur(now - p.began) : stir ? 'Unsettled ' + pdur(now - p.unsettled) : 'Asleep ' + pdur(p.asleepMs));
+      sm = p.state === 'settling' ? 'Tap Asleep when ' + say('{she}') + ' drops off'
+        : stir ? 'Tap Back to sleep when ' + say('{she}') + ' settles. Asleep ' + pdur(p.asleepMs) + ' so far'
+        : p.night ? 'Night sleep since ' + bAt(p.since) : 'Since ' + bAt(p.since) + ', naps usually last about ' + pdur(p.napLen);
+      if (p.state === 'asleep' && !stir && p.stirMs > MIN) sm += ' (' + pdur(p.stirMs) + ' unsettled)';
+      if (p.state === 'asleep' && !stir && stageNow(p.since, now)) sm += '. ' + stageNow(p.since, now);
       cls = ' on';
+      btns = p.state === 'settling' ? '<button class="b-btn p" data-b="sleep">Asleep</button>'
+        : stir ? '<button class="b-btn p" data-b="sleep-stir">Back to sleep</button><button class="b-btn" data-b="sleep">Woke up</button>'
+        : '<button class="b-btn p" data-b="sleep">Woke up</button><button class="b-btn" data-b="sleep-stir">Unsettled</button>';
       return '<div class="b-zz' + cls + '">' + ic + '<div><b>' + b + '</b><small>' + bEsc(sm) + '</small></div>' +
-        '<button class="b-btn p" data-b="sleep">' + (p.state === 'settling' ? 'Asleep' : 'Woke up') + '</button>' +
-        (p.state === 'asleep' && !p.night ? bZbar((now - p.since) / p.napLen) : '') + '</div>';
+        '<span class="b-zbtns">' + btns + '</span>' +
+        (p.state === 'asleep' && !stir && !p.night ? bZbar(p.asleepMs / p.napLen) : '') + '</div>';
     }
     if (p.state === 'unknown') {
       return '<div class="b-zz">' + ic + '<div><b>Sleep</b><small>' + bEsc('Tap Sleep when ' + say('{she}') + ' goes down, then Woke up, to see when to settle ' + say('{her}') + ' next. Usual wake window: ' + pdur(p.lo) + ' to ' + pdur(p.hi) + '.') + '</small></div><button class="b-btn" data-b="sleep-menu">Sleep</button></div>';
@@ -5436,7 +5482,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     pipList().forEach(function (e) {
       if (e.type !== 'sleep') return;
       var s = Math.max(e.fell || e.start, from), en = Math.min(e.end || Date.now(), to);
-      if (en > s) { t += en - s; n++; longest = Math.max(longest, en - s); }
+      if (en > s) { var len = en - s - sleepGapMs(e, s, en); t += len; n++; longest = Math.max(longest, len); }
     });
     return { ms: t, n: n, longest: longest };
   }
@@ -6355,6 +6401,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       case 'more': if (bReady()) bMoreSheet(); break;
       case 'sleep': if (Baby.sheet) bCloseSheet(); if (bReady()) toggleSleep(); break;
       case 'sleep-settle': bCloseSheet(); if (bReady()) toggleSleep(true); break;
+      case 'sleep-stir': if (Baby.sheet) bCloseSheet(); if (bReady()) stirSleep(); break;
       case 'sleep-menu': if (bReady()) bSleepMenu(); break;
       case 'pump': { if (!bReady()) break; var p = pipLive('pump'); if (p) bFinish(p.id); else startPump(); break; }
       case 'pause': if (bReady()) pauseFeed(); break;

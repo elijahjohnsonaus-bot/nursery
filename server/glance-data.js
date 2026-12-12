@@ -49,7 +49,16 @@ const hourOf = (ms, off) => shifted(ms, off).getUTCHours();
 const minutesOf = (ms, off) => { const d = shifted(ms, off); return d.getUTCHours() * 60 + d.getUTCMinutes(); };
 const day0 = (ms, off) => Math.floor((ms + off * MIN) / DAY) * DAY - off * MIN;   // the real time of local midnight
 const dayTime = (ms, off) => { const h = hourOf(ms, off); return h >= 6 && h < 19; };
-const sleepLen = (e, now) => Math.max(0, (e.end || now) - (e.fell || e.start));
+// Time she was unsettled inside a sleep (gaps are finished stirs as [from, to], unsettled is one still going) doesn't count.
+const gapMs = (e, from, to, now) => {
+  const g = (Array.isArray(e.gaps) ? e.gaps : []).filter((x) => Array.isArray(x) && num(x[0]) && num(x[1]));
+  if (num(e.unsettled)) g.push([e.unsettled, e.end || now]);
+  return g.reduce((t, x) => t + Math.max(0, Math.min(x[1], to) - Math.max(x[0], from)), 0);
+};
+const sleepLen = (e, now) => {
+  const s = e.fell || e.start, en = e.end || now;
+  return Math.max(0, en - s - gapMs(e, s, en, now));
+};
 
 function wakeBand(days) {
   if (typeof days !== 'number') return null;
