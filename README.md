@@ -76,7 +76,7 @@ Limits: 60 questions a day (it starts again overnight), so a leaked address can'
 
 ### Sounds
 
-Menu, Sounds on any screen starts and stops a sound on that screen, picks it, sets the volume and sets the timer (30 minutes, 1 or 2 hours, in the morning, or keep going). Each screen plays its own sounds and nothing is sent to the server, so one screen can't control another. An iPhone may stop a sound when it locks.
+Sounds is its own page, one swipe left of the Baby page (or Menu, Sounds on any screen). It starts and stops a sound on that screen, picks it, sets the volume and sets the timer (30 minutes, 1 or 2 hours, in the morning, or keep going). Each screen plays its own sounds and nothing is sent to the server, so one screen can't control another. An iPhone may stop a sound when it locks.
 
 ### The medicine taper
 
@@ -138,7 +138,7 @@ Set it up once: install Scriptable, make a new script called Nursery, paste in `
 
 ## Pages
 
-The screen has four pages, in this order: **Baby** (the main page, where you log), **Home** (the clock and date, the week and the leap, the weather, the family calendar, a slideshow of the family photos and the baby at a glance) and the **nursery screen** (the temperature, TOG bag and layers, the baby band and tonight's temperatures) and **Camera** (last). Swipe between them. The dots at the bottom show which page you are on and can be tapped, and on a laptop the arrow keys work too.
+The screen has five pages, in this order: **Baby** (the main page, where you log), **Sounds** (one swipe left of Baby), **Home** (the clock and date, the week and the leap, the weather, the family calendar, a slideshow of the family photos and the baby at a glance) and the **nursery screen** (the temperature, TOG bag and layers, the baby band and tonight's temperatures) and **Camera** (last). Swipe between them. The dots at the bottom show which page you are on and can be tapped, and on a laptop the arrow keys work too.
 
 - **The main page** is where the app opens in the day look and where a screen left alone goes back to. It's the Baby page unless that device is set to Home in Settings, This screen, Main page (each device chooses for itself, so the Echo can stay on Home if you'd like).
 - The night look opens on the nursery screen, and the day look moves back to the main page when it starts. If someone is in the middle of using the screen when the look changes, the page is left where it is, and a phone never moves by itself.

@@ -18,7 +18,7 @@
   from Open-Meteo plus an optional room adjustment. Advice follows the ergoPouch Room Thermometer and What To
   Wear Guide (see STATES). UV advice: Cancer Council. Air: NSW air quality categories for PM2.5.
 
-  Pages: Home (clock, weather, family calendar, photos, the baby at a glance), the nursery screen (temperature,
+  Pages: Baby, Sounds (one swipe left of Baby), Home (clock, weather, family calendar, photos, the baby at a glance), the nursery screen (temperature,
   sleeping bag and layers) and the Baby page. Swipe between them. The night look always opens on the nursery
   screen, and the day look comes back to Home when the screen has been left alone for a couple of minutes.
 
@@ -980,6 +980,27 @@ body.night .dots .dot{background:var(--amber-dim)}
 
 /* the time, in the top bar of the Baby and Camera pages on the Echo */
 .b-clock{flex:none; font-size:1.3em; font-weight:500; font-variant-numeric:tabular-nums; margin:0 .2em 0 .3em}
+/* the Sounds page */
+.snd-av{background:var(--lav-t) !important; color:var(--lav) !important}
+.snd-av svg{width:1.3em; height:1.3em}
+.snd-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.7em; margin:.3em 0 .6em}
+.snd .sound{width:auto; min-height:0; margin:0; padding:.95em 1em; text-align:left; border:0; border-radius:var(--r2); background:var(--sf); box-shadow:var(--shadow); color:var(--ink)}
+.snd .sound b{display:block; font-family:var(--fd); font-size:1.1em; font-weight:600; line-height:1.2}
+.snd .sound span{display:block; margin-top:.3em; font-size:.88em; line-height:1.35; color:var(--mute)}
+.snd .sound.on{background:var(--brand-t); box-shadow:inset 0 0 0 2px var(--brand)}
+.snd .sound.on b{color:var(--brand)}
+body.night .snd .sound{background:transparent; box-shadow:inset 0 0 0 1px var(--hair)}
+body.night .snd .sound.on{background:transparent; box-shadow:inset 0 0 0 2px var(--brand)}
+.snd .chip{font-size:1em; margin:0; padding:.5em 1em; min-height:2.5em; border:0; border-radius:999px; background:var(--sf); box-shadow:var(--shadow); font-weight:500; color:var(--ink)}
+.snd .chip.on{background:var(--brand); color:#fff; box-shadow:none; font-weight:600}
+body.night .snd .chip{background:transparent; box-shadow:inset 0 0 0 1px var(--hair)}
+body.night .snd .chip.on{background:var(--brand); color:#000}
+.snd input[type=range]{display:block; width:100%; margin:.2em 0 1.1em}
+.snd .b-stack{margin-bottom:.9em}
+.snd .b-stack .b-btn{flex:1 1 auto; min-height:3.2em}
+.snd .b-hint{font-size:.85em; line-height:1.45}
+@media (max-aspect-ratio: 1/1){ .snd-grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (min-aspect-ratio: 3/2){ .snd-grid{grid-template-columns:repeat(3,minmax(0,1fr))} .snd .b-wide{max-width:60em} }
 /* the Camera page */
 .cam-av{background:var(--sky-t) !important; color:var(--sky) !important}
 .cam-av svg{width:1.3em; height:1.3em}
@@ -1058,6 +1079,42 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       <button class="b-menu" data-b="menu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </header>
     <div class="b-body" id="bBody"></div>
+  </div>
+</section>
+<section class="page" id="pageSounds" aria-label="Sounds">
+  <div class="baby snd" id="sounds">
+    <header class="b-head">
+      <span class="b-av pg-av snd-av" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></span>
+      <div class="b-who"><p class="b-name">Sounds</p><p class="b-age" id="soundStatus">Not playing</p></div>
+      <span class="b-clock" data-clock></span>
+      <button class="b-menu" data-menu aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </header>
+    <div class="b-body">
+      <div class="b-wide">
+        <div class="snd-grid" id="soundGrid">
+          <button class="sound" data-sound="white"><b>White noise</b><span>Even hiss, masks other noise</span></button>
+          <button class="sound" data-sound="pink"><b>Pink noise</b><span>Softer, like steady rain</span></button>
+          <button class="sound" data-sound="brown"><b>Brown noise</b><span>Deep rumble, like a car ride</span></button>
+          <button class="sound" data-sound="shush"><b>Shushing</b><span>A real recorded shh for settling</span></button>
+          <button class="sound" data-sound="ocean"><b>Ocean waves</b><span>Slow rolling waves</span></button>
+          <button class="sound" data-sound="heart"><b>Heartbeat</b><span>Womb-like heartbeat</span></button>
+        </div>
+        <div class="b-set">
+          <h2>Stop</h2>
+          <div class="b-chips">
+            <button class="chip" data-timer="30">After 30 min</button>
+            <button class="chip" data-timer="60">After 1 hour</button>
+            <button class="chip" data-timer="120">After 2 hours</button>
+            <button class="chip" data-timer="morning">In the morning</button>
+            <button class="chip" data-timer="never">Keep going</button>
+          </div>
+          <h2>Volume</h2>
+          <input type="range" id="vol" min="0" max="100" step="1" aria-label="Volume">
+        </div>
+        <div class="b-stack"><button class="b-btn p" id="playBtn">Play</button></div>
+        <p class="b-hint">Keep it quiet and as far from the cot as you can. A timer is gentler than playing all night. If you can&rsquo;t hear it, turn up the volume.</p>
+      </div>
+    </div>
   </div>
 </section>
 <section class="page" id="pageHome" aria-label="Home">
@@ -1204,31 +1261,6 @@ body.night .appage .h-cal .cal-ev{background:transparent}
 
 
 <div class="logtoast" id="logToast" role="status" aria-live="polite"><span id="lt-msg"></span><button id="lt-undo" hidden>Undo</button></div>
-
-<section class="overlay" id="sounds" aria-label="Sounds">
-  <div class="panel">
-    <div class="panel-head"><h2>Sounds</h2><button class="btn" data-close>Done</button></div>
-    <div class="sound-grid" id="soundGrid">
-      <button class="sound" data-sound="white"><b>White noise</b><span>Even hiss, masks other noise</span></button>
-      <button class="sound" data-sound="pink"><b>Pink noise</b><span>Softer, like steady rain</span></button>
-      <button class="sound" data-sound="brown"><b>Brown noise</b><span>Deep rumble, like a car ride</span></button>
-      <button class="sound" data-sound="shush"><b>Shushing</b><span>A real recorded shh for settling</span></button>
-      <button class="sound" data-sound="ocean"><b>Ocean waves</b><span>Slow rolling waves</span></button>
-      <button class="sound" data-sound="heart"><b>Heartbeat</b><span>Womb-like heartbeat</span></button>
-    </div>
-    <div class="row">
-      <span class="lbl">Stop</span>
-      <button class="chip" data-timer="30">After 30 min</button>
-      <button class="chip" data-timer="60">After 1 hour</button>
-      <button class="chip" data-timer="120">After 2 hours</button>
-      <button class="chip" data-timer="morning">In the morning</button>
-      <button class="chip" data-timer="never">Keep going</button>
-    </div>
-    <div class="row"><span class="lbl">Volume</span><input type="range" id="vol" min="0" max="100" step="1" aria-label="Volume"></div>
-    <div class="row end"><span class="lbl" id="soundStatus"></span><button class="btn primary" id="playBtn">Play</button></div>
-    <p class="hint">Keep it quiet and as far from the cot as you can. A timer is gentler than playing all night. If you can&rsquo;t hear it, turn up the volume.</p>
-  </div>
-</section>
 
 <section class="frame" id="frame" aria-label="Photo frame">
   <div class="slide" id="fA"><div class="bg"></div><img alt=""></div>
@@ -1950,7 +1982,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     if (!b) return;
     var act = b.getAttribute('data-act');
     showControls(false);
-    if (act === 'sounds') openPanel(el.sounds);
+    if (act === 'sounds') Pager.go(P_SOUNDS);
     else if (act === 'camera') Pager.go(P_CAM);
     else if (act === 'settings') openPanel(el.settings);
     else if (act === 'look') {
@@ -1960,14 +1992,13 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       render();
     }
   });
-  el.pill.addEventListener('click', function () { openPanel(el.sounds); });
+  el.pill.addEventListener('click', function () { Pager.go(P_SOUNDS); });
 
   // ---------- panels ----------
   var openOverlay = null;
   function openPanel(node) {
     openOverlay = node;
     node.classList.add('open');
-    if (node === el.sounds) syncSounds();
     if (node === el.settings) { pip.dirty = false; sync.dirty = false; syncSettings(); syncSoon(0); phRefresh(); }
   }
   function closePanel() {
@@ -3569,8 +3600,8 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   // The night look always starts on the nursery screen, and the day look comes back to Home when nobody has
   // touched the screen for a couple of minutes.
   var HOME_RETURN = 2 * 60000;
-  var PAGES = [{ id: 'pageBaby', name: 'Baby', hash: 'baby' }, { id: 'pageHome', name: 'Home', hash: 'home' }, { id: 'pageNursery', name: 'Nursery', hash: 'nursery' }, { id: 'pageCam', name: 'Camera', hash: 'camera' }];
-  var P_BABY = 0, P_HOME = 1, P_NURSERY = 2, P_CAM = 3;
+  var PAGES = [{ id: 'pageBaby', name: 'Baby', hash: 'baby' }, { id: 'pageSounds', name: 'Sounds', hash: 'sounds' }, { id: 'pageHome', name: 'Home', hash: 'home' }, { id: 'pageNursery', name: 'Nursery', hash: 'nursery' }, { id: 'pageCam', name: 'Camera', hash: 'camera' }];
+  var P_BABY = 0, P_SOUNDS = 1, P_HOME = 2, P_NURSERY = 3, P_CAM = 4;
   // The main page: where the screen opens in the day look and goes back to once it's left alone. The Baby page,
   // unless this device has been set to Home (Settings, This screen).
   function mainPage() { return load('nursery.main') === 'home' ? P_HOME : P_BABY; }
@@ -3597,10 +3628,11 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       for (var k = 0; k < d.length; k++) { d[k].classList.toggle('on', k === Pager.at); d[k].setAttribute('aria-current', k === Pager.at ? 'page' : 'false'); }
       if (Pager.at === P_HOME) { homeRender(new Date()); homeCalCheck(); }
       if (Pager.at === P_BABY) Baby.paint(true);
+      if (Pager.at === P_SOUNDS) syncSounds();
       if (Pager.at === P_CAM) camRender();
       else if (Camera.on) camStop('The camera stopped when you left its page, so the Owlet app can use it.');
       document.body.classList.toggle('on-baby', Pager.at === P_BABY);
-      document.body.classList.toggle('on-app', Pager.at === P_BABY || Pager.at === P_CAM);
+      document.body.classList.toggle('on-app', Pager.at === P_BABY || Pager.at === P_SOUNDS || Pager.at === P_CAM);
       themeColour();
       tileCheck();
       try { history.replaceState(null, '', location.pathname + location.search + '#' + PAGES[Pager.at].hash); } catch (e) { /* not allowed here */ }   // so a home-screen shortcut made now opens this page
@@ -6364,7 +6396,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       case 'mood': bLogMood(v); break;
       case 'mood-crying': bCloseSheet(); bLogMood('crying'); break;
       case 'cry': bCrySheet(); break;
-      case 'sounds': bCloseSheet(); openPanel(el.sounds); break;
+      case 'sounds': bCloseSheet(); Pager.go(P_SOUNDS); break;
       case 'play': bTogglePlay(v); break;
       case 'play-more': Baby.more = !Baby.more; Baby.html = ''; Baby.paint(); break;
       case 'leap-open': {
