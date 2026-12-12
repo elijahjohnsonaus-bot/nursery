@@ -18,7 +18,7 @@
   from Open-Meteo plus an optional room adjustment. Advice follows the ergoPouch Room Thermometer and What To
   Wear Guide (see STATES). UV advice: Cancer Council. Air: NSW air quality categories for PM2.5.
 
-  Pages: Baby, Sounds (one swipe left of Baby), Home (clock, weather, family calendar, photos, the baby at a glance), the nursery screen (temperature,
+  Pages: Sounds (one swipe right of Baby, so it sits to the left), Baby, Home (clock, weather, family calendar, photos, the baby at a glance), the nursery screen (temperature,
   sleeping bag and layers) and the Baby page. Swipe between them. The night look always opens on the nursery
   screen, and the day look comes back to Home when the screen has been left alone for a couple of minutes.
 
@@ -1067,20 +1067,6 @@ body.night .appage .h-cal .cal-ev{background:transparent}
 </head>
 <body class="zone-none blank">
 <div class="pager" id="pager">
-<section class="page" id="pageBaby" aria-label="Baby">
-  <div class="baby" id="baby">
-    <header class="b-head">
-      <span class="b-av" id="bAv" aria-hidden="true">B</span>
-      <div class="b-who"><p class="b-name" id="bName">Baby</p><p class="b-age" id="bAge"></p></div>
-      <nav class="b-tabs" id="bTabs" aria-label="Baby"></nav>
-      <span class="b-clock" data-clock></span>
-      <button class="b-pill" id="bPill" data-b="pill" aria-label="Sync now"><i></i><span id="bPillT">Connecting</span></button>
-      <button class="b-menu b-askb" data-b="ask" aria-label="Ask a question"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4l1.9 5.1L17 11l-5.1 1.9L10 18l-1.9-5.1L3 11l5.1-1.9z"/><path d="M18 3v4M16 5h4"/></svg></button>
-      <button class="b-menu" data-b="menu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    </header>
-    <div class="b-body" id="bBody"></div>
-  </div>
-</section>
 <section class="page" id="pageSounds" aria-label="Sounds">
   <div class="baby snd" id="sounds">
     <header class="b-head">
@@ -1115,6 +1101,20 @@ body.night .appage .h-cal .cal-ev{background:transparent}
         <p class="b-hint">Keep it quiet and as far from the cot as you can. A timer is gentler than playing all night. If you can&rsquo;t hear it, turn up the volume.</p>
       </div>
     </div>
+  </div>
+</section>
+<section class="page" id="pageBaby" aria-label="Baby">
+  <div class="baby" id="baby">
+    <header class="b-head">
+      <span class="b-av" id="bAv" aria-hidden="true">B</span>
+      <div class="b-who"><p class="b-name" id="bName">Baby</p><p class="b-age" id="bAge"></p></div>
+      <nav class="b-tabs" id="bTabs" aria-label="Baby"></nav>
+      <span class="b-clock" data-clock></span>
+      <button class="b-pill" id="bPill" data-b="pill" aria-label="Sync now"><i></i><span id="bPillT">Connecting</span></button>
+      <button class="b-menu b-askb" data-b="ask" aria-label="Ask a question"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4l1.9 5.1L17 11l-5.1 1.9L10 18l-1.9-5.1L3 11l5.1-1.9z"/><path d="M18 3v4M16 5h4"/></svg></button>
+      <button class="b-menu" data-b="menu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </header>
+    <div class="b-body" id="bBody"></div>
   </div>
 </section>
 <section class="page" id="pageHome" aria-label="Home">
@@ -3600,8 +3600,8 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   // The night look always starts on the nursery screen, and the day look comes back to Home when nobody has
   // touched the screen for a couple of minutes.
   var HOME_RETURN = 2 * 60000;
-  var PAGES = [{ id: 'pageBaby', name: 'Baby', hash: 'baby' }, { id: 'pageSounds', name: 'Sounds', hash: 'sounds' }, { id: 'pageHome', name: 'Home', hash: 'home' }, { id: 'pageNursery', name: 'Nursery', hash: 'nursery' }, { id: 'pageCam', name: 'Camera', hash: 'camera' }];
-  var P_BABY = 0, P_SOUNDS = 1, P_HOME = 2, P_NURSERY = 3, P_CAM = 4;
+  var PAGES = [{ id: 'pageSounds', name: 'Sounds', hash: 'sounds' }, { id: 'pageBaby', name: 'Baby', hash: 'baby' }, { id: 'pageHome', name: 'Home', hash: 'home' }, { id: 'pageNursery', name: 'Nursery', hash: 'nursery' }, { id: 'pageCam', name: 'Camera', hash: 'camera' }];
+  var P_SOUNDS = 0, P_BABY = 1, P_HOME = 2, P_NURSERY = 3, P_CAM = 4;
   // The main page: where the screen opens in the day look and goes back to once it's left alone. The Baby page,
   // unless this device has been set to Home (Settings, This screen).
   function mainPage() { return load('nursery.main') === 'home' ? P_HOME : P_BABY; }
