@@ -6934,8 +6934,8 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   }, false);
   bEl.body.addEventListener('click', bClick);
   bEl.sheet.addEventListener('click', bClick);
-  document.querySelector('.b-head').addEventListener('click', bClick);
-  bEl.tabs.addEventListener('click', bClick);
+  // The Baby page's own header (it holds the tabs). Not the first .b-head on the page: the Sounds page has one before it.
+  bEl.tabs.parentNode.addEventListener('click', bClick);
   bEl.scrim.addEventListener('click', bCloseSheet);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && Baby.sheet) bCloseSheet(); });
   // A time that was changed by hand is used as it is. One left alone becomes the moment of saving.
