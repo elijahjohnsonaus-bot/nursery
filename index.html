@@ -738,6 +738,48 @@ i.sn, .b-sdot.sn{background:var(--s-night)} i.sd, .b-sdot.sd{background:var(--s-
 .b-pickh b{font-family:var(--fd); font-weight:600; margin-right:auto}
 .b-pickh span{font-variant-numeric:tabular-nums}
 .b-pick p{font-size:.86em; margin-top:.35em; line-height:1.5}
+
+/* Stats: the usual range for her age, day by day and week by week */
+.b-cl2{list-style:none; margin:0 0 1em; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.6em}
+.b-cc{background:var(--sf); box-shadow:var(--shadow); border-radius:var(--r2); padding:.85em 1em}
+body.night .b-cc{box-shadow:inset 0 0 0 1px var(--hair)}
+.b-cch{display:flex; align-items:baseline; justify-content:space-between; gap:.6em}
+.b-cch span{font-size:.86em; color:var(--mute); line-height:1.3}
+.b-cch b{font-family:var(--fd); font-size:1.35em; font-weight:500; white-space:nowrap}
+.b-cmp{position:relative; height:.5em; margin:.7em 0 .55em; border-radius:999px; background:var(--track)}
+.b-cmp .r{position:absolute; top:0; bottom:0; border-radius:999px; background:var(--sage-t); box-shadow:inset 0 0 0 1px var(--sage)}
+.b-cmp .m{position:absolute; top:50%; width:1em; height:1em; margin:-.5em 0 0 -.5em; border-radius:50%; background:var(--sage); box-shadow:0 0 0 .2em var(--sf)}
+.b-cmp.below .m, .b-cmp.above .m{background:var(--warn)}
+.b-ccv{font-size:.82em; color:var(--mute); line-height:1.35}
+.b-ccv b{color:var(--sage); font-weight:700}
+.b-ccv.below b, .b-ccv.above b{color:var(--warn)}
+.b-sbars{display:flex; align-items:stretch; gap:.15em; height:11em}
+.b-sb{flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; padding:.25em 0; border:0; background:none; border-radius:.55em; cursor:pointer}
+.b-sb[aria-pressed="true"]{background:var(--track); box-shadow:inset 0 0 0 1px var(--hair)}
+.b-sb em{font-style:normal; font-size:.58em; height:1.3em; line-height:1.3em; color:var(--mute); font-variant-numeric:tabular-nums; white-space:nowrap}
+.b-sb u{position:relative; flex:1; width:100%; text-decoration:none; display:block}
+.b-sb u .band{position:absolute; left:6%; right:6%; border-radius:.3em; background:var(--sage-t); box-shadow:inset 0 0 0 1px var(--hair)}
+.b-sb u s{position:absolute; left:24%; right:24%; bottom:0; min-height:2px; background:var(--bc); border-radius:.3em .3em .1em .1em; text-decoration:none}
+.b-sb.part u s{opacity:.55}
+.b-sb span{font-size:.7em; color:var(--mute); margin-top:.3em; line-height:1.15; text-align:center}
+.b-sb span small{display:block; font-size:.85em; color:var(--faint)}
+.b-sb[aria-pressed="true"] span, .b-sb[aria-pressed="true"] em{color:var(--ink); font-weight:700}
+.b-key i.bd{background:var(--sage-t); box-shadow:inset 0 0 0 1px var(--sage)}
+.b-chips.tight .b-chip{flex:1 1 auto; padding:.5em .6em}
+.b-chips.scroll{flex-wrap:nowrap; overflow-x:auto; padding-bottom:.2em; margin-right:-1.1em; -webkit-overflow-scrolling:touch; scrollbar-width:none}
+.b-chips.scroll::-webkit-scrollbar{display:none}
+.b-chips.scroll .b-chip{flex:none}
+.b-tw{overflow-x:auto; border-radius:var(--r2); background:var(--sf); box-shadow:var(--shadow); -webkit-overflow-scrolling:touch}
+body.night .b-tw{box-shadow:inset 0 0 0 1px var(--hair)}
+.b-tbl{border-collapse:collapse; width:100%; font-size:.82em; font-variant-numeric:tabular-nums}
+.b-tbl th, .b-tbl td{padding:.55em .7em; text-align:right; white-space:nowrap; border-bottom:1px solid var(--hair)}
+.b-tbl thead th{font-weight:600; color:var(--mute); font-size:.9em; position:sticky; top:0}
+.b-tbl tbody th{text-align:left; font-weight:600; position:sticky; left:0; background:var(--sf); z-index:1}
+.b-tbl tbody th small{display:block; font-weight:400; color:var(--faint)}
+.b-tbl thead th:first-child{text-align:left; position:sticky; left:0; background:var(--sf); z-index:2}
+.b-tbl tr:last-child th, .b-tbl tr:last-child td{border-bottom:0}
+.b-tbl td.off{background:var(--warn-t); color:var(--warn); font-weight:600}
+@media (max-aspect-ratio: 1/1){ .b-cl2{grid-template-columns:minmax(0,1fr)} }
 .b-pl{list-style:none; margin:.5em 0 0; padding:0; max-height:15em; overflow-y:auto}
 .b-pl button{display:flex; align-items:center; gap:.5em; width:100%; min-height:2.5em; padding:.35em .1em; border:0; border-bottom:1px solid var(--hair); background:none; text-align:left; font-size:.9em; cursor:pointer}
 .b-pl button > span:nth-child(2){flex:1; min-width:0}
@@ -889,7 +931,7 @@ body.night .b-a{box-shadow:inset 0 0 0 1px var(--hair)}
   .b-tabs{position:absolute; left:0; right:0; bottom:0; z-index:5; margin:0; gap:0; border-radius:0; padding:.3em .4em max(.45em, env(safe-area-inset-bottom, 0px));
     background:rgba(255,255,255,.93); -webkit-backdrop-filter:saturate(180%) blur(18px); backdrop-filter:saturate(180%) blur(18px); box-shadow:0 -1px 0 var(--hair)}
   body.night .b-tabs{background:#000}
-  .b-tab{flex:1 1 0; flex-direction:column; gap:.15em; padding:.3em 0 .1em; min-height:3.4em; font-size:.7em; justify-content:center; color:var(--faint)}
+  .b-tab{flex:1 1 0; flex-direction:column; gap:.15em; padding:.3em 0 .1em; min-height:3.4em; font-size:.58em; justify-content:center; color:var(--faint)}
   .b-tab svg{width:1.85em; height:1.85em; padding:.2em .6em; box-sizing:content-box; border-radius:999px}
   .b-tab[aria-current="page"], body.night .b-tab[aria-current="page"]{background:transparent; box-shadow:none; color:var(--ink)}
   .b-tab[aria-current="page"] svg{background:var(--brand-t); color:var(--brand)}
@@ -3872,6 +3914,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     today: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
     leaps: '<path d="M3 17c3 0 3-6 6-6s3 6 6 6 3-10 6-10"/>',
     health: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+    stats: '<path d="M5 20v-7M12 20V5M19 20v-10"/><path d="M3 20h18"/>',
     history: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',
     settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
     cry: '<circle cx="12" cy="12" r="9"/><path d="M8 15.5c1.2-1.3 2.5-2 4-2s2.8.7 4 2"/><path d="M9 9.5h.01M15 9.5h.01"/>',
@@ -3891,9 +3934,9 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     vaxpick: '<path d="M12 3l7 3v5c0 4.4-2.9 8-7 10-4.1-2-7-5.6-7-10V6z"/><path d="M9 12l2 2 4-4"/>'
   };
   var MOODS = [['happy', 'Happy'], ['calm', 'Calm'], ['fussy', 'Fussy'], ['crying', 'Crying']];
-  var TABS = [['today', 'Today'], ['sleep', 'Sleep'], ['leaps', 'Leaps'], ['health', 'Health'], ['history', 'History'], ['settings', 'Settings']];
+  var TABS = [['today', 'Today'], ['sleep', 'Sleep'], ['leaps', 'Leaps'], ['health', 'Health'], ['stats', 'Stats'], ['history', 'History'], ['settings', 'Settings']];
   var Baby = { tab: 'today', hist: 'day', grow: 'w', pick: {}, day: Date.now(), html: '', hero: '', sleepHtml: '', stale: true, sheet: false, bt: null, confirm: '', confirmTimer: null,
-    minute: 0, press: false, late: false, pressTimer: 0, imp: { busy: false, rmsg: '' }, more: false, st: null };
+    minute: 0, press: false, late: false, pressTimer: 0, imp: { busy: false, rmsg: '' }, more: false, st: null, sx: statLoad() };
   var bEl = { body: $('bBody'), av: $('bAv'), name: $('bName'), age: $('bAge'), pill: $('bPill'), pillT: $('bPillT'), scrim: $('bScrim'), sheet: $('bSheet'), sheetBody: $('bSheetBody'), tabs: $('bTabs') };
   bEl.tabs.innerHTML = TABS.map(function (t) {
     return '<button class="b-tab" data-b="tab" data-v="' + t[0] + '"' + (t[0] === 'today' ? ' aria-current="page"' : '') + '>' +
@@ -5506,6 +5549,234 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       '<button class="b-btn g" data-b="guide" data-v="sleep">About sleep</button><button class="b-btn g" data-b="guide" data-v="safe">Safe sleep</button></div></div>';
   }
 
+  // ---------- the Stats tab: every number, day by day and week by week, set against what is usual for her age ----------
+  // Ages here go by the Corrected age or Actual age tick (the same one as the growth charts in Health). The "usual"
+  // ranges are published guidance for babies of that age (guide.js, STATS and WAKE), not other babies' data.
+  var STAT_VIEWS = [['over', 'Overview'], ['day', 'Day by day'], ['week', 'Week by week']];
+  function statLoad() {
+    var v = load('nursery.sx') || {};
+    return { v: ['over', 'day', 'week'].indexOf(v.v) >= 0 ? v.v : 'over', p: [7, 14, 30].indexOf(v.p) >= 0 ? v.p : 7, m: typeof v.m === 'string' ? v.m : 'sleep' };
+  }
+  function statMean(a) { return a.reduce(function (s, v) { return s + v; }, 0) / a.length; }
+  function statNums(s) { var n = String(s || '').match(/\d+(\.\d+)?/g) || []; return n.length ? [+n[0], +n[n.length - 1]] : null; }
+  // The usual ranges at an age in days (corrected or actual).
+  function statRef(days) {
+    if (!G || !G.stats || days === null || days === undefined) return null;
+    var d = Math.max(0, days), w = d / 7, band = wakeBand(d), row = null, i;
+    if (!band) return null;
+    for (i = 0; i < G.stats.length; i++) if (w < G.stats[i].to) { row = G.stats[i]; break; }
+    if (!row) row = G.stats[G.stats.length - 1];
+    return { sleep: statNums(band.day), naps: statNums(band.naps), awake: [band.lo, band.hi], longest: row.longest, feeds: row.feeds, ml: row.ml };
+  }
+  function sxH(v) { return v.toFixed(1) + ' h'; }
+  function sxN(v) { var r = Math.round(v * 10) / 10; return String(r); }
+  function sxM(v) { return pdur(v * MIN); }
+  function sxMl(v) { return Math.round(v) + ' mL'; }
+  // The numbers, one row each: get is the value for a day (in the unit the usual range uses), ok says the day counts
+  // for it (a day with nothing logged is left out, not counted as zero), lab is the short label on a bar.
+  var STAT_M = [
+    { k: 'sleep', g: 'Sleep', name: 'Sleep', long: 'Sleep a day', get: function (d) { return d.sleep / HOUR; }, ok: function (d) { return d.sleep > 0; }, fmt: sxH, lab: sxN, ref: function (r) { return r.sleep; }, unit: 'h' },
+    { k: 'night', g: 'Sleep', name: 'Night', long: 'Night sleep', get: function (d) { return d.night / HOUR; }, ok: function (d) { return d.sleep > 0; }, fmt: sxH, lab: sxN, unit: 'h' },
+    { k: 'daysl', g: 'Sleep', name: 'Day sleep', long: 'Day sleep', get: function (d) { return d.day / HOUR; }, ok: function (d) { return d.sleep > 0; }, fmt: sxH, lab: sxN, unit: 'h' },
+    { rnd: true, k: 'naps', g: 'Sleep', name: 'Naps', long: 'Naps a day', get: function (d) { return d.naps; }, ok: function (d) { return d.sleep > 0; }, fmt: sxN, lab: sxN, ref: function (r) { return r.naps; }, unit: '' },
+    { k: 'longest', g: 'Sleep', name: 'Longest', long: 'Longest sleep', get: function (d) { return d.longest / HOUR; }, ok: function (d) { return d.longest > 0; }, fmt: sxH, lab: sxN, ref: function (r) { return r.longest; }, unit: 'h' },
+    { k: 'awake', g: 'Sleep', name: 'Awake', long: 'Awake between sleeps', get: function (d) { return d.awake / MIN; }, ok: function (d) { return d.awake !== null; }, fmt: sxM, lab: function (v) { return String(Math.round(v)); }, ref: function (r) { return r.awake; }, unit: 'min' },
+    { rnd: true, k: 'feeds', g: 'Feeding', name: 'Feeds', long: 'Feeds a day', get: function (d) { return d.feeds; }, ok: function (d) { return d.feeds > 0; }, fmt: sxN, lab: sxN, ref: function (r) { return r.feeds; }, unit: '' },
+    { k: 'fgap', g: 'Feeding', name: 'Feed gap', long: 'Time between feeds', get: function (d) { return d.fgap / MIN; }, ok: function (d) { return d.fgap !== null; }, fmt: sxM, lab: function (v) { return String(Math.round(v)); }, unit: 'min' },
+    { k: 'ml', g: 'Feeding', name: 'Bottle mL', long: 'Bottle milk a day', get: function (d) { return d.ml; }, ok: function (d) { return d.ml > 0; }, fmt: sxMl, lab: function (v) { return String(Math.round(v)); }, unit: 'mL' },
+    { k: 'mlper', g: 'Feeding', name: 'Per bottle', long: 'Milk per bottle', get: function (d) { return d.mlPer; }, ok: function (d) { return d.mlPer !== null; }, fmt: sxMl, lab: function (v) { return String(Math.round(v)); }, ref: function (r) { return r.ml; }, unit: 'mL' },
+    { rnd: true, k: 'wet', g: 'Nappies', name: 'Wet', long: 'Wet nappies a day', get: function (d) { return d.wet; }, ok: function (d) { return d.wet + d.dirty > 0; }, fmt: sxN, lab: sxN, ref: function () { return [bWetTarget(), null]; }, unit: '' },
+    { k: 'dirty', g: 'Nappies', name: 'Dirty', long: 'Dirty nappies a day', get: function (d) { return d.dirty; }, ok: function (d) { return d.wet + d.dirty > 0; }, fmt: sxN, lab: sxN, unit: '' },
+    { k: 'fuss', g: 'Mood', name: 'Fussy', long: 'Fussy or crying moods a day', get: function (d) { return d.fuss; }, ok: function (d) { return d.any; }, fmt: sxN, lab: sxN, unit: '' }
+  ];
+  function statMetric(k) { var i; for (i = 0; i < STAT_M.length; i++) if (STAT_M[i].k === k) return STAT_M[i]; return STAT_M[0]; }
+
+  // One day's numbers. Past days are kept until something is logged or the bedtime changes; today is always fresh.
+  var statMemo = { key: '', days: {}, sleeps: null };
+  function statSleeps() {
+    var k = pip.rev + '|' + (settings.pip.bed || '') + '|' + Math.floor(Date.now() / (10 * MIN));
+    if (statMemo.key !== k) { statMemo.key = k; statMemo.days = {}; statMemo.sleeps = null; }
+    if (!statMemo.sleeps) statMemo.sleeps = pipList().filter(function (e) { return e.type === 'sleep' && e.end && !e.running; })
+      .slice().sort(function (a, b) { return (a.fell || a.start) - (b.fell || b.start); });
+    return statMemo.sleeps;
+  }
+  function statDay(ts) {
+    var now = Date.now(), today = ts === bDay0(now), sl = statSleeps();
+    if (!today && statMemo.days[ts]) return statMemo.days[ts];
+    var x = bSleepSplit(ts, now), list = bOn(ts + 12 * HOUR), c = bCounts(list), naps = 0, longest = 0, gaps = [], prev = null, i;
+    for (i = 0; i < sl.length; i++) {
+      var e = sl[i], st = e.fell || e.start;
+      if (st >= x.morning && st < x.to) naps++;
+      if (e.end > x.from && e.end <= x.to) longest = Math.max(longest, sleepLen(e));
+      if (prev && prev.end >= x.morning && prev.end < x.to && st < x.to) { var g = st - prev.end; if (g >= 10 * MIN && g <= 6 * HOUR) gaps.push(g); }
+      prev = e;
+    }
+    var feeds = list.filter(function (e) { return e.type === 'breast' || e.type === 'bottle'; }).sort(function (p, q) { return p.start - q.start; }), fg = [], pv = null;
+    feeds.forEach(function (e) {
+      if (pv && e.start - pv.start >= ANCHOR_WINDOW) { fg.push(e.start - pv.start); pv = e; } else if (!pv) pv = e;
+    });
+    var nb = list.filter(function (e) { return e.type === 'bottle' && e.ml > 0; }).length;
+    var r = { ts: ts, today: today, any: list.length > 0, sleep: x.total, night: x.night.ms, day: x.day.ms, naps: naps, longest: longest,
+      awake: gaps.length ? statMean(gaps) : null, feeds: c.feeds, fgap: fg.length ? statMean(fg) : null, ml: c.bottleMl, mlPer: nb ? c.bottleMl / nb : null,
+      wet: c.wet, dirty: c.dirty, fuss: c.fuss };
+    if (!today) statMemo.days[ts] = r;
+    return r;
+  }
+  // The average of a metric over some days, or null when none of them logged it.
+  function statAvg(m, days) {
+    var v = days.filter(m.ok).map(m.get);
+    return v.length ? { v: statMean(v), n: v.length } : null;
+  }
+  // Seven days ending yesterday, newest block first: the weeks in the Week by week view.
+  function statWeeks(count) {
+    var out = [], t = bDay0(Date.now()), first = pipList().length ? bDay0(pipList()[pipList().length - 1].start) : t, k, i;
+    for (k = 0; k < count; k++) {
+      var end = addDays(t, -1 - 7 * k), start = addDays(end, -6), days = [];
+      if (end < first) break;
+      for (i = 0; i < 7; i++) days.push(statDay(addDays(start, i)));
+      out.push({ ts: start, end: end, days: days });
+    }
+    return out;
+  }
+
+  // Where a value sits against a range: 'in', 'below' or 'above'. A range with no top (6 or more) has null for hi.
+  function statVerdict(v, ref, rnd) {
+    if (!ref || v === null || v === undefined || isNaN(v)) return '';
+    v = rnd ? Math.round(v) : Math.round(v * 10) / 10;   // a count of naps or feeds: 2.4 naps a day is 2. Otherwise judged as shown, to 1 decimal
+    if (v < ref[0] - 1e-9) return 'below';
+    if (ref[1] !== null && v > ref[1] + 1e-9) return 'above';
+    return 'in';
+  }
+  var STAT_SAYS = { 'in': 'In the usual range', below: 'Under the usual range', above: 'Over the usual range' };
+  function statRangeText(m, ref) {
+    var u = m.unit === 'min' ? '' : m.unit ? ' ' + m.unit : '', a, b;
+    if (m.unit === 'min') { a = pdur(ref[0] * MIN); b = ref[1] === null ? '' : pdur(ref[1] * MIN); return ref[1] === null ? a + ' or more' : a + ' to ' + b; }
+    return ref[1] === null ? ref[0] + u + ' or more' : ref[0] === ref[1] ? ref[0] + u : ref[0] + ' to ' + ref[1] + u;
+  }
+  // A track with the usual range shaded and a dot for where she is.
+  function statTrack(v, ref, top, rnd) {
+    var hi = ref[1] === null ? top : ref[1];
+    function p(n) { return Math.max(0, Math.min(100, n / top * 100)); }
+    return '<div class="b-cmp ' + statVerdict(v, ref, rnd) + '" aria-hidden="true"><i class="r" style="left:' + p(ref[0]).toFixed(1) + '%;width:' + Math.max(1.5, p(hi) - p(ref[0])).toFixed(1) + '%"></i><i class="m" style="left:' + p(v).toFixed(1) + '%"></i></div>';
+  }
+  function statCard(m, avg, ref) {
+    var v = avg ? avg.v : null, rg = ref && m.ref ? m.ref(ref) : null, vd = rg && v !== null ? statVerdict(v, rg, m.rnd) : '';
+    var h = '<li class="b-cc' + (vd && vd !== 'in' ? ' off' : '') + '"><div class="b-cch"><span>' + bEsc(m.long) + '</span><b>' + (avg ? bEsc(m.fmt(v)) : '–') + '</b></div>';
+    if (!avg) return h + '<p class="b-soft">Nothing logged yet.</p></li>';
+    if (rg) {
+      var top = Math.max((rg[1] === null ? rg[0] * 2 : rg[1]) * 1.3, v * 1.1, 1);
+      h += statTrack(v, rg, top, m.rnd) + '<p class="b-ccv ' + vd + '"><b>' + STAT_SAYS[vd] + '</b> Usual at this age: ' + bEsc(statRangeText(m, rg)) + '</p>';
+    }
+    return h + '</li>';
+  }
+  function statGrowth(a) {
+    var sex = settings.pip.sex, h = '', k;
+    if (sex !== 'girl' && sex !== 'boy') return '<div class="b-sh"><h2>Growth</h2><span>WHO growth standards</span></div><p class="b-soft">Pick girl or boy in Health to see where the measurements sit on the WHO charts.</p>';
+    ['w', 'l', 'h'].forEach(function (m) {
+      var pts = growthPoints(m).filter(function (p) { return p.d !== null && p.d >= 0; }), last = pts[pts.length - 1], lms = last ? lmsAt(m, sex, last.d) : null;
+      if (!last || !lms) return;
+      var z = zScore(last.v, lms), pc = Math.max(1, Math.min(99, normCdf(z) * 100));
+      h += '<li class="b-cc"><div class="b-cch"><span>' + bEsc(MEAS[m].name) + ' on ' + bEsc(bShortDate(last.e.start)) + '</span><b>' + last.v.toFixed(MEAS[m].dp) + ' ' + MEAS[m].unit + '</b></div>' +
+        statTrack(pc, [3, 97], 100) + '<p class="b-ccv in"><b>' + bEsc(pctWords(z)) + '</b> The shaded part is the 3rd to 97th percentile.</p></li>';
+    });
+    return '<div class="b-sh"><h2>Growth</h2><span>' + (a.byDue && a.early > 0 ? 'by corrected age' : 'WHO growth standards') + '</span></div>' +
+      (h ? '<ul class="b-cl2">' + h + '</ul>' : '<p class="b-soft">No measurements logged yet. Add one from Health.</p>') +
+      '<div class="b-stack"><button class="b-btn g" data-b="tab" data-v="health">See the growth charts</button></div>';
+  }
+
+  // ---- the three views
+  function statOver(a) {
+    var n = Baby.sx.p, t = bDay0(Date.now()), days = [], i, ref = statRef(a.days), groups = {}, order = [], logged;
+    for (i = n; i >= 1; i--) days.push(statDay(addDays(t, -i)));
+    logged = days.filter(function (d) { return d.any; }).length;
+    var h = '<div class="b-chips tight">' + [7, 14, 30].map(function (p) { return '<button class="b-chip" data-b="sx-p" data-v="' + p + '" aria-pressed="' + (n === p) + '">Last ' + p + ' days</button>'; }).join('') + '</div>';
+    if (!logged) return h + '<div class="b-none">Nothing logged in the last ' + n + ' days yet.</div>';
+    h += '<p class="b-soft">Daily averages over ' + logged + (logged === 1 ? ' day' : ' days') + ' with something logged. Today isn’t counted, because it isn’t over.</p>';
+    STAT_M.forEach(function (m) { if (!groups[m.g]) { groups[m.g] = []; order.push(m.g); } groups[m.g].push(m); });
+    order.forEach(function (g) {
+      h += '<div class="b-sh"><h2>' + bEsc(g) + '</h2>' + (g === 'Sleep' ? '<span>Night is bedtime to 8 am</span>' : g === 'Feeding' ? '<span>Breast feeds aren’t measured in mL</span>' : '') + '</div><ul class="b-cl2">' +
+        groups[g].map(function (m) { return statCard(m, statAvg(m, days), ref); }).join('') + '</ul>';
+    });
+    return h + statGrowth(a);
+  }
+  // The value of every metric for one bar: a day's own number, or a week's average. null when it wasn't logged.
+  function statPoint(kind, p, m) {
+    if (kind === 'day') return m.ok(p) ? m.get(p) : null;
+    var a = statAvg(m, p.days);
+    return a ? a.v : null;
+  }
+  function statChart(m, pts, kind) {
+    var vals = pts.map(function (p) { return p.v; }).filter(function (v) { return v !== null; }), hiRef = 0;
+    pts.forEach(function (p) { if (p.rg) hiRef = Math.max(hiRef, p.rg[1] === null ? p.rg[0] * 1.6 : p.rg[1]); });
+    var max = Math.max.apply(null, [1, hiRef].concat(vals)) * 1.08;
+    var h = '<div class="b-sbars" style="--bc:' + (m.g === 'Sleep' ? 'var(--s-night)' : m.g === 'Feeding' ? 'var(--t-breast)' : m.g === 'Nappies' ? 'var(--t-nappy)' : 'var(--t-other)') + '">' + pts.map(function (p) {
+      var band = p.rg ? '<b class="band" style="bottom:' + (p.rg[0] / max * 100).toFixed(1) + '%;height:' + (((p.rg[1] === null ? max : p.rg[1]) - p.rg[0]) / max * 100).toFixed(1) + '%"></b>' : '';
+      var bar = p.v !== null ? '<s style="height:' + Math.max(p.v / max * 100, 2).toFixed(1) + '%"></s>' : '';
+      return '<button class="b-sb' + (p.v === null ? ' zero' : '') + (p.part ? ' part' : '') + '" data-b="pick" data-v="sx:' + p.ts + '" aria-pressed="' + (Baby.pick.sx === String(p.ts)) + '" aria-label="' +
+        bEsc(p.name + ': ' + (p.v === null ? 'nothing logged' : m.fmt(p.v))) + '"><em>' + (p.v === null ? '' : bEsc(m.lab(p.v))) + '</em><u>' + band + bar + '</u><span>' + p.axis + '</span></button>';
+    }).join('') + '</div>';
+    return h + '<div class="b-key"><span><i class="bd"></i>Usual range for ' + bEsc(say('{her}')) + ' age</span>' + (kind === 'week' ? '<span>Each bar is a day’s average over that week</span>' : '') + '</div>';
+  }
+  function statTable(rows, kind) {
+    var h = '<div class="b-tw"><table class="b-tbl"><thead><tr><th>' + (kind === 'day' ? 'Day' : 'Week') + '</th>' + STAT_M.map(function (m) { return '<th>' + bEsc(m.name) + '</th>'; }).join('') + '</tr></thead><tbody>';
+    rows.forEach(function (r) {
+      h += '<tr><th>' + bEsc(r.name) + (r.part ? '<small>so far</small>' : '') + '</th>' + STAT_M.map(function (m) {
+        var v = statPoint(kind, r.src, m), rg = r.ref && m.ref ? m.ref(r.ref) : null, vd = rg && v !== null && !r.part ? statVerdict(v, rg, m.rnd) : '';
+        return '<td' + (vd && vd !== 'in' ? ' class="off"' : '') + '>' + (v === null ? '–' : bEsc(m.unit === 'min' ? String(Math.round(v)) + 'm' : m.fmt(v).replace(' h', '').replace(' mL', ''))) + '</td>';
+      }).join('') + '</tr>';
+    });
+    return h + '</tbody></table></div><p class="b-cap">Hours for sleep, minutes for awake and feed gap, mL for bottles. Shaded numbers are outside the usual range for that age, which is common and usually fine.</p>';
+  }
+  function statSeries(a, kind) {
+    var m = statMetric(Baby.sx.m), t = bDay0(Date.now()), h = '', pts = [], rows = [], i;
+    h += '<div class="b-chips scroll">' + STAT_M.map(function (x) { return '<button class="b-chip" data-b="sx-m" data-v="' + x.k + '" aria-pressed="' + (x.k === m.k) + '">' + bEsc(x.name) + '</button>'; }).join('') + '</div>';
+    if (kind === 'day') {
+      for (i = 13; i >= 0; i--) {
+        var ts = addDays(t, -i), d = statDay(ts), ref = statRef(growAt(ts + 12 * HOUR));
+        pts.push({ ts: ts, name: bDayName(ts), axis: bDayLetter(ts) + '<small>' + new Date(ts).getDate() + '</small>', v: statPoint('day', d, m), rg: ref && m.ref ? m.ref(ref) : null, part: d.today });
+        rows.push({ name: bDayName(ts), src: d, ref: ref, part: d.today });
+      }
+    } else {
+      var weeks = statWeeks(12).reverse();
+      weeks.forEach(function (w) {
+        var mid = addDays(w.ts, 3), ref = statRef(growAt(mid + 12 * HOUR)), x = new Date(w.ts), name = bShortDate(w.ts) + ' to ' + bShortDate(w.end);
+        pts.push({ ts: w.ts, name: name, axis: x.getDate() + '<small>' + MONTHS[x.getMonth()] + '</small>', v: statPoint('week', w, m), rg: ref && m.ref ? m.ref(ref) : null });
+        rows.push({ name: name, src: w, ref: ref });
+      });
+    }
+    rows.reverse();
+    if (!pts.some(function (p) { return p.v !== null; })) return h + '<div class="b-none">Nothing logged for this in ' + (kind === 'day' ? 'the last 14 days' : 'the last 12 weeks') + '.</div>';
+    h += '<div class="b-chart"><h2>' + bEsc(m.long) + '</h2>' + statChart(m, pts, kind) + statPick(m, pts, kind) + '</div>';
+    return h + '<div class="b-sh"><h2>All the numbers</h2><span>' + (kind === 'day' ? 'Last 14 days' : 'Last 12 weeks, daily averages') + '</span></div>' + statTable(rows, kind);
+  }
+  // The bar tapped: what is behind it.
+  function statPick(m, pts, kind) {
+    var p = pts.filter(function (x) { return String(x.ts) === Baby.pick.sx; })[0];
+    if (!p) return '<p class="b-cap">Tap a ' + (kind === 'day' ? 'day' : 'week') + ' to see it.</p>';
+    var rg = p.rg, vd = rg && p.v !== null && !p.part ? statVerdict(p.v, rg, m.rnd) : '';
+    var body = '<p>' + (p.v === null ? 'Nothing logged.' : bEsc(m.fmt(p.v)) + (kind === 'week' ? ' a day on average.' : '.')) + (rg ? '<br>' + (vd ? '<b>' + STAT_SAYS[vd] + '.</b> ' : '') + 'Usual at this age: ' + bEsc(statRangeText(m, rg)) + '.' : '') + '</p>';
+    if (kind === 'day') return '<div class="b-pick"><div class="b-pickh"><b>' + bEsc(p.name) + '</b><span>' + (p.v === null ? '–' : bEsc(m.fmt(p.v))) + '</span></div>' + body +
+      '<button class="b-btn g" data-b="seeday" data-v="' + p.ts + '">Open the whole day</button></div>';
+    return '<div class="b-pick"><div class="b-pickh"><b>' + bEsc(p.name) + '</b><span>' + (p.v === null ? '–' : bEsc(m.fmt(p.v))) + '</span></div>' + body + '</div>';
+  }
+
+  function bStatsHtml() {
+    var a = growAgeNow(), sx = Baby.sx, h;
+    if (!G) return '<div class="b-wide"><div class="b-none">The guide didn’t load. Check the connection and reload.</div></div>';
+    if (!a.from) return '<div class="b-wide">' + bSetupHtml() + '</div>';
+    var early = a.due && a.early > 0;
+    h = '<div class="b-wide' + (sx.v === 'over' ? '' : ' x') + '">' +
+      '<div class="b-basis"><span class="b-soft">Compare by</span><div class="b-chips">' +
+      '<button class="b-chip" data-b="growage" data-v="corrected" aria-pressed="' + a.byDue + '"' + (a.due ? '' : ' disabled') + '>Corrected age</button>' +
+      '<button class="b-chip" data-b="growage" data-v="actual" aria-pressed="' + !a.byDue + '">Actual age</button>' + (a.due ? '' : '<button class="b-chip" data-b="dates">Add due date</button>') + '</div></div>' +
+      '<p class="b-soft">' + bEsc(a.days < 0 ? 'The comparisons start on the ' + (a.byDue ? 'due date' : 'birthday') + '.' : 'Compared with babies about ' + ageText(a.days, a.from, true) + (a.byDue && early ? ' (corrected age)' : '') + '.') +
+      (a.due ? '' : ' Add the due date to compare by corrected age.') + (a.due && !early ? ' ' + bEsc(say('{She} was born on or after the due date, so corrected and actual age are the same.')) : '') + '</p>' +
+      '<div class="b-chips tight">' + STAT_VIEWS.map(function (v) { return '<button class="b-chip" data-b="sx-v" data-v="' + v[0] + '" aria-pressed="' + (sx.v === v[0]) + '">' + v[1] + '</button>'; }).join('') + '</div>';
+    h += sx.v === 'day' ? statSeries(a, 'day') : sx.v === 'week' ? statSeries(a, 'week') : statOver(a);
+    return h + '<p class="b-note">A rough guide from published ranges for babies the same age. Babies vary a lot, and being outside a range is common. If you’re worried, check with your child and family health nurse.</p>' +
+      '<div class="b-stack"><button class="b-btn g" data-b="guide" data-v="compare">How the comparisons work</button></div></div>';
+  }
+
   // ---------- Settings ----------
   function bGapField(k, label) {
     return '<div class="b-field"><label>' + label + '</label><div class="b-gap"><button class="b-sq" data-b="gap" data-v="' + k + ':-15" aria-label="Shorter">&minus;</button>' +
@@ -5588,7 +5859,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     }
     var a = document.activeElement, typing = !!(a && bEl.body.contains(a) && /^(INPUT|TEXTAREA)$/.test(a.tagName));
     var t = Baby.tab;
-    var html = t === 'today' ? bTodayHtml() : t === 'sleep' ? bSleepTabHtml() : t === 'leaps' ? bLeapsHtml() : t === 'health' ? bHealthHtml() : t === 'history' ? bHistoryHtml() : bSetHtml();
+    var html = t === 'today' ? bTodayHtml() : t === 'sleep' ? bSleepTabHtml() : t === 'leaps' ? bLeapsHtml() : t === 'health' ? bHealthHtml() : t === 'stats' ? bStatsHtml() : t === 'history' ? bHistoryHtml() : bSetHtml();
     if (html !== Baby.html && !typing) {
       var top = bEl.body.scrollTop;
       bEl.body.innerHTML = html; bEl.body.scrollTop = top;
@@ -6425,6 +6696,9 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       case 'grow': Baby.grow = v; Baby.html = ''; Baby.paint(); break;
       case 'growage': save('nursery.growAge', v); Baby.html = ''; Baby.paint(); break;
       case 'hist': Baby.hist = v; Baby.html = ''; Baby.paint(); break;
+      case 'sx-v': case 'sx-p': case 'sx-m':
+        if (a === 'sx-v') Baby.sx.v = v; else if (a === 'sx-p') Baby.sx.p = +v; else Baby.sx.m = v;
+        Baby.pick.sx = ''; save('nursery.sx', Baby.sx); Baby.html = ''; Baby.paint(); break;
       case 'pick': {   // a bar, line or dot on a chart: show it, or hide it if it is already showing
         var cut = v.indexOf(':'), pk = v.slice(0, cut), pv = v.slice(cut + 1);
         Baby.pick[pk] = Baby.pick[pk] === pv ? '' : pv; Baby.html = ''; Baby.paint(); break;

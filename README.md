@@ -57,6 +57,10 @@ The dates are a rough guide: every baby is different, and the research on exactl
 - **Temperature**: log one and it says what it means, including that a baby under 3 months with 38°C or more needs a doctor straight away.
 - **Medicine**, the **crying checklist**, **short reads** (leaps, sleep and awake times, safe sleep, is she getting enough, crying and settling, fever, tummy time, growth charts, vaccinations, starting solids, teething, looking after yourself) and **help** numbers to tap and call.
 
+### Stats
+
+Every number in one place, set against what is usual for babies the same age. A **Corrected age / Actual age** tick at the top (the same one as the growth charts in Health) decides which age the comparisons use. **Overview** gives daily averages over the last 7, 14 or 30 days for sleep (total, night, day, naps, longest stretch, awake time between sleeps), feeding (feeds a day, time between feeds, bottle mL a day and per bottle), nappies and fussy moods, each with the usual range for that age and a marker for where she sits, plus where the latest weight, length and head sit on the WHO charts. **Day by day** (14 days) and **Week by week** (12 weeks) show any one number as bars over the shaded usual range, tap a bar to see it, with a table of everything underneath. Averages leave out today and days with nothing logged. The ranges are published guidance (`STATS` and `WAKE` in `guide.js`, sources in the "How the Stats comparisons work" read), not data from other babies, and being outside one is never called a problem.
+
 ### History
 
 - **Day by day**: any day, with its totals, and **Add an entry for this day** (including a feed or sleep that has already finished).
