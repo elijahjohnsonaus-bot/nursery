@@ -50,7 +50,9 @@ What the sleep side works out, in one place: the sleep strip (awake time against
 
 The dates are a rough guide: every baby is different, and the research on exactly when fussy phases happen is mixed. The **About leaps** read says so too.
 
-### Health
+### Health (a view inside Stats)
+
+There is no separate Health tab: it is the **Health** view at the top of the Stats tab, so the Corrected age / Actual age tick above it drives the growth charts too.
 
 - **Growth**: weight, length and head on the WHO growth standards (the same charts as the NSW Blue Book), with the 3rd to 97th percentile lines and the percentile for the latest measurement. **Corrected age** or **Actual age** buttons on the chart switch how it plots (and the percentile with it); it starts the same as the rest of the app, and each device remembers its choice.
 - **Vaccinations**: the National Immunisation Program schedule (current from October 2026) by the birthday, each one due, overdue, given or coming up. Tap one to mark it as given.
@@ -67,6 +69,8 @@ Every number in one place, set against what is usual for babies the same age. A 
 - **The week**: a rhythm chart of the last 7 days (sleep, feeds and nappies on a 24 hour line), the usual time between feeds, the longest stretch, the longest sleep, averages, charts, and a summary to read out at appointments.
 
 ### Settings
+
+Every setting is in this one tab. The baby, sleep, feed gap, reminders and data settings come first, then the screen settings that used to be a separate Settings screen (shared settings and passcode, this screen's logging and main page, location, sleeping bags, night look, photos). The Menu's Settings button opens this tab.
 
 Who is logging on this device, reminders on this device, the baby's name, birthday, due date, what leaps count from, girl or boy, a bedtime to aim for (or leave it to work out from the sleeps logged), next feed gaps, daily reminders, the nappy guide, and your data (sync now, download a backup, download a spreadsheet, restore from a backup, reload this device's copy).
 

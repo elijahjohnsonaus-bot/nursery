@@ -765,6 +765,11 @@ body.night .b-cc{box-shadow:inset 0 0 0 1px var(--hair)}
 .b-sb span small{display:block; font-size:.85em; color:var(--faint)}
 .b-sb[aria-pressed="true"] span, .b-sb[aria-pressed="true"] em{color:var(--ink); font-weight:700}
 .b-key i.bd{background:var(--sage-t); box-shadow:inset 0 0 0 1px var(--sage)}
+.overlay.embedded{position:static; display:block; z-index:auto; background:none; color:inherit}
+body.night .overlay.embedded{color:inherit}
+.overlay.embedded .panel{height:auto; overflow:visible; padding:0}
+.overlay.embedded .panel-head, .overlay.embedded #feedSet, .overlay.embedded #pipByRow, .overlay.embedded #about{display:none}
+.overlay.embedded .set{margin-bottom:.9em}
 .b-chips.tight .b-chip{flex:1 1 auto; padding:.5em .6em}
 .b-chips.scroll{flex-wrap:nowrap; overflow-x:auto; padding-bottom:.2em; margin-right:-1.1em; -webkit-overflow-scrolling:touch; scrollbar-width:none}
 .b-chips.scroll::-webkit-scrollbar{display:none}
@@ -1326,7 +1331,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
 
     <div class="set" id="screenSet">
       <h3>This screen</h3>
-      <div class="row"><span class="lbl">Logged as</span><input type="text" id="pipBy" placeholder="Nursery screen" autocomplete="off" aria-label="Name shown on entries logged here"><span class="muted">shown next to everything logged here</span></div>
+      <div class="row" id="pipByRow"><span class="lbl">Logged as</span><input type="text" id="pipBy" placeholder="Nursery screen" autocomplete="off" aria-label="Name shown on entries logged here"><span class="muted">shown next to everything logged here</span></div>
       <div class="row"><span class="lbl">Logging</span><button class="chip" id="pipLog">Let this screen log feeds, nappies and sleep</button></div>
             <div class="row"><span class="lbl">Main page</span><button class="chip" data-main="baby">Baby</button><button class="chip" data-main="home">Home</button></div>
     </div>
@@ -2014,7 +2019,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     if (e.target.closest && e.target.closest('#pill, #checkBtn, #sensorBtn')) return;
     // Tapping the baby band goes to the Baby page (or to Settings when the site needs its passcode).
     if (e.target.closest && e.target.closest('#pip') && pipOn()) {
-      if (pip.status === 'pass') openPanel(el.settings); else Pager.go(P_BABY);
+      if (pip.status === 'pass') openSettingsTab(); else Pager.go(P_BABY);
       return;
     }
     showControls(!el.controls.classList.contains('show'));
@@ -2026,7 +2031,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     showControls(false);
     if (act === 'sounds') Pager.go(P_SOUNDS);
     else if (act === 'camera') Pager.go(P_CAM);
-    else if (act === 'settings') openPanel(el.settings);
+    else if (act === 'settings') openSettingsTab();
     else if (act === 'look') {
       lookTapAt = Date.now();
       var now = new Date();
@@ -3886,7 +3891,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     var t = e.target;
     if (t.closest && t.closest('#hPhoto') && Tile.on) { Frame.open(); return; }
     if (t.closest && t.closest('#hPip, #hLeap') && pipOn()) {
-      if (pip.status === 'pass') openPanel(el.settings); else Pager.go(P_BABY);
+      if (pip.status === 'pass') openSettingsTab(); else Pager.go(P_BABY);
       return;
     }
     showControls(!el.controls.classList.contains('show'));
@@ -3934,7 +3939,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     vaxpick: '<path d="M12 3l7 3v5c0 4.4-2.9 8-7 10-4.1-2-7-5.6-7-10V6z"/><path d="M9 12l2 2 4-4"/>'
   };
   var MOODS = [['happy', 'Happy'], ['calm', 'Calm'], ['fussy', 'Fussy'], ['crying', 'Crying']];
-  var TABS = [['today', 'Today'], ['sleep', 'Sleep'], ['leaps', 'Leaps'], ['health', 'Health'], ['stats', 'Stats'], ['history', 'History'], ['settings', 'Settings']];
+  var TABS = [['today', 'Today'], ['sleep', 'Sleep'], ['leaps', 'Leaps'], ['stats', 'Stats'], ['history', 'History'], ['settings', 'Settings']];
   var Baby = { tab: 'today', hist: 'day', grow: 'w', pick: {}, day: Date.now(), html: '', hero: '', sleepHtml: '', stale: true, sheet: false, bt: null, confirm: '', confirmTimer: null,
     minute: 0, press: false, late: false, pressTimer: 0, imp: { busy: false, rmsg: '' }, more: false, st: null, sx: statLoad() };
   var bEl = { body: $('bBody'), av: $('bAv'), name: $('bName'), age: $('bAge'), pill: $('bPill'), pillT: $('bPillT'), scrim: $('bScrim'), sheet: $('bSheet'), sheetBody: $('bSheetBody'), tabs: $('bTabs') };
@@ -5125,7 +5130,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       if (!e || !bReady()) return;
       doLog(function (x) { x.edit(e, function (y) { y.feed = Date.now(); }); return 'Feed started'; });
       wnRedraw();
-    } else if (a === 'wn-more') { Baby.tab = 'health'; Baby.html = ''; bEl.body.scrollTop = 0; Baby.paint(); }
+    } else if (a === 'wn-more') { Baby.tab = 'stats'; Baby.sx.v = 'health'; Baby.html = ''; bEl.body.scrollTop = 0; Baby.paint(); }
     else if (a === 'wn-day') wnDaySheet(v);
     else if (a === 'wn-check') wnCheckSheet(v);
     else if (a === 'wn-check-save') wnCheckSave(v);
@@ -5301,10 +5306,6 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     }
     if (!a.from) return h + '<p class="b-soft">Add the birthday in Settings to see the charts.</p>';
     h += '<div class="b-chips">' + ['w', 'l', 'h'].map(function (k) { return '<button class="b-chip" data-b="grow" data-v="' + k + '" aria-pressed="' + (k === m) + '">' + MEAS[k].name + '</button>'; }).join('') + '</div>';
-    h += '<div class="b-basis"><span class="b-soft">Plot by</span><div class="b-chips">' +
-      '<button class="b-chip" data-b="growage" data-v="corrected" aria-pressed="' + a.byDue + '"' + (a.due ? '' : ' disabled') + '>Corrected age</button>' +
-      '<button class="b-chip" data-b="growage" data-v="actual" aria-pressed="' + !a.byDue + '">Actual age</button></div>' +
-      (a.due ? '' : '<span class="b-soft">Add the due date in Settings to plot by corrected age.</span>') + '</div>';
     if (last && last.d !== null && last.d >= 0) {
       var lms = lmsAt(m, sex, last.d);
       h += '<p class="b-gl"><b>' + last.v.toFixed(MEAS[m].dp) + ' ' + MEAS[m].unit + '</b> on ' + bShortDate(last.e.start) + (lms ? ', ' + pctWords(zScore(last.v, lms)) : '') + '</p>';
@@ -5338,14 +5339,14 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   }
   function bHealthHtml() {
     var help = G ? G.help : [];
-    return '<div class="b-wide">' + wnHealthHtml() + bGrowthHtml() + bVaxHtml() + bTempHtml() + bMedHtml() +
+    return wnHealthHtml() + bGrowthHtml() + bVaxHtml() + bTempHtml() + bMedHtml() +
       '<div class="b-sh"><h2>Crying?</h2></div><button class="b-cry" data-b="cry">' + bIcon('cry') + '<span>' + bEsc(say('See what to check, from what’s been logged')) + '</span>' + bChev() + '</button>' +
       '<div class="b-sh"><h2>Short reads</h2></div><ul class="b-rows">' + (G ? G.guides.map(function (g) {
         return '<li><button class="b-ti" data-b="guide" data-v="' + g.id + '"><span class="b-tb"><b>' + bEsc(g.title) + '</b><small>' + bEsc(say(g.short)) + '</small></span>' + bChev() + '</button></li>';
       }).join('') : '') + '</ul>' +
       '<div class="b-sh"><h2>Help</h2></div><ul class="b-help">' + help.map(function (x) {
         return '<li><a href="tel:' + x[1].replace(/\s/g, '') + '"><span>' + bEsc(x[0]) + '</span><b>' + bEsc(x[1]) + '</b></a></li>';
-      }).join('') + '</ul><p class="b-note">General information, not medical advice. If you’re worried, call healthdirect or see your GP. In an emergency call 000.</p></div>';
+      }).join('') + '</ul><p class="b-note">General information, not medical advice. If you’re worried, call healthdirect or see your GP. In an emergency call 000.</p>';
   }
 
   // ---------- History: one day at a time, or the week ----------
@@ -5552,10 +5553,10 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   // ---------- the Stats tab: every number, day by day and week by week, set against what is usual for her age ----------
   // Ages here go by the Corrected age or Actual age tick (the same one as the growth charts in Health). The "usual"
   // ranges are published guidance for babies of that age (guide.js, STATS and WAKE), not other babies' data.
-  var STAT_VIEWS = [['over', 'Overview'], ['day', 'Day by day'], ['week', 'Week by week']];
+  var STAT_VIEWS = [['over', 'Overview'], ['day', 'Day by day'], ['week', 'Week by week'], ['health', 'Health']];
   function statLoad() {
     var v = load('nursery.sx') || {};
-    return { v: ['over', 'day', 'week'].indexOf(v.v) >= 0 ? v.v : 'over', p: [7, 14, 30].indexOf(v.p) >= 0 ? v.p : 7, m: typeof v.m === 'string' ? v.m : 'sleep' };
+    return { v: ['over', 'day', 'week', 'health'].indexOf(v.v) >= 0 ? v.v : 'over', p: [7, 14, 30].indexOf(v.p) >= 0 ? v.p : 7, m: typeof v.m === 'string' ? v.m : 'sleep' };
   }
   function statMean(a) { return a.reduce(function (s, v) { return s + v; }, 0) / a.length; }
   function statNums(s) { var n = String(s || '').match(/\d+(\.\d+)?/g) || []; return n.length ? [+n[0], +n[n.length - 1]] : null; }
@@ -5681,7 +5682,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     });
     return '<div class="b-sh"><h2>Growth</h2><span>' + (a.byDue && a.early > 0 ? 'by corrected age' : 'WHO growth standards') + '</span></div>' +
       (h ? '<ul class="b-cl2">' + h + '</ul>' : '<p class="b-soft">No measurements logged yet. Add one from Health.</p>') +
-      '<div class="b-stack"><button class="b-btn g" data-b="tab" data-v="health">See the growth charts</button></div>';
+      '<div class="b-stack"><button class="b-btn g" data-b="sx-v" data-v="health">See the growth charts</button></div>';
   }
 
   // ---- the three views
@@ -5765,14 +5766,15 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     if (!G) return '<div class="b-wide"><div class="b-none">The guide didn’t load. Check the connection and reload.</div></div>';
     if (!a.from) return '<div class="b-wide">' + bSetupHtml() + '</div>';
     var early = a.due && a.early > 0;
-    h = '<div class="b-wide' + (sx.v === 'over' ? '' : ' x') + '">' +
+    h = '<div class="b-wide' + (sx.v === 'day' || sx.v === 'week' ? ' x' : '') + '">' +
       '<div class="b-basis"><span class="b-soft">Compare by</span><div class="b-chips">' +
       '<button class="b-chip" data-b="growage" data-v="corrected" aria-pressed="' + a.byDue + '"' + (a.due ? '' : ' disabled') + '>Corrected age</button>' +
       '<button class="b-chip" data-b="growage" data-v="actual" aria-pressed="' + !a.byDue + '">Actual age</button>' + (a.due ? '' : '<button class="b-chip" data-b="dates">Add due date</button>') + '</div></div>' +
       '<p class="b-soft">' + bEsc(a.days < 0 ? 'The comparisons start on the ' + (a.byDue ? 'due date' : 'birthday') + '.' : 'Compared with babies about ' + ageText(a.days, a.from, true) + (a.byDue && early ? ' (corrected age)' : '') + '.') +
       (a.due ? '' : ' Add the due date to compare by corrected age.') + (a.due && !early ? ' ' + bEsc(say('{She} was born on or after the due date, so corrected and actual age are the same.')) : '') + '</p>' +
       '<div class="b-chips tight">' + STAT_VIEWS.map(function (v) { return '<button class="b-chip" data-b="sx-v" data-v="' + v[0] + '" aria-pressed="' + (sx.v === v[0]) + '">' + v[1] + '</button>'; }).join('') + '</div>';
-    h += sx.v === 'day' ? statSeries(a, 'day') : sx.v === 'week' ? statSeries(a, 'week') : statOver(a);
+    h += sx.v === 'day' ? statSeries(a, 'day') : sx.v === 'week' ? statSeries(a, 'week') : sx.v === 'health' ? bHealthHtml() : statOver(a);
+    if (sx.v === 'health') return h + '</div>';
     return h + '<p class="b-note">A rough guide from published ranges for babies the same age. Babies vary a lot, and being outside a range is common. If you’re worried, check with your child and family health nurse.</p>' +
       '<div class="b-stack"><button class="b-btn g" data-b="guide" data-v="compare">How the comparisons work</button></div></div>';
   }
@@ -5835,6 +5837,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
         '<div class="b-r2"><div class="b-field"><label for="bWet">Wet nappies a day</label><input class="b-in" id="bWet" type="number" min="0" max="20" inputmode="numeric" value="' + settings.pip.wet + '"></div>' +
         '<div class="b-field"><label for="bDirty">Dirty nappies a day</label><input class="b-in" id="bDirty" type="number" min="0" max="20" inputmode="numeric" value="' + settings.pip.dirty + '"></div></div>' +
         '<p class="b-hint">In the first week the usual guide is roughly one wet nappy per day of age, so the target ramps up until day six. These are general figures, not advice about your baby. Check them against what your midwife or child and family health nurse tells you, and call them if anything worries you.</p>') +
+      '<div id="bDevSet"></div>' +
       bGrp('Your data', '<div class="b-stack"><button class="b-btn" data-b="sync">Sync now</button><button class="b-btn" data-b="export-json">Download a backup</button>' +
         '<button class="b-btn" data-b="export-csv">Download a spreadsheet</button><button class="b-btn" data-b="restore"' + (Baby.imp.busy ? ' disabled' : '') + '>Restore from a backup</button>' +
         '<button class="b-btn d" data-b="reload">Reload this device’s copy</button></div>' +
@@ -5843,6 +5846,28 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       '<p class="b-hint b-ver">Version ' + bEsc(VERSION) + '.</p></div>';
   }
   function bPaintImp() { var r = $('bRst'); if (r) setText(r, Baby.imp.rmsg || ''); }
+
+  // ---------- one place for settings ----------
+  // The old Settings screen (shared settings, this screen, location, bags, night look, photos) now lives inside the
+  // Settings tab. It is the same panel, moved in while the tab is showing and put back when the page is redrawn or the
+  // tab is left, so everything it does keeps working. The Menu's Settings button opens the tab.
+  var devHome = el.settings.parentNode, devNext = el.settings.nextSibling, devIn = false;
+  function bDevAdopt() {
+    var host = $('bDevSet');
+    if (!host) return;
+    if (el.settings.parentNode !== host) host.appendChild(el.settings);
+    if (!devIn) { devIn = true; el.settings.classList.add('open', 'embedded'); pip.dirty = false; sync.dirty = false; syncSettings(); syncSoon(0); phRefresh(); }
+  }
+  function bDevRelease() {
+    if (!devIn && el.settings.parentNode === devHome) return;
+    devHome.insertBefore(el.settings, devNext && devNext.parentNode === devHome ? devNext : null);
+    el.settings.classList.remove('open', 'embedded');
+    if (devIn) { devIn = false; render(); }
+  }
+  function openSettingsTab() {
+    Baby.tab = 'settings'; Baby.html = ''; if (bEl.body) bEl.body.scrollTop = 0;
+    Pager.go(P_BABY); Baby.paint(true);
+  }
 
   // ---------- the page ----------
   Baby.paint = function (force) {
@@ -5853,18 +5878,22 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     // (leaving a typed field saves it and would otherwise redraw the button out from under the tap).
     if (Baby.press && !force) { Baby.late = true; return; }
     if (!pipOn()) {
+      bDevRelease();
       bEl.body.innerHTML = '<div class="b-wide"><div class="b-none">The baby tracker needs the nursery site’s own address, not the sensor pod’s.</div></div>';
       Baby.html = '';
       return;
     }
     var a = document.activeElement, typing = !!(a && bEl.body.contains(a) && /^(INPUT|TEXTAREA)$/.test(a.tagName));
     var t = Baby.tab;
-    var html = t === 'today' ? bTodayHtml() : t === 'sleep' ? bSleepTabHtml() : t === 'leaps' ? bLeapsHtml() : t === 'health' ? bHealthHtml() : t === 'stats' ? bStatsHtml() : t === 'history' ? bHistoryHtml() : bSetHtml();
+    if (t === 'health') { t = Baby.tab = 'stats'; Baby.sx.v = 'health'; }   // the Health tab now lives in Stats
+    var html = t === 'today' ? bTodayHtml() : t === 'sleep' ? bSleepTabHtml() : t === 'leaps' ? bLeapsHtml() : t === 'stats' ? bStatsHtml() : t === 'history' ? bHistoryHtml() : bSetHtml();
     if (html !== Baby.html && !typing) {
       var top = bEl.body.scrollTop;
+      bDevRelease();
       bEl.body.innerHTML = html; bEl.body.scrollTop = top;
       Baby.html = html; Baby.hero = ''; Baby.sleepHtml = '';
     }
+    if (t === 'settings') bDevAdopt(); else bDevRelease();
     if (t === 'today') { bPaintHero(); bTimes(); wnTick(); }
     if (t === 'settings') bPaintImp();
   };
@@ -6828,7 +6857,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
           var c = bt.c, at = bTimeVal('bTime'), lv = tempLevel(c, ageNow().born);
           bCloseSheet();
           doLog(function (x) { x.add('temp', { start: at, c: c }); return c.toFixed(1) + '°C saved'; });
-          if (lv === 'urgent' || lv === 'fever') { Baby.tab = 'health'; Baby.html = ''; Baby.paint(); }
+          if (lv === 'urgent' || lv === 'fever') { Baby.tab = 'stats'; Baby.sx.v = 'health'; Baby.html = ''; Baby.paint(); }
         })();
         break;
       case 'pump-save': bFinishPump(true); break;
