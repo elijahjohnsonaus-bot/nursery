@@ -1389,7 +1389,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
 (function () {
   'use strict';
 
-  var VERSION = '11 Dec 2026, v33';
+  var VERSION = '22 Dec 2026, v34';
 
   // ---------- small helpers ----------
   function $(id) { return document.getElementById(id); }
@@ -4825,6 +4825,9 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   function wnEntry(id) { var e = pip.entries[id]; return e && !e.deleted ? e : null; }
   function wnDoseId(ymd, slot) { return 'wean-' + ymd + '-' + slot; }
   function wnName(w) { return (w && w.name) || 'Omeprazole'; }
+  // The day she went back to the full dose, or '' while the taper is running. A plan saved before 22 Dec 2026 that
+  // says nothing about it counts as back on the full dose from that day.
+  function wnFull(w) { return 'full' in w ? w.full : (w.start < '2026-12-22' ? '2026-12-22' : ''); }
   // Every day of the plan, in order: which phase it is in and what is due. An extension lengthens its phase, so
   // everything after it moves along.
   function wnDays(w) {
@@ -4844,12 +4847,22 @@ body.night .appage .h-cal .cal-ev{background:transparent}
         out.push({ n: ++n, ts: ts, ymd: bYmd(ts), p: p, i: i, len: lens[p - 1], doses: doses });
       }
     }
+    // Back on the full dose: from that day the taper gives way to the full dose every day, with no end date, until
+    // the taper is started again.
+    var full = wnFull(w);
+    if (okYmd(full)) {
+      out = out.filter(function (d) { return d.ymd < full; });
+      var from = ymdMs(full), end = addDays(Math.max(from, bDay0(Date.now())), 30);
+      for (i = 0, ts = from; ts <= end; i++, ts = addDays(from, i)) {
+        out.push({ n: i + 1, ts: ts, ymd: bYmd(ts), p: 0, i: i, len: 0, doses: w.plan === 'split' ? [{ slot: 'am', ml: 0.75 }, { slot: 'pm', ml: 0.75 }] : [{ slot: 'am', ml: 1.5 }] });
+      }
+    }
     return out;
   }
   function wnToday(days, now) { var y = bYmd(now); return days.filter(function (d) { return d.ymd === y; })[0] || null; }
   function wnLastDoseDay(days) { var l = days.filter(function (d) { return d.doses.length; }); return l[l.length - 1]; }
   function wnTimeOf(w, d, slot) { var t = new Date(d.ts), v = slot === 'pm' ? (w.pm || '18:00') : (w.at || '07:00'); t.setHours(Math.floor(hm(v) / 60), hm(v) % 60, 0, 0); return t.getTime(); }
-  var WN_PHASE = ['', 'Phase 1', 'Phase 2', 'Phase 3', 'Stopped, watching'];
+  var WN_PHASE = ['Full dose', 'Phase 1', 'Phase 2', 'Phase 3', 'Stopped, watching'];
   function wnDoseWords(d) {
     if (!d.doses.length) return d.p === 4 ? 'No dose, stopped' : 'Rest day, no dose today';
     return d.doses.map(function (x) { return x.ml + ' mL ' + (x.slot === 'pm' ? 'evening' : 'morning'); }).join(' and ');
@@ -4870,9 +4883,10 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     var left = Math.round(((+w.ml || 0) - used - (+w.waste || 0)) * 100) / 100;
     var discard = okYmd(w.made) ? addDays(ymdMs(w.made), +w.days || 30) : 0, last = wnLastDoseDay(days), today = bDay0(now), warn = [];
     if (discard && today > discard) warn.push('This bottle is past its date (' + bDate(discard) + '). Check with the pharmacy before using it.');
-    else if (discard && last && discard < last.ts) warn.push('The bottle is out of date on ' + bDate(discard) + ', before the last dose on ' + bDate(last.ts) + '. Ask the pharmacy for a new one.');
+    else if (discard && last && last.p && discard < last.ts) warn.push('The bottle is out of date on ' + bDate(discard) + ', before the last dose on ' + bDate(last.ts) + '. Ask the pharmacy for a new one.');
     else if (discard && discard - today <= 5 * DAY && need) warn.push('The bottle is out of date on ' + bDate(discard) + '.');
-    if (need && left - need < 5) warn.push(left < need ? 'Not enough left to finish the plan.' : 'Only just enough left to finish the plan.');
+    if (okYmd(wnFull(w))) { if (left < 10.5) warn.push('About ' + Math.max(0, Math.floor(left / 1.5)) + ' days of full dose left in the bottle. Ask the pharmacy for more.'); }
+    else if (need && left - need < 5) warn.push(left < need ? 'Not enough left to finish the plan.' : 'Only just enough left to finish the plan.');
     return { left: left, need: Math.round(need * 100) / 100, discard: discard, warn: warn };
   }
   function wnChecks() { var m = {}; pipList().forEach(function (e) { if (e.type === 'weancheck' && e.day) m[e.day] = e; }); return m; }
@@ -4885,7 +4899,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     if (c.comfort >= 3 || c.intake >= 3 || c.weight >= 2 || run >= 5) {
       return { hold: true, text: 'Check with her paediatrician or GP and hold the taper. ' + (run >= 5 ? run + ' rough days in a row.' : c.weight >= 2 ? 'Weight or wet nappies are a concern.' : 'Arching, crying at feeds or refusing feeds.') };
     }
-    var since = t ? t.i + 1 : 0;
+    var since = t && t.p ? t.i + 1 : 0;
     if (t && since <= 4 && (wnRough(c) || c.spit >= 2)) return { hold: false, text: 'Expected rebound window (days 1 to 4 after a drop). A short acid flare is common. Hold steady unless feeding gets worse.' };
     return null;
   }
@@ -4906,7 +4920,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     var days = wnDays(w), t = wnToday(days, now);
     if (!t) return now < ymdMs(w.start) ? '<div class="b-card wn-card"><b>' + bEsc(wnName(w)) + ' taper</b><p class="b-soft">Starts ' + bEsc(bDayName(ymdMs(w.start))) + ', ' + bAt(wnTimeOf(w, days[0], 'am')) + '.</p>' + wnAlertsHtml() + '</div>' : '';
     var last = wnLastDoseDay(days), total = days.length - 14, bottle = wnBottle(w, days, now), alert = wnAlert(w, days, now);
-    var h = '<div class="b-card wn-card"><p class="wn-k">' + WN_PHASE[t.p] + (t.p < 4 ? ' · day ' + t.n + ' of ' + total : ' · day ' + (t.n - total) + ' of 14') + '</p><b>' + bEsc(wnName(w) + ': ' + wnDoseWords(t)) + '</b>';
+    var h = '<div class="b-card wn-card"><p class="wn-k">' + WN_PHASE[t.p] + (!t.p ? ' · day ' + t.n : t.p < 4 ? ' · day ' + t.n + ' of ' + total : ' · day ' + (t.n - total) + ' of 14') + '</p><b>' + bEsc(wnName(w) + ': ' + wnDoseWords(t)) + '</b>';
     t.doses.forEach(function (x) {
       var e = wnEntry(wnDoseId(t.ymd, x.slot));
       if (!e) {
@@ -4945,9 +4959,9 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     if (!w) return head + '<div class="b-stack"><button class="b-btn" data-b="wn-setup">Set up the taper</button></div>';
     var days = wnDays(w), t = wnToday(days, now), b = wnBottle(w, days, now), alert = wnAlert(w, days, now), y = bYmd(now);
     var h = head + '<div class="b-card wn-card">';
-    if (t) h += '<p class="wn-k">' + WN_PHASE[t.p] + (t.p < 4 ? ' · day ' + t.n + ' of ' + (days.length - 14) : ' · day ' + (t.n - days.length + 14) + ' of 14') + '</p><b>' + bEsc(wnDoseWords(t)) + '</b>';
+    if (t) h += '<p class="wn-k">' + WN_PHASE[t.p] + (!t.p ? ' · day ' + t.n : t.p < 4 ? ' · day ' + t.n + ' of ' + (days.length - 14) : ' · day ' + (t.n - days.length + 14) + ' of 14') + '</p><b>' + bEsc(wnDoseWords(t)) + '</b>';
     else h += '<b>' + (now < ymdMs(w.start) ? 'Starts ' + bEsc(bDate(ymdMs(w.start))) : 'Finished') + '</b>';
-    h += '<p class="b-soft">Bottle: ' + b.left + ' mL left, ' + b.need + ' mL still needed' + (b.discard ? ', use by ' + bEsc(bDate(b.discard)) : '') + '.</p>';
+    h += '<p class="b-soft">Bottle: ' + b.left + ' mL left' + (okYmd(wnFull(w)) ? '' : ', ' + b.need + ' mL still needed') + (b.discard ? ', use by ' + bEsc(bDate(b.discard)) : '') + '.</p>';
     if (alert) h += wnWarn(alert.text);
     b.warn.forEach(function (x) { h += wnWarn(x); });
     h += '<div class="wn-cal">' + days.map(function (d) {
@@ -4959,7 +4973,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       else { st = 'up'; words = 'Soon'; }
       return '<button class="wn-d ' + st + (d.ymd === y ? ' now' : '') + '" data-b="wn-day" data-v="' + d.ymd + '" aria-label="' + bEsc(bDate(d.ts) + ', ' + words) + '"><b>' + new Date(d.ts).getDate() + '</b><small>' + words + '</small></button>';
     }).join('') + '</div><p class="b-hint">Tap a day to see it or fix a missed log. Never give two doses to make up a missed one.</p>';
-    h += '<div class="b-stack">' + (t && t.p < 4 ? '<button class="b-btn" data-b="wn-ext">Hold or extend phase</button>' : '') +
+    h += '<div class="b-stack">' + (okYmd(wnFull(w)) ? '<button class="b-btn" data-b="wn-restart">Start the taper again</button>' : t && t.p < 4 ? '<button class="b-btn" data-b="wn-ext">Hold or extend phase</button>' : '') +
       '<button class="b-btn" data-b="wn-check">Check-in</button><button class="b-btn" data-b="wn-sum">Paediatrician summary</button><button class="b-btn" data-b="wn-setup">Plan and bottle</button></div></div>';
     return h;
   }
@@ -4995,7 +5009,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     if (ok && ok.getAttribute('aria-pressed') !== 'true') { toast('Check the plan with her doctor or pharmacist first, then tick the box', false); return; }
     var w = { on: true, name: old.name || 'Omeprazole', start: start, at: at, pm: timeOk($('wnPm').value) ? $('wnPm').value : '18:00', plan: wnPicked('plan') || 'std',
       days: Math.max(7, Math.min(90, Math.round(+$('wnDays').value) || 30)), made: okYmd(made) ? made : start, ext: old.ext || [],
-      ml: old.ml, from: old.from || 0, waste: $('wnWaste') ? Math.max(0, parseFloat($('wnWaste').value) || 0) : 0 };
+      full: old.start ? wnFull(old) : '', ml: old.ml, from: old.from || 0, waste: $('wnWaste') ? Math.max(0, parseFloat($('wnWaste').value) || 0) : 0 };
     // A new amount typed in is what is in the bottle from this moment.
     if (!old.start || ml !== +$('wnMl').getAttribute('data-was')) { w.ml = ml; w.from = Date.now(); w.waste = 0; }
     bSetShared('wean', w); bCloseSheet(); toast(old.start ? 'Saved' : 'Taper set up', false);
@@ -5060,7 +5074,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   }
   function wnExtSheet() {
     var w = wnCfg(), t = w && wnToday(wnDays(w), Date.now());
-    if (!t || t.p > 3) return;
+    if (!t || !t.p || t.p > 3) return;
     var ext = w.ext || [];
     bOpenSheet('<h3>Extend ' + WN_PHASE[t.p].toLowerCase() + '</h3><p class="b-hint">Stays on this dose longer and moves everything after it back. Logs are kept.</p>' +
       wnField('wnWhy', 'Why (optional)', 'text', '', ' autocomplete="off" placeholder="for example rough nights"') +
@@ -5088,15 +5102,15 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       if (checks[d.ymd]) bits.push(wnCheckWords(checks[d.ymd]));
       if (bits.length && d.ymd <= y) lines.push('Day ' + d.n + ', ' + bDate(d.ts) + ': ' + bits.join('; '));
     });
-    var trend = [1, 2, 3, 4].map(function (p) {
+    var trend = [1, 2, 3, 4].concat(days.some(function (d) { return !d.p; }) ? [0] : []).map(function (p) {
       var list = days.filter(function (d) { return d.p === p && checks[d.ymd]; }).map(function (d) { return checks[d.ymd]; });
       function n(fn) { return list.filter(fn).length; }
-      var label = p === 4 ? 'After stopping' : 'Phase ' + p;
+      var label = p === 4 ? 'After stopping' : p ? 'Phase ' + p : 'Back on full dose';
       return label + ': ' + (list.length ? 'check-ins ' + list.length + ', ' + n(wnRough) + ' rough days, ' + n(function (c) { return c.spit >= 2; }) + ' with more spit-up, ' +
         n(function (c) { return c.comfort >= 3; }) + ' with arching or crying, ' + n(function (c) { return c.intake >= 3; }) + ' with feed refusal' : 'no check-ins yet');
     });
     var plan = { std: 'standard', alt: 'week 3 at 1.5 mL every 2nd day', split: 'split dose' }[w.plan] || 'standard';
-    return [babyName() + ': ' + wnName(w) + ' taper (' + plan + ')', 'Started ' + bDate(ymdMs(w.start)) + '. ' + (t ? WN_PHASE[t.p] + ', day ' + t.n + ' of ' + days.length + ' including 2 weeks watching.' : ''),
+    return [babyName() + ': ' + wnName(w) + ' taper (' + plan + ')', 'Started ' + bDate(ymdMs(w.start)) + '. ' + (!t ? '' : !t.p ? 'Back on the full dose since ' + bDate(ymdMs(wnFull(w))) + '.' : WN_PHASE[t.p] + ', day ' + t.n + ' of ' + days.length + ' including 2 weeks watching.'),
       'Doses given: ' + given + ' of ' + due + (due ? ' (' + Math.round(given / due * 100) + '%)' : '') + '.',
       gaps.length ? 'Average time from dose to feed: ' + Math.round(gaps.reduce(function (a, b) { return a + b; }, 0) / gaps.length) + ' min.' : '',
       'Extensions: ' + ((w.ext || []).length ? w.ext.map(function (x) { return 'phase ' + x.p + ' +' + x.d + ' days on ' + bDate(ymdMs(x.on)) + (x.why ? ' (' + x.why + ')' : ''); }).join('; ') : 'none') + '.',
@@ -5112,6 +5126,15 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     if (a === 'wn-setup') wnSetupSheet();
     else if (a === 'wn-save') wnSave();
     else if (a === 'wn-off') { var off = JSON.parse(JSON.stringify(settings.pip.wean)); off.on = false; bSetShared('wean', off); bCloseSheet(); toast('Tracking stopped. The logs are kept.', false); }
+    else if (a === 'wn-restart') {
+      bOpenSheet('<h3>Start the taper again?</h3><p class="b-hint">Restarts at phase 1 (2 weeks at the full dose) before the first step down. Check the timing with her doctor first. Logs are kept.</p>' +
+        '<div class="b-row"><button class="b-btn g" data-b="cancel">Cancel</button><button class="b-btn p" data-b="wn-restart-ok">Start</button></div>');
+    }
+    else if (a === 'wn-restart-ok') {
+      var again = JSON.parse(JSON.stringify(w)), today = bYmd(Date.now());
+      again.full = ''; again.ext = []; again.start = wnEntry(wnDoseId(today, 'am')) ? bYmd(addDays(Date.now(), 1)) : today;
+      bSetShared('wean', again); bCloseSheet(); toast('Taper started again', false);
+    }
     else if (a === 'wn-ok') node.setAttribute('aria-pressed', node.getAttribute('aria-pressed') !== 'true');
     else if (a === 'wn-chip') Array.prototype.forEach.call(node.parentNode.children, function (c) { c.setAttribute('aria-pressed', c === node); });
     else if (a === 'wn-give') wnGive(v, bYmd(Date.now()));
