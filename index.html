@@ -1389,7 +1389,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
 (function () {
   'use strict';
 
-  var VERSION = '22 Dec 2026, v34';
+  var VERSION = '22 Dec 2026, v35';
 
   // ---------- small helpers ----------
   function $(id) { return document.getElementById(id); }
@@ -4821,7 +4821,14 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   // ---------- the omeprazole taper ----------
   // The plan is shared like any other setting (pip.wean). Each dose given is an entry with a fixed id for its day and
   // morning or evening, so two phones logging the same dose make one entry, not two. Check-ins are entries too.
-  function wnCfg() { var w = settings.pip.wean; return w && w.on && okYmd(w.start) ? w : null; }
+  // A new bottle was picked up on 17 Dec 2026. A plan last told about its bottle before then counts from that one:
+  // same amount as was entered for the last, nothing wasted, and doses logged from that day come off it.
+  function wnPlan() {
+    var w = settings.pip.wean;
+    if (!w || !w.start || (w.from || 0) >= ymdMs('2026-12-17') || w.made >= '2026-12-17') return w;
+    return Object.assign({}, w, { made: '2026-12-17', from: ymdMs('2026-12-17'), waste: 0 });
+  }
+  function wnCfg() { var w = wnPlan(); return w && w.on && okYmd(w.start) ? w : null; }
   function wnEntry(id) { var e = pip.entries[id]; return e && !e.deleted ? e : null; }
   function wnDoseId(ymd, slot) { return 'wean-' + ymd + '-' + slot; }
   function wnName(w) { return (w && w.name) || 'Omeprazole'; }
@@ -4987,7 +4994,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   function wnPicked(key) { var n = document.querySelector('[data-wnk="' + key + '"] [aria-pressed="true"]'); return n ? n.getAttribute('data-v') : ''; }
   function wnField(id, label, type, value, extra) { return '<div class="b-field"><label for="' + id + '">' + label + '</label><input class="b-in" id="' + id + '" type="' + type + '" value="' + bEsc(String(value)) + '"' + (extra || '') + '></div>'; }
   function wnSetupSheet() {
-    var w = settings.pip.wean || {}, now = Date.now(), started = !!w.start;
+    var w = wnPlan() || {}, now = Date.now(), started = !!w.start;
     var start = w.start || bYmd(new Date(now).getHours() >= 9 ? addDays(now, 1) : now);
     var left = started ? wnBottle(w, wnDays(w), now).left : 75;
     bOpenSheet('<h3>' + (started ? 'Plan and bottle' : 'Set up the taper') + '</h3>' +
@@ -5003,7 +5010,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       '<button class="b-btn p" data-b="wn-save">' + (started ? 'Save' : 'Start') + '</button></div>');
   }
   function wnSave() {
-    var old = settings.pip.wean || {}, start = $('wnStart').value, at = $('wnAt').value, made = $('wnMade').value, ml = parseFloat($('wnMl').value);
+    var old = wnPlan() || {}, start = $('wnStart').value, at = $('wnAt').value, made = $('wnMade').value, ml = parseFloat($('wnMl').value);
     var ok = document.querySelector('[data-b="wn-ok"]');
     if (!okYmd(start) || !timeOk(at) || !isFinite(ml) || ml < 0) { toast('Check the date, time and mL', false); return; }
     if (ok && ok.getAttribute('aria-pressed') !== 'true') { toast('Check the plan with her doctor or pharmacist first, then tick the box', false); return; }
@@ -5125,7 +5132,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     var w = wnCfg(), e;
     if (a === 'wn-setup') wnSetupSheet();
     else if (a === 'wn-save') wnSave();
-    else if (a === 'wn-off') { var off = JSON.parse(JSON.stringify(settings.pip.wean)); off.on = false; bSetShared('wean', off); bCloseSheet(); toast('Tracking stopped. The logs are kept.', false); }
+    else if (a === 'wn-off') { var off = JSON.parse(JSON.stringify(wnPlan())); off.on = false; bSetShared('wean', off); bCloseSheet(); toast('Tracking stopped. The logs are kept.', false); }
     else if (a === 'wn-restart') {
       bOpenSheet('<h3>Start the taper again?</h3><p class="b-hint">Restarts at phase 1 (2 weeks at the full dose) before the first step down. Check the timing with her doctor first. Logs are kept.</p>' +
         '<div class="b-row"><button class="b-btn g" data-b="cancel">Cancel</button><button class="b-btn p" data-b="wn-restart-ok">Start</button></div>');
