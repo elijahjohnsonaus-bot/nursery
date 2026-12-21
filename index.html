@@ -1389,7 +1389,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
 (function () {
   'use strict';
 
-  var VERSION = '22 Dec 2026, v35';
+  var VERSION = '22 Dec 2026, v36';
 
   // ---------- small helpers ----------
   function $(id) { return document.getElementById(id); }
@@ -4833,8 +4833,8 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   function wnDoseId(ymd, slot) { return 'wean-' + ymd + '-' + slot; }
   function wnName(w) { return (w && w.name) || 'Omeprazole'; }
   // The day she went back to the full dose, or '' while the taper is running. A plan saved before 22 Dec 2026 that
-  // says nothing about it counts as back on the full dose from that day.
-  function wnFull(w) { return 'full' in w ? w.full : (w.start < '2026-12-22' ? '2026-12-22' : ''); }
+  // says nothing about it counts as back on the full dose (1.5 mL twice a day) from 21 Dec 2026.
+  function wnFull(w) { if ('full' in w) return w.full === '2026-12-22' ? '2026-12-21' : w.full; return w.start < '2026-12-22' ? '2026-12-21' : ''; }
   // Every day of the plan, in order: which phase it is in and what is due. An extension lengthens its phase, so
   // everything after it moves along.
   function wnDays(w) {
@@ -4861,7 +4861,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       out = out.filter(function (d) { return d.ymd < full; });
       var from = ymdMs(full), end = addDays(Math.max(from, bDay0(Date.now())), 30);
       for (i = 0, ts = from; ts <= end; i++, ts = addDays(from, i)) {
-        out.push({ n: i + 1, ts: ts, ymd: bYmd(ts), p: 0, i: i, len: 0, doses: w.plan === 'split' ? [{ slot: 'am', ml: 0.75 }, { slot: 'pm', ml: 0.75 }] : [{ slot: 'am', ml: 1.5 }] });
+        out.push({ n: i + 1, ts: ts, ymd: bYmd(ts), p: 0, i: i, len: 0, doses: [{ slot: 'am', ml: 1.5 }, { slot: 'pm', ml: 1.5 }] });
       }
     }
     return out;
@@ -4892,7 +4892,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     if (discard && today > discard) warn.push('This bottle is past its date (' + bDate(discard) + '). Check with the pharmacy before using it.');
     else if (discard && last && last.p && discard < last.ts) warn.push('The bottle is out of date on ' + bDate(discard) + ', before the last dose on ' + bDate(last.ts) + '. Ask the pharmacy for a new one.');
     else if (discard && discard - today <= 5 * DAY && need) warn.push('The bottle is out of date on ' + bDate(discard) + '.');
-    if (okYmd(wnFull(w))) { if (left < 10.5) warn.push('About ' + Math.max(0, Math.floor(left / 1.5)) + ' days of full dose left in the bottle. Ask the pharmacy for more.'); }
+    if (okYmd(wnFull(w))) { if (left < 21) warn.push('About ' + Math.max(0, Math.floor(left / 3)) + ' days of full dose left in the bottle. Ask the pharmacy for more.'); }
     else if (need && left - need < 5) warn.push(left < need ? 'Not enough left to finish the plan.' : 'Only just enough left to finish the plan.');
     return { left: left, need: Math.round(need * 100) / 100, discard: discard, warn: warn };
   }
@@ -5134,7 +5134,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     else if (a === 'wn-save') wnSave();
     else if (a === 'wn-off') { var off = JSON.parse(JSON.stringify(wnPlan())); off.on = false; bSetShared('wean', off); bCloseSheet(); toast('Tracking stopped. The logs are kept.', false); }
     else if (a === 'wn-restart') {
-      bOpenSheet('<h3>Start the taper again?</h3><p class="b-hint">Restarts at phase 1 (2 weeks at the full dose) before the first step down. Check the timing with her doctor first. Logs are kept.</p>' +
+      bOpenSheet('<h3>Start the taper again?</h3><p class="b-hint">Restarts at phase 1 of the saved plan (once a morning at 1.5 mL, or 0.75 mL twice if split) for 2 weeks before the next step down. Check the timing with her doctor first. Logs are kept.</p>' +
         '<div class="b-row"><button class="b-btn g" data-b="cancel">Cancel</button><button class="b-btn p" data-b="wn-restart-ok">Start</button></div>');
     }
     else if (a === 'wn-restart-ok') {
@@ -5205,7 +5205,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
         var stop = new Date(d.ts), t = at + HOUR;
         stop.setHours(22, 0, 0, 0);
         var end = stop.getTime();
-        if (x.slot === 'am' && w.plan === 'split' && d.p === 1) end = Math.min(end, wnTimeOf(w, d, 'pm') - 3 * HOUR);
+        if (x.slot === 'am' && (d.p === 0 || (w.plan === 'split' && d.p === 1))) end = Math.min(end, wnTimeOf(w, d, 'pm') - 3 * HOUR);
         for (var k = 0; t < end; k++, t += 2 * HOUR) {
           add(t, wnName(w) + ' still not logged', 'Make sure it hasn’t been given already. If not, give it 15 to 30 minutes before the next feed, then log it.', 'n' + k + key, id);
         }
