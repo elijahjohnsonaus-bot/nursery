@@ -1473,7 +1473,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
 (function () {
   'use strict';
 
-  var VERSION = '22 Dec 2026, v40';
+  var VERSION = '23 Dec 2026, v41';
 
   // ---------- small helpers ----------
   function $(id) { return document.getElementById(id); }
@@ -5323,7 +5323,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       (today.length ? today.map(bRow).join('') : '<li><div class="b-none">Nothing logged today yet.</div></li>') + '</ul></div></div>';
   }
 
-  // ---------- Leaps: the leap calendar, the week by week guide, firsts and play ----------
+  // ---------- Leaps: the leap calendar, the week by week guide and play (firsts are saved from the Log or Milestones) ----------
   function bTimeline(a) {
     var maxW = Math.max(26, Math.min(80, Math.ceil(a.days / 7) + 16)), W = 100;
     function x(w) { return (w / maxW * W).toFixed(2); }
@@ -5350,19 +5350,6 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     return '<div class="b-card b-week"><span class="b-lh"><b>' + bEsc(say(r[0])) + '</b><em>' + bEsc(wk.label) + '</em></span><p>' + bEsc(say(r[1])) + '</p>' +
       '<dl><dt>Moving</dt><dd>' + bEsc(say(r[2])) + '</dd><dt>Talking and people</dt><dd>' + bEsc(say(r[3])) + '</dd><dt>Try this</dt><dd>' + bEsc(say(r[4])) + '</dd></dl></div>';
   }
-  function bFirstsHtml(a) {
-    var now = firstsNow(a.days).slice(0, 6), done = firstsLogged();
-    var h = '<div class="b-sh"><h2>Firsts</h2><span>' + done.length + ' saved</span></div>';
-    if (now.length) h += '<p class="b-soft">' + bEsc(say('Coming up around now (every baby has {her} own timetable):')) + '</p><div class="b-chips">' + now.map(function (f) {
-      return '<button class="b-chip" data-b="first-new" data-v="' + bEsc(f[0]) + '">' + bEsc(say(f[1])) + '</button>';
-    }).join('') + '</div>';
-    h += '<div class="b-stack"><button class="b-btn p" data-b="first-new">Save a first</button></div>';
-    if (done.length) h += '<ul class="b-list">' + done.slice(0, 12).map(function (e) {
-      return '<li><button class="b-ti" data-t="first" data-b="first-view" data-v="' + bEsc(e.id) + '"><span class="b-tt">' + bShortDate(e.start) + '</span><span class="b-dot"></span><span class="b-tb"><b>' + bEsc(say(e.title || firstTitle(e.key))) + '</b>' +
-        (e.text ? '<small>' + bEsc(e.text) + '</small>' : '') + (e.photo ? '<small>With a photo</small>' : '') + '</span></button></li>';
-    }).join('') + '</ul>';
-    return h;
-  }
   function bLeapsHtml() {
     var a = ageNow();
     if (!G) return '<div class="b-wide"><div class="b-none">The guide didn’t load. Check the connection and reload.</div></div>';
@@ -5379,7 +5366,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       (next.length ? '<div class="b-sh"><h2>Coming up</h2></div><ul class="b-rows">' + next.map(function (w) {
         return '<li><button class="b-ti" data-b="week" data-v="' + (w.w !== undefined ? 'w' + w.w : 'm' + w.m) + '"><span class="b-tt">' + bEsc(w.label) + '</span><span class="b-tb"><b>' + bEsc(say(w.row[0])) + '</b><small>' + bEsc(say(w.row[1])) + '</small></span>' + bChev() + '</button></li>';
       }).join('') + '</ul>' : '') +
-      msLeapsCard(a) + bFirstsHtml(a) + bPlayHtml(playToday(a.days)) +
+      msLeapsCard(a) + bPlayHtml(playToday(a.days)) +
       '<div class="b-stack"><button class="b-btn g" data-b="play-more">' + (Baby.more ? 'Fewer play ideas' : 'More play ideas for this age') + '</button></div>' +
       (Baby.more ? bPlayHtml(playFor(a.days).filter(function (p) { return playToday(a.days).indexOf(p) < 0; }), 'More ideas') : '') +
       '<div class="b-stack"><button class="b-btn g" data-b="guide" data-v="leaps">About leaps</button></div></div>';
@@ -6220,10 +6207,12 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   // ---------- the Stats tab: every number, day by day and week by week, set against what is usual for her age ----------
   // Ages here go by the Corrected age or Actual age tick (the same one as the growth charts in Health). The "usual"
   // ranges are published guidance for babies of that age (guide.js, STATS and WAKE), not other babies' data.
-  var STAT_VIEWS = [['over', 'Overview'], ['ms', 'Milestones'], ['day', 'Day by day'], ['week', 'Week by week'], ['health', 'Health']];
+  var STAT_VIEWS = [['over', 'Overview'], ['trend', 'Trends'], ['ms', 'Milestones'], ['health', 'Health']];
   function statLoad() {
     var v = load('nursery.sx') || {};
-    return { v: ['over', 'ms', 'day', 'week', 'health'].indexOf(v.v) >= 0 ? v.v : 'over', p: [7, 14, 30].indexOf(v.p) >= 0 ? v.p : 7, m: typeof v.m === 'string' ? v.m : 'sleep' };
+    var vv = v.v === 'day' || v.v === 'week' ? 'trend' : v.v;   // Day by day and Week by week were folded into Trends (v41)
+    return { v: ['over', 'trend', 'ms', 'health'].indexOf(vv) >= 0 ? vv : 'over', p: v.p === 30 ? 30 : 7, t: v.t === 'week' || v.v === 'week' ? 'week' : 'day',
+      m: typeof v.m === 'string' ? v.m : 'sleep' };   // a number Trends no longer shows falls back to Sleep in statMetric
   }
   function msLoad() { var v = load('nursery.ms') || {}; return { area: ['move', 'think', 'talk', 'social'].indexOf(v.area) >= 0 ? v.area : '', span: v.span === 'all' ? 'all' : 'now' }; }
   function statMean(a) { return a.reduce(function (s, v) { return s + v; }, 0) / a.length; }
@@ -6244,21 +6233,23 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   // The numbers, one row each: get is the value for a day (in the unit the usual range uses), ok says the day counts
   // for it (a day with nothing logged is left out, not counted as zero), lab is the short label on a bar.
   var STAT_M = [
-    { k: 'sleep', g: 'Sleep', name: 'Sleep', long: 'Sleep a day', get: function (d) { return d.sleep / HOUR; }, ok: function (d) { return d.sleep > 0; }, fmt: sxH, lab: sxN, ref: function (r) { return r.sleep; }, unit: 'h' },
+    { core: true, k: 'sleep', g: 'Sleep', name: 'Sleep', long: 'Sleep a day', get: function (d) { return d.sleep / HOUR; }, ok: function (d) { return d.sleep > 0; }, fmt: sxH, lab: sxN, ref: function (r) { return r.sleep; }, unit: 'h' },
     { k: 'night', g: 'Sleep', name: 'Night', long: 'Night sleep', get: function (d) { return d.night / HOUR; }, ok: function (d) { return d.sleep > 0; }, fmt: sxH, lab: sxN, unit: 'h' },
     { k: 'daysl', g: 'Sleep', name: 'Day sleep', long: 'Day sleep', get: function (d) { return d.day / HOUR; }, ok: function (d) { return d.sleep > 0; }, fmt: sxH, lab: sxN, unit: 'h' },
-    { rnd: true, k: 'naps', g: 'Sleep', name: 'Naps', long: 'Naps a day', get: function (d) { return d.naps; }, ok: function (d) { return d.sleep > 0; }, fmt: sxN, lab: sxN, ref: function (r) { return r.naps; }, unit: '' },
-    { k: 'longest', g: 'Sleep', name: 'Longest', long: 'Longest sleep', get: function (d) { return d.longest / HOUR; }, ok: function (d) { return d.longest > 0; }, fmt: sxH, lab: sxN, ref: function (r) { return r.longest; }, unit: 'h' },
-    { k: 'awake', g: 'Sleep', name: 'Awake', long: 'Awake between sleeps', get: function (d) { return d.awake / MIN; }, ok: function (d) { return d.awake !== null; }, fmt: sxM, lab: function (v) { return String(Math.round(v)); }, ref: function (r) { return r.awake; }, unit: 'min' },
-    { rnd: true, k: 'feeds', g: 'Feeding', name: 'Feeds', long: 'Feeds a day', get: function (d) { return d.feeds; }, ok: function (d) { return d.feeds > 0; }, fmt: sxN, lab: sxN, ref: function (r) { return r.feeds; }, unit: '' },
+    { core: true, rnd: true, k: 'naps', g: 'Sleep', name: 'Naps', long: 'Naps a day', get: function (d) { return d.naps; }, ok: function (d) { return d.sleep > 0; }, fmt: sxN, lab: sxN, ref: function (r) { return r.naps; }, unit: '' },
+    { core: true, k: 'longest', g: 'Sleep', name: 'Longest', long: 'Longest sleep', get: function (d) { return d.longest / HOUR; }, ok: function (d) { return d.longest > 0; }, fmt: sxH, lab: sxN, ref: function (r) { return r.longest; }, unit: 'h' },
+    { core: true, k: 'awake', g: 'Sleep', name: 'Awake', long: 'Awake between sleeps', get: function (d) { return d.awake / MIN; }, ok: function (d) { return d.awake !== null; }, fmt: sxM, lab: function (v) { return String(Math.round(v)); }, ref: function (r) { return r.awake; }, unit: 'min' },
+    { core: true, rnd: true, k: 'feeds', g: 'Feeding', name: 'Feeds', long: 'Feeds a day', get: function (d) { return d.feeds; }, ok: function (d) { return d.feeds > 0; }, fmt: sxN, lab: sxN, ref: function (r) { return r.feeds; }, unit: '' },
     { k: 'fgap', g: 'Feeding', name: 'Feed gap', long: 'Time between feeds', get: function (d) { return d.fgap / MIN; }, ok: function (d) { return d.fgap !== null; }, fmt: sxM, lab: function (v) { return String(Math.round(v)); }, unit: 'min' },
-    { k: 'ml', g: 'Feeding', name: 'Bottle mL', long: 'Bottle milk a day', get: function (d) { return d.ml; }, ok: function (d) { return d.ml > 0; }, fmt: sxMl, lab: function (v) { return String(Math.round(v)); }, unit: 'mL' },
+    { core: true, k: 'ml', g: 'Feeding', name: 'Bottle mL', long: 'Bottle milk a day', get: function (d) { return d.ml; }, ok: function (d) { return d.ml > 0; }, fmt: sxMl, lab: function (v) { return String(Math.round(v)); }, unit: 'mL' },
     { k: 'mlper', g: 'Feeding', name: 'Per bottle', long: 'Milk per bottle', get: function (d) { return d.mlPer; }, ok: function (d) { return d.mlPer !== null; }, fmt: sxMl, lab: function (v) { return String(Math.round(v)); }, ref: function (r) { return r.ml; }, unit: 'mL' },
-    { rnd: true, k: 'wet', g: 'Nappies', name: 'Wet', long: 'Wet nappies a day', get: function (d) { return d.wet; }, ok: function (d) { return d.wet + d.dirty > 0; }, fmt: sxN, lab: sxN, ref: function () { return [bWetTarget(), null]; }, unit: '' },
+    { core: true, rnd: true, k: 'wet', g: 'Nappies', name: 'Wet', long: 'Wet nappies a day', get: function (d) { return d.wet; }, ok: function (d) { return d.wet + d.dirty > 0; }, fmt: sxN, lab: sxN, ref: function () { return [bWetTarget(), null]; }, unit: '' },
     { k: 'dirty', g: 'Nappies', name: 'Dirty', long: 'Dirty nappies a day', get: function (d) { return d.dirty; }, ok: function (d) { return d.wet + d.dirty > 0; }, fmt: sxN, lab: sxN, unit: '' },
     { k: 'fuss', g: 'Mood', name: 'Fussy', long: 'Fussy or crying moods a day', get: function (d) { return d.fuss; }, ok: function (d) { return d.any; }, fmt: sxN, lab: sxN, unit: '' }
   ];
-  function statMetric(k) { var i; for (i = 0; i < STAT_M.length; i++) if (STAT_M[i].k === k) return STAT_M[i]; return STAT_M[0]; }
+  // The few numbers Stats shows (the rest stay in STAT_M for the day's own maths).
+  function statCore() { return STAT_M.filter(function (m) { return m.core; }); }
+  function statMetric(k) { var c = statCore(), i; for (i = 0; i < c.length; i++) if (c[i].k === k) return c[i]; return c[0]; }
 
   // One day's numbers. Past days are kept until something is logged or the bedtime changes; today is always fresh.
   var statMemo = { key: '', days: {}, sleeps: null };
@@ -6338,35 +6329,14 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     }
     return h + '</li>';
   }
-  function statGrowth(a) {
-    var sex = settings.pip.sex, h = '', k;
-    if (sex !== 'girl' && sex !== 'boy') return '<div class="b-sh"><h2>Growth</h2><span>WHO growth standards</span></div><p class="b-soft">Pick girl or boy in Health to see where the measurements sit on the WHO charts.</p>';
-    ['w', 'l', 'h'].forEach(function (m) {
-      var pts = growthPoints(m).filter(function (p) { return p.d !== null && p.d >= 0; }), last = pts[pts.length - 1], lms = last ? lmsAt(m, sex, last.d) : null;
-      if (!last || !lms) return;
-      var z = zScore(last.v, lms), pc = Math.max(1, Math.min(99, normCdf(z) * 100));
-      h += '<li class="b-cc"><div class="b-cch"><span>' + bEsc(MEAS[m].name) + ' on ' + bEsc(bShortDate(last.e.start)) + '</span><b>' + last.v.toFixed(MEAS[m].dp) + ' ' + MEAS[m].unit + '</b></div>' +
-        statTrack(pc, [3, 97], 100) + '<p class="b-ccv in"><b>' + bEsc(pctWords(z)) + '</b> The shaded part is the 3rd to 97th percentile.</p></li>';
-    });
-    return '<div class="b-sh"><h2>Growth</h2><span>' + (a.byDue && a.early > 0 ? 'by corrected age' : 'WHO growth standards') + '</span></div>' +
-      (h ? '<ul class="b-cl2">' + h + '</ul>' : '<p class="b-soft">No measurements logged yet. Add one from Health.</p>') +
-      '<div class="b-stack"><button class="b-btn g" data-b="sx-v" data-v="health">See the growth charts</button></div>';
-  }
-
-  // ---- the three views
+  // ---- Overview and Trends
   function statOver(a) {
-    var n = Baby.sx.p, t = bDay0(Date.now()), days = [], i, ref = statRef(a.days), groups = {}, order = [], logged;
+    var n = Baby.sx.p, t = bDay0(Date.now()), days = [], i, ref = statRef(a.days), cards;
     for (i = n; i >= 1; i--) days.push(statDay(addDays(t, -i)));
-    logged = days.filter(function (d) { return d.any; }).length;
-    var h = '<div class="b-chips tight">' + [7, 14, 30].map(function (p) { return '<button class="b-chip" data-b="sx-p" data-v="' + p + '" aria-pressed="' + (n === p) + '">Last ' + p + ' days</button>'; }).join('') + '</div>';
-    if (!logged) return h + '<div class="b-none">Nothing logged in the last ' + n + ' days yet.</div>';
-    h += '<p class="b-soft">Daily averages over ' + logged + (logged === 1 ? ' day' : ' days') + ' with something logged. Today isn’t counted, because it isn’t over.</p>';
-    STAT_M.forEach(function (m) { if (!groups[m.g]) { groups[m.g] = []; order.push(m.g); } groups[m.g].push(m); });
-    order.forEach(function (g) {
-      h += '<div class="b-sh"><h2>' + bEsc(g) + '</h2>' + (g === 'Sleep' ? '<span>Night is bedtime to 8 am</span>' : g === 'Feeding' ? '<span>Breast feeds aren’t measured in mL</span>' : '') + '</div><ul class="b-cl2">' +
-        groups[g].map(function (m) { return statCard(m, statAvg(m, days), ref); }).join('') + '</ul>';
-    });
-    return h + statGrowth(a);
+    var h = '<div class="b-chips tight">' + [7, 30].map(function (p) { return '<button class="b-chip" data-b="sx-p" data-v="' + p + '" aria-pressed="' + (n === p) + '">Last ' + p + ' days</button>'; }).join('') + '</div>';
+    cards = statCore().map(function (m) { var av = statAvg(m, days); return av ? statCard(m, av, ref) : ''; }).join('');
+    if (!cards) return h + '<div class="b-none">Nothing logged in the last ' + n + ' days yet.</div>';
+    return h + '<ul class="b-cl2">' + cards + '</ul><p class="b-cap">Daily averages, not counting today.</p>';
   }
   // The value of every metric for one bar: a day's own number, or a week's average. null when it wasn't logged.
   function statPoint(kind, p, m) {
@@ -6386,19 +6356,10 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     }).join('') + '</div>';
     return h + '<div class="b-key"><span><i class="bd"></i>Usual range for ' + bEsc(say('{her}')) + ' age</span>' + (kind === 'week' ? '<span>Each bar is a day’s average over that week</span>' : '') + '</div>';
   }
-  function statTable(rows, kind) {
-    var h = '<div class="b-tw"><table class="b-tbl"><thead><tr><th>' + (kind === 'day' ? 'Day' : 'Week') + '</th>' + STAT_M.map(function (m) { return '<th>' + bEsc(m.name) + '</th>'; }).join('') + '</tr></thead><tbody>';
-    rows.forEach(function (r) {
-      h += '<tr><th>' + bEsc(r.name) + (r.part ? '<small>so far</small>' : '') + '</th>' + STAT_M.map(function (m) {
-        var v = statPoint(kind, r.src, m), rg = r.ref && m.ref ? m.ref(r.ref) : null, vd = rg && v !== null && !r.part ? statVerdict(v, rg, m.rnd) : '';
-        return '<td' + (vd && vd !== 'in' ? ' class="off"' : '') + '>' + (v === null ? '–' : bEsc(m.unit === 'min' ? String(Math.round(v)) + 'm' : m.fmt(v).replace(' h', '').replace(' mL', ''))) + '</td>';
-      }).join('') + '</tr>';
-    });
-    return h + '</tbody></table></div><p class="b-cap">Hours for sleep, minutes for awake and feed gap, mL for bottles. Shaded numbers are outside the usual range for that age, which is common and usually fine.</p>';
-  }
   function statSeries(a, kind) {
     var m = statMetric(Baby.sx.m), t = bDay0(Date.now()), h = '', pts = [], rows = [], i;
-    h += '<div class="b-chips scroll">' + STAT_M.map(function (x) { return '<button class="b-chip" data-b="sx-m" data-v="' + x.k + '" aria-pressed="' + (x.k === m.k) + '">' + bEsc(x.name) + '</button>'; }).join('') + '</div>';
+    h += '<div class="b-chips tight">' + [['day', 'Last 14 days'], ['week', 'Last 12 weeks']].map(function (x) { return '<button class="b-chip" data-b="sx-t" data-v="' + x[0] + '" aria-pressed="' + (kind === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>';
+    h += '<div class="b-chips scroll">' + statCore().map(function (x) { return '<button class="b-chip" data-b="sx-m" data-v="' + x.k + '" aria-pressed="' + (x.k === m.k) + '">' + bEsc(x.name) + '</button>'; }).join('') + '</div>';
     if (kind === 'day') {
       for (i = 13; i >= 0; i--) {
         var ts = addDays(t, -i), d = statDay(ts), ref = statRef(growAt(ts + 12 * HOUR));
@@ -6415,8 +6376,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     }
     rows.reverse();
     if (!pts.some(function (p) { return p.v !== null; })) return h + '<div class="b-none">Nothing logged for this in ' + (kind === 'day' ? 'the last 14 days' : 'the last 12 weeks') + '.</div>';
-    h += '<div class="b-chart"><h2>' + bEsc(m.long) + '</h2>' + statChart(m, pts, kind) + statPick(m, pts, kind) + '</div>';
-    return h + '<div class="b-sh"><h2>All the numbers</h2><span>' + (kind === 'day' ? 'Last 14 days' : 'Last 12 weeks, daily averages') + '</span></div>' + statTable(rows, kind);
+    return h + '<div class="b-chart"><h2>' + bEsc(m.long) + '</h2>' + statChart(m, pts, kind) + statPick(m, pts, kind) + '</div>';
   }
   // The bar tapped: what is behind it.
   function statPick(m, pts, kind) {
@@ -6434,17 +6394,15 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     if (!G) return '<div class="b-wide"><div class="b-none">The guide didn’t load. Check the connection and reload.</div></div>';
     if (!a.from) return '<div class="b-wide">' + bSetupHtml() + '</div>';
     var early = a.due && a.early > 0;
-    h = '<div class="b-wide' + (sx.v === 'day' || sx.v === 'week' ? ' x' : '') + '">' +
+    h = '<div class="b-wide">' +
       '<div class="b-basis"><span class="b-soft">Compare by</span><div class="b-chips">' +
       '<button class="b-chip" data-b="growage" data-v="corrected" aria-pressed="' + a.byDue + '"' + (a.due ? '' : ' disabled') + '>Corrected age</button>' +
       '<button class="b-chip" data-b="growage" data-v="actual" aria-pressed="' + !a.byDue + '">Actual age</button>' + (a.due ? '' : '<button class="b-chip" data-b="dates">Add due date</button>') + '</div></div>' +
-      '<p class="b-soft">' + bEsc(a.days < 0 ? 'The comparisons start on the ' + (a.byDue ? 'due date' : 'birthday') + '.' : 'Compared with babies about ' + ageText(a.days, a.from, true) + (a.byDue && early ? ' (corrected age)' : '') + '.') +
-      (a.due ? '' : ' Add the due date to compare by corrected age.') + (a.due && !early ? ' ' + bEsc(say('{She} was born on or after the due date, so corrected and actual age are the same.')) : '') + '</p>' +
+      '<p class="b-soft">' + bEsc(a.days < 0 ? 'The comparisons start on the ' + (a.byDue ? 'due date' : 'birthday') + '.' : 'Against babies about ' + ageText(a.days, a.from, true) + (a.byDue && early ? ' (corrected)' : '') + '.') + '</p>' +
       '<div class="b-chips tight">' + STAT_VIEWS.map(function (v) { return '<button class="b-chip" data-b="sx-v" data-v="' + v[0] + '" aria-pressed="' + (sx.v === v[0]) + '">' + v[1] + '</button>'; }).join('') + '</div>';
-    h += sx.v === 'day' ? statSeries(a, 'day') : sx.v === 'week' ? statSeries(a, 'week') : sx.v === 'health' ? bHealthHtml() : sx.v === 'ms' ? msHtml(a) : statOver(a);
+    h += sx.v === 'trend' ? statSeries(a, sx.t) : sx.v === 'health' ? bHealthHtml() : sx.v === 'ms' ? msHtml(a) : statOver(a);
     if (sx.v === 'health' || sx.v === 'ms') return h + '</div>';
-    return h + '<p class="b-note">A rough guide from published ranges for babies the same age. Babies vary a lot, and being outside a range is common. If you’re worried, check with your child and family health nurse.</p>' +
-      '<div class="b-stack"><button class="b-btn g" data-b="guide" data-v="compare">How the comparisons work</button></div></div>';
+    return h + '<p class="b-note">A rough guide from published ranges. Babies vary a lot, and being outside a range is common. <button class="zp-lnk" data-b="guide" data-v="compare">How it works</button></p></div>';
   }
 
   // ---------- milestones: the Milestones view in Stats ----------
@@ -7700,8 +7658,8 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       case 'grow': Baby.grow = v; Baby.html = ''; Baby.paint(); break;
       case 'growage': save('nursery.growAge', v); Baby.html = ''; Baby.paint(); break;
       case 'hist': Baby.hist = v; Baby.html = ''; Baby.paint(); break;
-      case 'sx-v': case 'sx-p': case 'sx-m':
-        if (a === 'sx-v') Baby.sx.v = v; else if (a === 'sx-p') Baby.sx.p = +v; else Baby.sx.m = v;
+      case 'sx-v': case 'sx-p': case 'sx-m': case 'sx-t':
+        if (a === 'sx-v') Baby.sx.v = v; else if (a === 'sx-p') Baby.sx.p = +v; else if (a === 'sx-t') Baby.sx.t = v; else Baby.sx.m = v;
         Baby.pick.sx = ''; save('nursery.sx', Baby.sx); Baby.html = ''; Baby.paint(); break;
       case 'pick': {   // a bar, line or dot on a chart: show it, or hide it if it is already showing
         var cut = v.indexOf(':'), pk = v.slice(0, cut), pv = v.slice(cut + 1);

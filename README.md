@@ -60,7 +60,7 @@ The plan's choices are one shared setting (`pip.zplan`). Sleep entries can carry
 - **Counting from** the due date or the birthday: tap to switch, any time. The due date is how leaps are usually counted and suits a baby born early (corrected age). It also sets the week by week guide, the awake times and the growth charts. Vaccinations always go by the birthday.
 - **The leap calendar**: a timeline and the 11 leaps with their dates (the ten leaps and the clingy phase around 6 to 8 months, as Sprouty counts them). Tap one for the details.
 - **This week** and **coming up**: what is happening in the body and brain, moving, talking and people, and something to try. Week by week to a year, then month by month to three.
-- **Firsts**: the ones coming up around now as one-tap chips, and **Save a first** for anything else, with a date, a few words and a photo if you like. Each one makes a **keepsake card** (with the photo, the date and the age) to save or share. Photos for firsts are kept apart from the family slideshow.
+- **Firsts** are no longer a section on the Leaps tab (taken off in v41, since Milestones covers them). A first can still be saved from the Log (First) or from a milestone, and each one still makes a **keepsake card** (with the photo, the date and the age) to save or share from History. Photos for firsts are kept apart from the family slideshow.
 - **Play today**, and more ideas for the age.
 
 The dates are a rough guide: every baby is different, and the research on exactly when fussy phases happen is mixed. The **About leaps** read says so too.
@@ -76,7 +76,7 @@ There is no separate Health tab: it is the **Health** view at the top of the Sta
 
 ### Milestones (a view inside Stats)
 
-Development tracking along the lines of the paid part of Kinedu, with our own list. **Milestones** is the second view in the Stats tab, so the **Corrected age / Actual age** tick at the top of Stats switches every comparison on it.
+Development tracking along the lines of the paid part of Kinedu, with our own list. **Milestones** is the third view in the Stats tab (after Overview and Trends), so the **Corrected age / Actual age** tick at the top of Stats switches every comparison on it.
 
 - **Skills age**: at the top, beside her corrected and actual age. It is worked out from the answered milestones only (unanswered ones don't count either way). Each milestone has an S-shaped curve for how many babies do it at each age (1 in 10 at its start, half when it is often seen, 3 in 4 by when most do it), and skills age is the age that best fits all the answers together (Yes = 1, Starting = a half, Not yet = 0; maximum likelihood, `msSkillsFit`). It also shows the range the answers can't tell apart. With only Yes answers there is no ceiling, so it says "at least".
 - **Check in**: asks about the milestones around her age one at a time: Yes (does it most of the time), Starting, Not yet or Skip, with Back to change the last one. It covers up to 4 weeks past the older of her two ages, and asks again about Starting and Not yet ones after 2 weeks. **Answer all ages** (and **Keep going with older ones** at the end of a check-in) goes on through every milestone not answered yet, up to 2 years.
@@ -91,7 +91,7 @@ The 104 milestones are `MILESTONES` and `MS_AREAS` in `guide.js`, written for th
 
 ### Stats
 
-Every number in one place, set against what is usual for babies the same age. A **Corrected age / Actual age** tick at the top (the same one as the growth charts in Health) decides which age the comparisons use. **Overview** gives daily averages over the last 7, 14 or 30 days for sleep (total, night, day, naps, longest stretch, awake time between sleeps), feeding (feeds a day, time between feeds, bottle mL a day and per bottle), nappies and fussy moods, each with the usual range for that age and a marker for where she sits, plus where the latest weight, length and head sit on the WHO charts. **Day by day** (14 days) and **Week by week** (12 weeks) show any one number as bars over the shaded usual range, tap a bar to see it, with a table of everything underneath. Averages leave out today and days with nothing logged. The ranges are published guidance (`STATS` and `WAKE` in `guide.js`, sources in the "How the Stats comparisons work" read), not data from other babies, and being outside one is never called a problem.
+Kept short on purpose (simplified in v41). A **Corrected age / Actual age** tick at the top (the same one as the growth charts in Health) decides which age the comparisons use, then four views: **Overview**, **Trends**, **Milestones** and **Health**. **Overview** shows daily averages over the last 7 or 30 days for the numbers that matter most: sleep a day, naps, longest sleep, awake time between sleeps, feeds a day, bottle mL a day and wet nappies, each with the usual range for that age and a marker for where she sits (a number with nothing logged is left out). **Trends** shows any one of those numbers as bars over the shaded usual range, for the last 14 days or the last 12 weeks; tap a bar to see it. Averages leave out today and days with nothing logged. The ranges are published guidance (`STATS` and `WAKE` in `guide.js`, sources in the "How the Stats comparisons work" read), not data from other babies, and being outside one is never called a problem.
 
 ### History
 
