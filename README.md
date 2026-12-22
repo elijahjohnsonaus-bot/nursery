@@ -42,7 +42,7 @@ What the sleep side works out, in one place: the sleep strip (awake time against
 
 ### Sleep plan (a view inside Sleep)
 
-The Sleep tab has two views: **Sleep** (above) and **Sleep plan**, the 3-step plan from the sleep course in the Johnson's Hub app (Children, Resources, Sleep course), for 4 to 12 months. The tips are short notes in our own words; each section's **Read more** opens its lesson in the hub (which needs the hub's own sign-in). The plan stays hidden until 4 months (corrected age, or actual age if you pick that), with **Look at it now** to see it early on this phone. It works off the sleeps and feeds already logged.
+The Sleep tab has two views: **Sleep** (above) and **Sleep plan**, the 3-step plan from the sleep course in the Johnson's Hub app (Children, Resources, Sleep course), for 4 to 12 months. The tips are short notes in our own words; each section's **Read more** opens its lesson in the hub (which needs the hub's own sign-in). It is always open. Before 4 months (corrected age, or actual age if you pick that) a note at the top says the settling steps are for 4 months on, and gives the date. It works off the sleeps and feeds already logged.
 
 - **1. Sleep need**: the average sleep in 24 hours over the last 7 days, plus a tap for mostly happy (that is the need) or cranky a lot (up to an hour more).
 - **2. Daily rhythm**: wake time, bedtime, naps and nap length make a day plan, with the longest awake time before bed and time left for night feeds, set against the need. Saving also sets the bedtime the rest of the app uses. A week's trial is counted.

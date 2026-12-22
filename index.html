@@ -5678,7 +5678,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     return { days: from ? daysFrom(from, ms) : null, from: from, byDue: byDue, due: a.due, early: a.due && a.dob && a.early > 0 };
   }
   function zpOpensAt() { var g = zpAge(); return g.from ? addMonths(g.from, 4) : null; }
-  function zpShown() { var at = zpOpensAt(); return !!at && (Date.now() >= at || !!load('nursery.zpeek')); }
+  function zpShown() { return !!zpOpensAt(); }
   function zpMethod() { var z = zpCfg(); return zpShown() && ZP_M[z.method] ? z.method : ''; }
   function zpDayN(ymd) { return okYmd(ymd) ? daysFrom(ymd) + 1 : 0; }
   function zpDefNaps(days) { return days < 200 ? 3 : days < 450 ? 2 : 1; }
@@ -5782,12 +5782,9 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     var g = zpAge(), at = zpOpensAt(), now = Date.now();
     var h = '<div class="b-wide">' + zpViews();
     if (!at) return h + bSetupHtml() + '</div>';
-    if (now < at && !load('nursery.zpeek')) {
-      return h + '<div class="b-card zp-card"><b>The sleep plan starts at 4 months</b><span class="b-soft">' +
-        zpSay('{Her} plan opens on ' + bDate(at) + (g.byDue && g.early ? ' (4 months corrected)' : '') + '. Until then, keep logging sleeps and feeds: step 1 uses the last week of them.') + '</span></div>' +
-        zpAgeChips(g) + '<div class="b-stack"><button class="b-btn" data-b="zp-peek">Look at it now</button></div>' + zpRoutinesHtml(g.days) + '</div>';
-    }
-    if (now < at) h += '<p class="b-note zp-top">' + zpSay('A look ahead: the plan is for 4 months on, which is ' + bDate(at) + '.') + ' <button class="zp-lnk" data-b="zp-unpeek">Hide it again</button></p>';
+    // Always open. Before 4 months it says the settling steps are for later, so it can be read and set up ahead.
+    if (now < at) h += '<div class="b-card zp-card zp-cheer"><b>' + bEsc('Settling steps start at 4 months: ' + bDate(at)) + '</b><span class="b-soft">' +
+      zpSay('Have a look and set things up ahead. The settling approaches are for babies 4 months' + (g.byDue && g.early ? ' corrected' : '') + ' and older, so hold off on them until then. Keep logging sleeps and feeds: step 1 uses the last week of them.') + '</span></div>';
     var z = zpCfg(), days = Math.max(122, g.days || 0), p = sleepPlan(now);
     var night = !!(p && p.night);
     var settling = pipLive('sleep');
@@ -6116,8 +6113,6 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     switch (a) {
       case 'zp-view': Baby.zv = v; save('nursery.zv', v); Baby.html = ''; bEl.body.scrollTop = 0; Baby.paint(); bFade(); break;
       case 'zp-open': Baby.tab = 'sleep'; Baby.zv = 'plan'; save('nursery.zv', 'plan'); Baby.html = ''; if (Baby.sheet) bCloseSheet(); Baby.paint(); bFade(); break;
-      case 'zp-peek': save('nursery.zpeek', true); Baby.html = ''; Baby.paint(); break;
-      case 'zp-unpeek': try { localStorage.removeItem('nursery.zpeek'); } catch (e) { /* ignore */ } Baby.html = ''; Baby.paint(); break;
       case 'zp-by': if (v === 'corrected' && !zpAge().due) break; zpSet(function (x) { x.by = v; }); break;
       case 'zp-mood': zpSet(function (x) { x.mood = x.mood === v ? '' : v; }); break;
       case 'zp-rhythm': zpRhythmSheet(); break;
