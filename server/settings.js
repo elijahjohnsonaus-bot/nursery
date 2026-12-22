@@ -59,6 +59,9 @@ export const RULES = {
   'pip.wean': (v) => !!v && typeof v === 'object' && !Array.isArray(v) && typeof v.on === 'boolean' && JSON.stringify(v).length < 4000,
   // The sleep plan in the Sleep tab: its choices (rhythm, settling approach, phrase, swaddle and night feed steps).
   'pip.zplan': (v) => !!v && typeof v === 'object' && !Array.isArray(v) && typeof v.on === 'boolean' && JSON.stringify(v).length < 4000,
+  // The milestones in Stats: { id: 'y20261222' }, Yes (y), Starting (s) or Not yet (n) and the day it was answered.
+  'pip.ms': (v) => !!v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length <= 200 &&
+    Object.entries(v).every(([k, x]) => /^[a-z]-[a-z0-9]{1,14}$/.test(k) && typeof x === 'string' && /^[ysn](\d{8})?$/.test(x)),
 };
 
 const blobKey = (k) => 'k/' + k;

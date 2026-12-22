@@ -74,6 +74,20 @@ There is no separate Health tab: it is the **Health** view at the top of the Sta
 - **Temperature**: log one and it says what it means, including that a baby under 3 months with 38°C or more needs a doctor straight away.
 - **Medicine**, the **crying checklist**, **short reads** (leaps, sleep and awake times, safe sleep, is she getting enough, crying and settling, fever, tummy time, growth charts, vaccinations, starting solids, teething, looking after yourself) and **help** numbers to tap and call.
 
+### Milestones (a view inside Stats)
+
+Development tracking along the lines of the paid part of Kinedu, with our own list. **Milestones** is the second view in the Stats tab, so the **Corrected age / Actual age** tick at the top of Stats switches every comparison on it.
+
+- **Skills age**: at the top, the age at which a typical baby is doing as many milestones as she is, beside her corrected and actual age, and how many are done, starting, or still to answer around her age.
+- **Check in**: asks about the milestones around her age one at a time (up to 20 a go): Yes (does it most of the time), Starting, Not yet or Skip. It covers up to 4 weeks past the older of her two ages, and asks again about Starting and Not yet ones after 2 weeks.
+- **Areas**: Moving and hands, Thinking and exploring, Talking and understanding, People and feelings. Each shows her count on a bar shaded from what most babies her age do to what the earliest starters do, with a line for what is often seen, a label (On track, Ahead for her age, Worth practising, Check in to see, Starts soon) and a skills age for that area. Tap an area to open its list and chart.
+- **Coming up**: the next three milestones, with a way to help.
+- **Over time**: milestones done by age, like a growth chart, against the usual range for each age.
+- **Checklist**: by skill (17 of them), around now or birth to 2 years, with Yes, Starting and Not yet on each row. Tap a milestone for its window, the day it started (changeable), how to help, and **Save as a first too**. A first saved on the Leaps tab that matches a milestone (first smile, rolls, sits, first word and so on) counts as Yes from its day.
+- A gentle note shows when milestones that most babies are doing by now (plus 4 weeks) are marked Not yet, suggesting a mention to the child and family health nurse or GP.
+
+The 104 milestones are `MILESTONES` and `MS_AREAS` in `guide.js`, written for this app from the CDC's "Learn the Signs. Act Early." checklists, the Raising Children Network and the Sydney Children's Hospitals Network: each has the week some babies start, when it is often seen, and when most babies (about 3 in 4) are doing it. The answers are one shared setting (`pip.ms`, `{ id: 'y20261222' }`, y for Yes, s for Starting, n for Not yet, and the day), so every phone and the Echo see the same. The Milestones view and Ask both use them. The "How the milestones work" read explains it. It is a rough guide, not a test.
+
 ### Stats
 
 Every number in one place, set against what is usual for babies the same age. A **Corrected age / Actual age** tick at the top (the same one as the growth charts in Health) decides which age the comparisons use. **Overview** gives daily averages over the last 7, 14 or 30 days for sleep (total, night, day, naps, longest stretch, awake time between sleeps), feeding (feeds a day, time between feeds, bottle mL a day and per bottle), nappies and fussy moods, each with the usual range for that age and a marker for where she sits, plus where the latest weight, length and head sit on the WHO charts. **Day by day** (14 days) and **Week by week** (12 weeks) show any one number as bars over the shaded usual range, tap a bar to see it, with a table of everything underneath. Averages leave out today and days with nothing logged. The ranges are published guidance (`STATS` and `WAKE` in `guide.js`, sources in the "How the Stats comparisons work" read), not data from other babies, and being outside one is never called a problem.

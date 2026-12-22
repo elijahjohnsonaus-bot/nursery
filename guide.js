@@ -334,6 +334,20 @@ window.NURSERY_GUIDE = (function () {
         'Sleep changes around 4 months are normal: sleep is maturing, not going backwards.'
       ],
       src: [['Raising Children Network: sleep', 'https://raisingchildren.net.au/babies/sleep'], ['Tresillian: sleep and settling', 'https://www.tresillian.org.au/']] },
+    { id: 'milestones', title: 'How the milestones work', short: 'Where the list comes from, and how to read where {she} sits',
+      body: [
+        'The Milestones view in Stats is a checklist of things babies usually start doing in the first two years, in four areas: moving and hands, thinking and exploring, talking and understanding, and people and feelings. Each area is split into skills, like rolling and sitting or sounds and babble.',
+        'Each milestone has a window: the age some babies start, when it is often seen, and the age most babies (about 3 in 4) are doing it. The list and the windows are written for this app from the CDC\u2019s milestone checklists, the Raising Children Network and the Sydney Children\u2019s Hospitals Network. There is no database of other babies behind it, so it is a rough guide, not a score or a test.',
+        'Tick Yes when {she} does it most of the time, Starting when you have seen it once or twice, and Not yet when {she} doesn\u2019t yet. A check-in asks about the milestones around {her} age, one at a time, and asks again about Not yet ones after a couple of weeks. A first saved on the Leaps tab, like a first smile, counts as Yes on the day you saved it.',
+        'For each area you see how many milestones {she} is doing, against the usual range for {her} age: the shaded bar runs from what most babies that age do to what the earliest starters do. Skills age is the age at which a typical baby is doing as many as {she} is.',
+        'Corrected age counts from the due date, actual age from the birthday. For a baby born early, most health professionals go by corrected age until at least 2, because it lines {him} up with babies who have been growing as long. Switch between them at the top of Stats to see both.',
+        'Being outside the range is common. Babies often race ahead in one area and take their time in another, and many skip a stage, like crawling. If several milestones that most babies have by now are still Not yet, or {she} loses a skill {she} had, mention it to your child and family health nurse or GP, or at the next Blue Book check. healthdirect: 1800 022 222.'
+      ],
+      src: [['CDC: developmental milestones', 'https://www.cdc.gov/ncbddd/actearly/milestones/'],
+        ['Raising Children Network: baby development', 'https://raisingchildren.net.au/babies/development/understanding-development/baby-development'],
+        ['Sydney Children\u2019s Hospitals Network: milestones for babies', 'https://www.schn.health.nsw.gov.au/kids-health-hub/growth-and-development/babies/milestones'],
+        ['Raising Children Network: corrected age', 'https://raisingchildren.net.au/newborns/premature-babies-sick-babies/development/corrected-age']]
+    },
     { id: 'compare', title: 'How the Stats comparisons work', short: 'Where the \u201cusual for her age\u201d ranges come from',
       body: [
         'The Stats tab sets what you have logged against the range that is usual for babies of the same age. There is no database of other babies behind it. The ranges come from published guidance and studies, so they are a rough guide, not a score.',
@@ -526,10 +540,164 @@ window.NURSERY_GUIDE = (function () {
     { k: '4y', t: '4 years', name: '4 year vaccine', months: 48, items: ['Diphtheria, tetanus, whooping cough and polio'] }
   ];
 
+  // ---------- milestones (the Milestones view in Stats) ----------
+  // Written for this app in our own words from public guidance: the CDC's "Learn the Signs. Act Early." checklists
+  // (2022), the Raising Children Network and the Sydney Children's Hospitals Network. Four areas, each split into skills. Each milestone is
+  // [id, skill, what to look for, from, often, most by, first]: weeks of age when some babies start, when it is
+  // often seen, and when most babies (about 3 in 4, the CDC's line) are doing it. first links it to a first in FIRSTS,
+  // so a first saved there counts. These are ranges, not a test: babies vary a lot, and a baby born early usually
+  // lines up with corrected age until about 2.
+  var MS_AREAS = [
+    { k: 'move', name: 'Moving', long: 'Moving and hands', skills: [
+      ['head', 'Head and body', 'Tummy time on your chest or the floor, a little and often, so {she} can lift and turn {her} head.'],
+      ['roll', 'Rolling and sitting', 'Floor time on {her} back and tummy with a toy just out of reach to one side.'],
+      ['crawl', 'Crawling and standing', 'Lots of floor time, and a steady couch or low table to pull up on.'],
+      ['walk', 'Walking and running', 'Bare feet on the floor, a push toy, and room to wander outside.'],
+      ['hands', 'Hands and fingers', 'Rattles and soft toys to hold, then blocks, cups and finger food to pick up.']] },
+    { k: 'think', name: 'Thinking', long: 'Thinking and exploring', skills: [
+      ['look', 'Looking and noticing', 'Face to face time, bold pictures and slow moving toys for {her} eyes to follow.'],
+      ['explore', 'Exploring', 'Safe things of different shapes and textures to hold, mouth and drop.'],
+      ['solve', 'Working things out', 'Peekaboo, hiding a toy under a cloth, stacking cups and toys with buttons.'],
+      ['pretend', 'Play and pretend', 'Join in with everyday things: a spoon, a cup, a teddy who needs a feed.']] },
+    { k: 'talk', name: 'Talking', long: 'Talking and understanding', skills: [
+      ['sounds', 'Sounds and babble', 'Chat back when {she} makes a sound and leave a gap for {her} turn.'],
+      ['understand', 'Understanding', 'Name things as you use them, and read the same short books again and again.'],
+      ['gesture', 'Gestures', 'Wave, clap and point as you talk, and give {her} time to copy.'],
+      ['words', 'Words', 'Say back the words {she} tries, the right way, and add one more word.']] },
+    { k: 'social', name: 'People', long: 'People and feelings', skills: [
+      ['faces', 'Smiles and faces', 'Lots of time close to your face: smile, pull faces and wait for {her} reply.'],
+      ['comfort', 'Calming and comfort', 'Respond when {she} cries and hold {him} close. You can\u2019t spoil a baby.'],
+      ['together', 'Playing together', 'Simple games like peekaboo, pat-a-cake and passing a toy back and forth.'],
+      ['feelings', 'Feelings and independence', 'Name feelings out loud, and let {her} explore while you stay close.']] }
+  ];
+  var MILESTONES = [
+    // moving: head and body
+    ['m-lift', 'head', 'Lifts {her} head for a moment when lying on {her} tummy', 0, 2, 6],
+    ['m-limbs', 'head', 'Moves both arms and both legs', 0, 2, 9],
+    ['m-headup', 'head', 'Holds {her} head up while on {her} tummy', 4, 8, 13, 'head'],
+    ['m-steady', 'head', 'Holds {her} head steady without support when you hold {him}', 8, 13, 17],
+    ['m-elbows', 'head', 'Pushes up onto {her} forearms during tummy time', 8, 13, 17],
+    ['m-straight', 'head', 'Pushes up on straight arms when on {her} tummy', 17, 22, 26],
+    ['m-lean', 'head', 'Leans on {her} hands to hold {him}self up when sitting', 17, 22, 26],
+    // rolling and sitting
+    ['m-legs', 'roll', 'Takes some weight on {her} legs when held standing', 13, 20, 26],
+    ['m-rolltb', 'roll', 'Rolls from tummy to back', 13, 18, 26, 'rolltb'],
+    ['m-rollbt', 'roll', 'Rolls from back to tummy', 17, 24, 30, 'rollbt'],
+    ['m-sit', 'roll', 'Sits without support', 22, 28, 39, 'sit'],
+    ['m-getsit', 'roll', 'Gets into a sitting position by {her}self', 30, 36, 39],
+    // crawling and standing
+    ['m-crawl', 'crawl', 'Crawls, scoots or shuffles to get around (some babies skip this)', 26, 34, 48, 'crawl'],
+    ['m-pull', 'crawl', 'Pulls up to stand', 30, 38, 52, 'pull'],
+    ['m-cruise', 'crawl', 'Walks holding on to furniture', 34, 44, 52, 'cruise'],
+    ['m-stand', 'crawl', 'Stands alone for a few seconds', 40, 48, 60, 'stand'],
+    // walking and running
+    ['m-steps', 'walk', 'Takes a few steps on {her} own', 40, 52, 65, 'step'],
+    ['m-walk', 'walk', 'Walks without holding on to anything', 48, 56, 78, 'walk'],
+    ['m-climb', 'walk', 'Climbs on and off a couch or chair without help', 60, 70, 78],
+    ['m-run', 'walk', 'Runs', 70, 80, 104, 'run'],
+    ['m-kick', 'walk', 'Kicks a ball', 70, 84, 104, 'kick'],
+    ['m-stairs', 'walk', 'Walks up a few stairs, with or without help', 70, 84, 104],
+    // hands and fingers
+    ['m-open', 'hands', 'Opens {her} hands for a moment instead of keeping them in fists', 4, 8, 13],
+    ['m-mouth', 'hands', 'Brings {her} hands to {her} mouth', 4, 9, 17, 'hands'],
+    ['m-hold', 'hands', 'Holds a toy when you put it in {her} hand', 8, 13, 17],
+    ['m-swing', 'hands', 'Swings an arm at a toy', 8, 13, 17],
+    ['m-grab', 'hands', 'Reaches out and grabs a toy', 13, 18, 26, 'grab'],
+    ['m-pass', 'hands', 'Moves a toy from one hand to the other', 20, 26, 39],
+    ['m-rake', 'hands', 'Rakes food towards {her}self with {her} fingers', 26, 32, 39],
+    ['m-bang', 'hands', 'Bangs two things together', 30, 36, 39],
+    ['m-pincer', 'hands', 'Picks up small things between thumb and finger', 34, 42, 52, 'pincer'],
+    ['m-finger', 'hands', 'Feeds {her}self finger food', 30, 40, 52],
+    ['m-cup', 'hands', 'Drinks from an open cup, with some spills', 48, 60, 78, 'cup'],
+    ['m-scribble', 'hands', 'Scribbles with a crayon', 52, 62, 78, 'scribble'],
+    ['m-spoon', 'hands', 'Tries to feed {her}self with a spoon', 56, 68, 78, 'spoon'],
+    ['m-spoon2', 'hands', 'Eats with a spoon', 70, 84, 104],
+    // thinking: looking and noticing
+    ['t-face', 'look', 'Looks at your face', 0, 3, 9],
+    ['t-watch', 'look', 'Watches you as you move around', 3, 6, 9],
+    ['t-toy', 'look', 'Looks at a toy for a few seconds', 4, 7, 9],
+    ['t-follow', 'look', 'Follows a moving toy or face with {her} eyes from side to side', 6, 10, 17],
+    ['t-hands', 'look', 'Looks at {her} own hands with interest', 9, 13, 17],
+    // exploring
+    ['t-bottle', 'explore', 'Opens {her} mouth when hungry and {she} sees the breast or bottle', 9, 13, 17],
+    ['t-mouth', 'explore', 'Puts things in {her} mouth to explore them', 13, 20, 26],
+    ['t-want', 'explore', 'Reaches for a toy {she} wants', 17, 22, 26],
+    ['t-nomore', 'explore', 'Closes {her} lips to show {she} doesn\u2019t want more food', 20, 24, 30],
+    ['t-drop', 'explore', 'Looks for something when it drops out of sight', 26, 34, 39],
+    ['t-container', 'explore', 'Puts a thing in a container, like a block in a cup', 40, 48, 65],
+    ['t-copy', 'explore', 'Copies you doing jobs, like wiping or sweeping', 52, 62, 78],
+    // working things out
+    ['t-hide', 'solve', 'Finds a toy you hide under a cloth while {she} watches', 34, 42, 52],
+    ['t-use', 'solve', 'Uses things the right way, like a phone to the ear or a cup to drink', 44, 54, 65],
+    ['t-stack', 'solve', 'Stacks two small things, like blocks', 50, 58, 65],
+    ['t-twohands', 'solve', 'Holds something in one hand while using the other, like a lid and a jar', 70, 84, 104],
+    ['t-buttons', 'solve', 'Tries switches, knobs or buttons on a toy', 70, 84, 104],
+    // play and pretend
+    ['t-push', 'pretend', 'Plays with toys in a simple way, like pushing a toy car', 60, 70, 78],
+    ['t-two', 'pretend', 'Plays with more than one toy at once, like food on a toy plate', 70, 84, 104],
+    ['t-pretend', 'pretend', 'Pretends, like feeding a teddy or talking on a toy phone', 70, 84, 104],
+    // talking: sounds and babble
+    ['l-sounds', 'sounds', 'Makes sounds other than crying', 2, 6, 9],
+    ['l-coo', 'sounds', 'Coos, with soft sounds like ooh and aah', 4, 8, 17, 'coo'],
+    ['l-back', 'sounds', 'Makes sounds back when you talk to {him}', 9, 14, 17],
+    ['l-laugh', 'sounds', 'Laughs out loud', 10, 15, 22, 'laugh'],
+    ['l-turns', 'sounds', 'Takes turns making sounds with you', 17, 22, 26],
+    ['l-raspberry', 'sounds', 'Blows raspberries', 17, 22, 26, 'raspberry'],
+    ['l-squeal', 'sounds', 'Squeals', 17, 22, 26],
+    ['l-babble', 'sounds', 'Babbles strings like mamama and bababa', 26, 32, 39, 'babble'],
+    // understanding
+    ['l-voice', 'understand', 'Turns {her} head towards your voice', 6, 11, 17],
+    ['l-name', 'understand', 'Turns when you say {her} name', 22, 30, 39, 'name'],
+    ['l-no', 'understand', 'Stops for a moment when you say no', 30, 38, 52],
+    ['l-looks', 'understand', 'Looks at a familiar thing when you name it', 48, 58, 65],
+    ['l-gesture', 'understand', 'Follows a simple direction when you say it and show {him}, like give me the toy', 50, 60, 65],
+    ['l-direct', 'understand', 'Follows a one-step direction without you pointing, like give it to me', 60, 72, 78],
+    ['l-book', 'understand', 'Points to pictures in a book when you ask, like where\u2019s the dog', 70, 84, 104],
+    ['l-body', 'understand', 'Points to at least two body parts when you ask', 70, 84, 104],
+    // gestures
+    ['l-arms', 'gesture', 'Lifts {her} arms up to be picked up', 30, 36, 39],
+    ['l-clap', 'gesture', 'Claps', 34, 42, 52, 'clap'],
+    ['l-wave', 'gesture', 'Waves bye-bye', 34, 44, 52, 'wave'],
+    ['l-ask', 'gesture', 'Points to ask for something or to get help', 44, 54, 65, 'point'],
+    ['l-show', 'gesture', 'Points to show you something interesting', 52, 62, 78],
+    ['l-more', 'gesture', 'Uses more gestures than waving and pointing, like blowing a kiss or nodding yes', 70, 84, 104],
+    // words
+    ['l-mama', 'words', 'Calls a parent mama, dada or another special name', 40, 48, 52],
+    ['l-word', 'words', 'Says a word besides mama and dada', 44, 54, 65, 'word'],
+    ['l-three', 'words', 'Tries to say three or more words besides mama and dada', 56, 68, 78],
+    ['l-twowords', 'words', 'Puts two words together, like more milk', 70, 86, 104, 'twowords'],
+    // people: smiles and faces
+    ['s-happy', 'faces', 'Seems happy to see you when you come close', 3, 7, 9],
+    ['s-smile', 'faces', 'Smiles when you talk to {him} or smile at {him}', 4, 7, 9, 'smile'],
+    ['s-ownsmile', 'faces', 'Smiles on {her} own to get your attention', 9, 13, 17],
+    ['s-chuckle', 'faces', 'Chuckles when you try to make {him} laugh', 10, 14, 17],
+    ['s-attention', 'faces', 'Looks at you, moves or makes sounds to get or keep your attention', 9, 13, 17],
+    ['s-mirror', 'faces', 'Likes looking at {her}self in a mirror', 17, 22, 26],
+    // calming and comfort
+    ['s-calm', 'comfort', 'Calms down when you talk to {him} or pick {him} up', 0, 4, 9],
+    ['s-know', 'comfort', 'Knows familiar people', 17, 22, 26],
+    ['s-strangers', 'comfort', 'Is shy, clingy or unsure around people {she} doesn\u2019t know', 26, 34, 39],
+    ['s-leave', 'comfort', 'Notices when you leave: looks for you, reaches or cries', 30, 36, 39],
+    ['s-hug', 'comfort', 'Hugs a soft toy or other comfort toy', 50, 58, 65],
+    // playing together
+    ['s-peekaboo', 'together', 'Smiles or laughs when you play peekaboo', 30, 36, 39],
+    ['s-patacake', 'together', 'Plays games with you, like pat-a-cake', 40, 48, 52],
+    ['s-shows', 'together', 'Shows you a thing {she} likes', 52, 58, 65],
+    ['s-kids', 'together', 'Copies other children while playing', 52, 58, 65],
+    ['s-brings', 'together', 'Brings you a book or toy to share', 60, 70, 78],
+    // feelings and independence
+    ['s-faces', 'feelings', 'Shows different feelings on {her} face: happy, sad, cross, surprised', 26, 34, 39],
+    ['s-affection', 'feelings', 'Shows love with hugs, cuddles or kisses', 52, 60, 65],
+    ['s-claps', 'feelings', 'Claps when excited', 48, 58, 65],
+    ['s-checks', 'feelings', 'Moves away from you but looks back to check you\u2019re close', 60, 70, 78],
+    ['s-hurt', 'feelings', 'Notices when someone is hurt or upset, and stops or looks sad', 70, 84, 104],
+    ['s-react', 'feelings', 'Looks at your face to see how to react to something new', 70, 84, 104]
+  ];
+
   // ---------- WHO child growth standards ----------
   // L, M and S for weight (kg), length (cm, height from 25 months) and head circumference (cm), by week for 0 to 13
   // weeks and by month for 0 to 36 months, for girls and boys.
   var WHO = {"w":{"girl":{"wk":[[0.3809,3.2322,0.14171],[0.2671,3.3388,0.146],[0.2304,3.5693,0.14339],[0.2024,3.8352,0.1406],[0.1789,4.0987,0.13805],[0.1582,4.3476,0.13583],[0.1395,4.5793,0.13392],[0.1224,4.795,0.13228],[0.1065,4.9959,0.13087],[0.0918,5.1842,0.12966],[0.0779,5.3618,0.12861],[0.0648,5.5295,0.1277],[0.0525,5.6883,0.12691],[0.0407,5.8393,0.12622]],"mo":[[0.3809,3.2322,0.14171],[0.1714,4.1873,0.13724],[0.0962,5.1282,0.13],[0.0402,5.8458,0.12619],[-0.005,6.4237,0.12402],[-0.043,6.8985,0.12274],[-0.0756,7.297,0.12204],[-0.1039,7.6422,0.12178],[-0.1288,7.9487,0.12181],[-0.1507,8.2254,0.12199],[-0.17,8.48,0.12223],[-0.1872,8.7192,0.12247],[-0.2024,8.9481,0.12268],[-0.2158,9.1699,0.12283],[-0.2278,9.387,0.12294],[-0.2384,9.6008,0.12299],[-0.2478,9.8124,0.12303],[-0.2562,10.0226,0.12306],[-0.2637,10.2315,0.12309],[-0.2703,10.4393,0.12315],[-0.2762,10.6464,0.12323],[-0.2815,10.8534,0.12335],[-0.2862,11.0608,0.1235],[-0.2903,11.2688,0.12369],[-0.2941,11.4775,0.1239],[-0.2975,11.6864,0.12414],[-0.3005,11.8947,0.12441],[-0.3032,12.1015,0.12472],[-0.3057,12.3059,0.12506],[-0.308,12.5073,0.12545],[-0.3101,12.7055,0.12587],[-0.312,12.9006,0.12633],[-0.3138,13.093,0.12683],[-0.3155,13.2837,0.12737],[-0.3171,13.4731,0.12794],[-0.3186,13.6618,0.12855],[-0.3201,13.8503,0.12919]]},"boy":{"wk":[[0.3487,3.3464,0.14602],[0.2776,3.4879,0.14483],[0.2581,3.7529,0.14142],[0.2442,4.0603,0.13807],[0.2331,4.3671,0.13497],[0.2237,4.659,0.13215],[0.2155,4.9303,0.1296],[0.2081,5.1817,0.12729],[0.2014,5.4149,0.1252],[0.1952,5.6319,0.1233],[0.1894,5.8346,0.12157],[0.184,6.0242,0.12001],[0.1789,6.2019,0.1186],[0.174,6.369,0.11732]],"mo":[[0.3487,3.3464,0.14602],[0.2297,4.4709,0.13395],[0.197,5.5675,0.12385],[0.1738,6.3762,0.11727],[0.1553,7.0023,0.11316],[0.1395,7.5105,0.1108],[0.1257,7.934,0.10958],[0.1134,8.297,0.10902],[0.1021,8.6151,0.10882],[0.0917,8.9014,0.10881],[0.082,9.1649,0.10891],[0.073,9.4122,0.10906],[0.0644,9.6479,0.10925],[0.0563,9.8749,0.10949],[0.0487,10.0953,0.10976],[0.0413,10.3108,0.11007],[0.0343,10.5228,0.11041],[0.0275,10.7319,0.11079],[0.0211,10.9385,0.11119],[0.0148,11.143,0.11164],[0.0087,11.3462,0.11211],[0.0029,11.5486,0.11261],[-0.0028,11.7504,0.11314],[-0.0083,11.9514,0.11369],[-0.0137,12.1515,0.11426],[-0.0189,12.3502,0.11485],[-0.024,12.5466,0.11544],[-0.0289,12.7401,0.11604],[-0.0337,12.9303,0.11664],[-0.0385,13.1169,0.11723],[-0.0431,13.3,0.11781],[-0.0476,13.4798,0.11839],[-0.052,13.6567,0.11896],[-0.0564,13.8309,0.11953],[-0.0606,14.0031,0.12008],[-0.0648,14.1736,0.12062],[-0.0689,14.3429,0.12116]]}},"l":{"girl":{"wk":[[1.0,49.1477,0.0379],[1.0,50.3298,0.03742],[1.0,51.512,0.03694],[1.0,52.4695,0.03669],[1.0,53.3809,0.03647],[1.0,54.2454,0.03627],[1.0,55.0642,0.03609],[1.0,55.8406,0.03593],[1.0,56.5767,0.03578],[1.0,57.2761,0.03564],[1.0,57.9436,0.03552],[1.0,58.5816,0.0354],[1.0,59.1922,0.0353],[1.0,59.7773,0.0352]],"mo":[[1.0,49.1477,0.0379],[1.0,53.6872,0.0364],[1.0,57.0673,0.03568],[1.0,59.8029,0.0352],[1.0,62.0899,0.03486],[1.0,64.0301,0.03463],[1.0,65.7311,0.03448],[1.0,67.2873,0.03441],[1.0,68.7498,0.0344],[1.0,70.1435,0.03444],[1.0,71.4818,0.03452],[1.0,72.771,0.03464],[1.0,74.015,0.03479],[1.0,75.2176,0.03496],[1.0,76.3817,0.03514],[1.0,77.5099,0.03534],[1.0,78.6055,0.03555],[1.0,79.671,0.03576],[1.0,80.7079,0.03598],[1.0,81.7182,0.0362],[1.0,82.7036,0.03643],[1.0,83.6654,0.03666],[1.0,84.604,0.03688],[1.0,85.5202,0.03711],[1.0,86.4153,0.03734],[1.0,86.5904,0.03786],[1.0,87.4462,0.03808],[1.0,88.283,0.0383],[1.0,89.1004,0.03851],[1.0,89.8991,0.03872],[1.0,90.6797,0.03893],[1.0,91.443,0.03913],[1.0,92.1906,0.03933],[1.0,92.9239,0.03952],[1.0,93.6444,0.03971],[1.0,94.3533,0.03989],[1.0,95.0515,0.04006]]},"boy":{"wk":[[1.0,49.8842,0.03795],[1.0,51.1152,0.03723],[1.0,52.3461,0.03652],[1.0,53.3905,0.03609],[1.0,54.3881,0.0357],[1.0,55.3374,0.03534],[1.0,56.2357,0.03501],[1.0,57.0851,0.0347],[1.0,57.8889,0.03442],[1.0,58.6536,0.03416],[1.0,59.3872,0.03392],[1.0,60.0894,0.03369],[1.0,60.7605,0.03348],[1.0,61.4013,0.03329]],"mo":[[1.0,49.8842,0.03795],[1.0,54.7244,0.03557],[1.0,58.4249,0.03424],[1.0,61.4292,0.03328],[1.0,63.886,0.03257],[1.0,65.9026,0.03204],[1.0,67.6236,0.03165],[1.0,69.1645,0.03139],[1.0,70.5994,0.03124],[1.0,71.9687,0.03117],[1.0,73.2812,0.03118],[1.0,74.5388,0.03125],[1.0,75.7488,0.03137],[1.0,76.9186,0.03154],[1.0,78.0497,0.03174],[1.0,79.1458,0.03197],[1.0,80.2113,0.03222],[1.0,81.2487,0.0325],[1.0,82.2587,0.03279],[1.0,83.2418,0.0331],[1.0,84.1996,0.03342],[1.0,85.1348,0.03376],[1.0,86.0477,0.0341],[1.0,86.941,0.03445],[1.0,87.8161,0.03479],[1.0,87.972,0.03542],[1.0,88.8065,0.03576],[1.0,89.6197,0.0361],[1.0,90.412,0.03642],[1.0,91.1828,0.03674],[1.0,91.9327,0.03704],[1.0,92.6631,0.03733],[1.0,93.3753,0.03761],[1.0,94.0711,0.03787],[1.0,94.7532,0.03812],[1.0,95.4236,0.03836],[1.0,96.0835,0.03858]]}},"h":{"girl":{"wk":[[1.0,33.8787,0.03496],[1.0,34.5529,0.03374],[1.0,35.2272,0.03251],[1.0,35.843,0.03231],[1.0,36.3761,0.03215],[1.0,36.8472,0.03202],[1.0,37.2711,0.03191],[1.0,37.6584,0.03182],[1.0,38.0167,0.03173],[1.0,38.3516,0.03166],[1.0,38.6673,0.03158],[1.0,38.9661,0.03152],[1.0,39.2501,0.03146],[1.0,39.521,0.0314]],"mo":[[1.0,33.8787,0.03496],[1.0,36.5463,0.0321],[1.0,38.2521,0.03168],[1.0,39.5328,0.0314],[1.0,40.5817,0.03119],[1.0,41.459,0.03102],[1.0,42.1995,0.03087],[1.0,42.829,0.03075],[1.0,43.3671,0.03063],[1.0,43.83,0.03053],[1.0,44.2319,0.03044],[1.0,44.5844,0.03035],[1.0,44.8965,0.03027],[1.0,45.1752,0.03019],[1.0,45.4265,0.03012],[1.0,45.6551,0.03006],[1.0,45.865,0.02999],[1.0,46.0598,0.02993],[1.0,46.2424,0.02987],[1.0,46.4152,0.02982],[1.0,46.5801,0.02977],[1.0,46.7384,0.02972],[1.0,46.8913,0.02967],[1.0,47.0391,0.02962],[1.0,47.1822,0.02957],[1.0,47.3204,0.02953],[1.0,47.4536,0.02949],[1.0,47.5817,0.02945],[1.0,47.7045,0.02941],[1.0,47.8219,0.02937],[1.0,47.934,0.02933],[1.0,48.041,0.02929],[1.0,48.1432,0.02926],[1.0,48.2408,0.02922],[1.0,48.3343,0.02919],[1.0,48.4239,0.02915],[1.0,48.5099,0.02912]]},"boy":{"wk":[[1.0,34.4618,0.03686],[1.0,35.1634,0.03472],[1.0,35.8649,0.03258],[1.0,36.5216,0.03197],[1.0,37.0926,0.03148],[1.0,37.601,0.03107],[1.0,38.0609,0.03072],[1.0,38.4824,0.03041],[1.0,38.8724,0.03014],[1.0,39.2368,0.0299],[1.0,39.5797,0.02969],[1.0,39.9033,0.0295],[1.0,40.2096,0.02933],[1.0,40.5008,0.02918]],"mo":[[1.0,34.4618,0.03686],[1.0,37.2759,0.03133],[1.0,39.1285,0.02997],[1.0,40.5135,0.02918],[1.0,41.6317,0.02868],[1.0,42.5576,0.02837],[1.0,43.3306,0.02817],[1.0,43.9803,0.02804],[1.0,44.53,0.02796],[1.0,44.9998,0.02792],[1.0,45.4051,0.0279],[1.0,45.7573,0.02789],[1.0,46.0661,0.02789],[1.0,46.3395,0.02789],[1.0,46.5844,0.02791],[1.0,46.806,0.02792],[1.0,47.0088,0.02795],[1.0,47.1962,0.02797],[1.0,47.3711,0.028],[1.0,47.5357,0.02803],[1.0,47.6919,0.02806],[1.0,47.8408,0.0281],[1.0,47.9833,0.02813],[1.0,48.1201,0.02817],[1.0,48.2515,0.02821],[1.0,48.3777,0.02825],[1.0,48.4989,0.0283],[1.0,48.6151,0.02834],[1.0,48.7264,0.02838],[1.0,48.8331,0.02842],[1.0,48.9351,0.02847],[1.0,49.0327,0.02851],[1.0,49.126,0.02855],[1.0,49.2153,0.02859],[1.0,49.3007,0.02863],[1.0,49.3826,0.02867],[1.0,49.4612,0.02871]]}}};
 
-  return { leaps: LEAPS, wake: WAKE, stats: STATS, weeks: WEEKS, months: MONTHS, firsts: FIRSTS, play: PLAY, guides: GUIDES, help: HELP, cheer: CHEER, vax: VAX, who: WHO };
+  return { leaps: LEAPS, wake: WAKE, stats: STATS, weeks: WEEKS, months: MONTHS, firsts: FIRSTS, play: PLAY, guides: GUIDES, help: HELP, cheer: CHEER, vax: VAX, who: WHO, msAreas: MS_AREAS, ms: MILESTONES };
 })();
