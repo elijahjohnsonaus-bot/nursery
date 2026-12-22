@@ -9,8 +9,9 @@ import { buildGlance } from './glance-data.js';
 //   x-nursery-pass header (it is one line at the top of the widget script).
 // - It only reads. It never changes anything.
 //
-//   GET /api/glance?off=660  ->  { now, baby, feed, nextFeed, sleep, plan, nappy, day, room, stash }   (see glance-data.js)
-//   off is the phone's minutes east of UTC; plan is the sleep plan the app's sleep strip shows.
+//   GET /api/glance?off=660  ->  { now, baby, feed, nextFeed, sleep, plan, settle, nappy, day, room, stash }   (see glance-data.js)
+//   off is the phone's minutes east of UTC; plan is the sleep plan the app's sleep strip shows; settle is the settling
+//   timer from the Sleep plan while she is being settled (null otherwise).
 
 const held = async (s, k) => {
   const e = await s.get('k/' + k, { type: 'json' });
@@ -26,7 +27,7 @@ export default async (req) => {
   const set = getStore({ name: 'nursery-settings', consistency: 'strong' });
   const room = getStore({ name: 'nursery-room', consistency: 'strong' });
 
-  const [state, gap, baby, stash, latest, power, dob, due, basis, bed] = await Promise.all([
+  const [state, gap, baby, stash, latest, power, dob, due, basis, bed, zplan] = await Promise.all([
     sync.get('state.json', { type: 'json' }),
     held(set, 'pip.gapDay'),
     held(set, 'pip.baby'),
@@ -37,6 +38,7 @@ export default async (req) => {
     held(set, 'pip.due'),
     held(set, 'pip.basis'),
     held(set, 'pip.bed'),
+    held(set, 'pip.zplan'),
   ]);
   // The widget says where it is (minutes east of UTC) so day and night are the phone's, not the server's.
   const off = parseInt(new URL(req.url).searchParams.get('off'), 10);
@@ -44,6 +46,6 @@ export default async (req) => {
   return reply(buildGlance({
     entries: state && state.entries,
     gap, baby, stash, room: power && power.on ? latest : null, now: Date.now(), off,
-    age: { dob, due, basis, bed },
+    age: { dob, due, basis, bed }, zplan,
   }));
 };

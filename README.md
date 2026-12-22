@@ -40,6 +40,21 @@ Everything that matters right now, in order:
 
 What the sleep side works out, in one place: the sleep strip (awake time against the usual, or how long the nap has run, with the Sleep button), how much sleep she has had, split into night (bedtime to 8 am) and day (8 am to bedtime). Bedtime is the one set in Settings, else the one learnt from the log, else 8 pm, and a sleep that starts within the hour before it and carries on counts as night. You get last night and its longest stretch, naps today, everything since bedtime, and the last 24 hours. Then the sleep plan: the awake time between sleeps (learnt from the last week of sleeps, or the usual for the age), when the next sleep is due, how long a nap usually lasts, bedtime, and how many naps and hours of sleep are usual at this age. Below that, hours asleep each day for the week with night and day in two colours, when the sleeps fell on each of the last 7 days (each line starts an hour before bedtime). Tap any bar or line to see what is behind it, as you can on the History charts, the growth chart dots and the leap timeline, today's sleeps (tap one to change it), a button to add a sleep that has already happened, and the sleep and safe sleep reads.
 
+### Sleep plan (a view inside Sleep)
+
+The Sleep tab has two views: **Sleep** (above) and **Sleep plan**, the 3-step plan from the sleep course in the Johnson's Hub app (Children, Resources, Sleep course), for 4 to 12 months. The tips are short notes in our own words; each section's **Read more** opens its lesson in the hub (which needs the hub's own sign-in). The plan stays hidden until 4 months (corrected age, or actual age if you pick that), with **Look at it now** to see it early on this phone. It works off the sleeps and feeds already logged.
+
+- **1. Sleep need**: the average sleep in 24 hours over the last 7 days, plus a tap for mostly happy (that is the need) or cranky a lot (up to an hour more).
+- **2. Daily rhythm**: wake time, bedtime, naps and nap length make a day plan, with the longest awake time before bed and time left for night feeds, set against the need. Saving also sets the bedtime the rest of the app uses. A week's trial is counted.
+- **3. Settling**: pick Supported Accelerated, Quick Fade or Slow Fade, then a shared phrase, the waits and any tweaks. Start settling runs the timer: Supported Accelerated waits (30 s, 1, 2, 3, 4 min by default) with an optional 2 minute cuddle every 10 minutes, Quick Fade pat 10 minutes then cuddle 2, and Slow Fade's step by step stages. The timer lives on the running sleep entry, so every phone sees it, and /api/glance gives it to the widget as `settle`. An optional soft beep marks the end of a wait on that phone. A nap settle that ends with no sleep is kept as a Settling entry.
+- **Night wakes**: a 2 to 5 minute wait timer, whether a feed is due within the hour (feed now, or the non-feeding parent resettles), and whose turn that is, from who logs breast feeds.
+- **Naps**: the 30 minute settling limit, woke happy or grumpy after a nap (grumpy offers a 20 minute resettle), and the power nap tip while a nap is being dropped.
+- **Progress**: bedtime settling minutes and night wakes for 14 nights, recent settles, day 1 to 5 reminders to stick with it, and a checklist when sleep has been worse for a week.
+- **Changes**: signs a nap is ready to go (from the logs and a checklist), 5-day swaddle weaning, and from 6 months dropping night feeds, with a note to check with the nurse or GP first.
+- **Routines**: bedtime (about 25 min) and nap (about 10 min) checklists to tick as you go, kept on that phone.
+
+The plan's choices are one shared setting (`pip.zplan`). Sleep entries can carry `zm` (approach), `zt` (the timer) and `wk` (how she woke).
+
 ### Leaps
 
 - **Counting from** the due date or the birthday: tap to switch, any time. The due date is how leaps are usually counted and suits a baby born early (corrected age). It also sets the week by week guide, the awake times and the growth charts. Vaccinations always go by the birthday.

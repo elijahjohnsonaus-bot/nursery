@@ -57,6 +57,8 @@ export const RULES = {
   'pip.stashStore': (v) => v === 'deep' || v === 'fridge' || v === 'box',
   // The medicine taper: the plan, its times, the bottle and any extensions. The doses themselves are entries.
   'pip.wean': (v) => !!v && typeof v === 'object' && !Array.isArray(v) && typeof v.on === 'boolean' && JSON.stringify(v).length < 4000,
+  // The sleep plan in the Sleep tab: its choices (rhythm, settling approach, phrase, swaddle and night feed steps).
+  'pip.zplan': (v) => !!v && typeof v === 'object' && !Array.isArray(v) && typeof v.on === 'boolean' && JSON.stringify(v).length < 4000,
 };
 
 const blobKey = (k) => 'k/' + k;

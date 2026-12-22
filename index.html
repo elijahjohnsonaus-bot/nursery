@@ -649,6 +649,54 @@ body.night .baby .wn-card .b-btn.p{background:var(--ink); color:#000}
 .baby .wn-d.missed{background:var(--rose-t); color:var(--rose)}
 .wn-d.rest, .wn-d.watch{opacity:.55}
 .baby .wn-d.due, .baby .wn-d.now{border-color:var(--brand); opacity:1}
+/* the Sleep plan, in the Sleep tab */
+.zp-card{background:var(--sf); box-shadow:var(--shadow)}
+.zp-card p{line-height:1.45; margin-top:.5em}
+.zp-card .wn-k{margin-top:0}
+.zp-now{background:var(--slate-t); box-shadow:none}
+.zp-cheer{background:var(--brand-t); box-shadow:none}
+.zp-warn{background:var(--warn-t); box-shadow:none}
+.zp-warn > b{color:var(--warn)}
+.zp-pick{cursor:pointer}
+.zp-pick .b-soft + .b-soft{margin-top:.5em}
+.zp-more{font-size:.95em; font-weight:600; color:var(--brand); text-decoration:none}
+.zp-lnk{border:0; background:none; padding:0; color:var(--brand); font-weight:600; text-decoration:underline; font-size:inherit}
+.zp-top{margin:0 .2em .8em}
+.zp-gap{margin:.7em 0 0}
+.zp-phrase{font-weight:600}
+.zp-sched{list-style:none; margin:.2em 0 .4em}
+.zp-sched li{display:grid; grid-template-columns:5.2em 1fr; column-gap:.6em; padding:.4em 0; border-bottom:1px solid var(--hair)}
+.zp-sched li:last-child{border-bottom:0}
+.zp-sched span{grid-row:span 2; font-family:var(--fd); font-weight:600; color:var(--slate)}
+.zp-sched small{font-size:.85em; color:var(--mute)}
+.zp-sched li.nap b{color:var(--slate)}
+.zp-stages{margin:.7em 0 .6em 1.3em; line-height:1.4}
+.zp-stages li{margin-bottom:.35em; color:var(--mute)}
+.zp-stages li.done{text-decoration:line-through}
+.zp-stages li.now{color:var(--ink); font-weight:600}
+.zp-clock{font-family:var(--fd); font-size:1.7em; text-align:center; padding:.35em; margin:.3em 0 .5em; border-radius:var(--r1); background:var(--sf)}
+.zp-clock.go{background:var(--brand); color:#fff}
+body.night .zp-clock.go{background:var(--ink); color:#000}
+.zp-now .b-row{margin-top:.6em}
+.zp-beep{display:flex; align-items:center; gap:.5em; margin-top:.8em; font-size:.85em; color:var(--mute)}
+.zp-beep input{width:1.2em; height:1.2em}
+.zp-tips li{background:var(--sf); padding:.7em .9em; border-bottom:1px solid var(--hair); line-height:1.45; font-size:.93em}
+.zp-tips li:last-child{border-bottom:0}
+.b-sheet .zp-tips li{background:var(--sf2)}
+.zp-bars{display:grid; grid-template-columns:repeat(14,minmax(0,1fr)); gap:.25em; align-items:end; height:5.5em; margin:.4em 0 .9em}
+.zp-bar{display:flex; flex-direction:column; justify-content:flex-end; height:100%; text-align:center}
+.zp-bar i{display:block; background:var(--slate-t); border-radius:.3em .3em .1em .1em; min-height:0}
+.zp-bar.on i{background:var(--slate)}
+.zp-bar small{font-size:.6em; color:var(--mute); height:1.3em; line-height:1.3em}
+.zp-log{list-style:none; margin-bottom:.4em}
+.zp-log li{display:grid; grid-template-columns:1fr auto; padding:.4em 0; border-bottom:1px solid var(--hair); font-size:.92em}
+.zp-log li:last-child{border-bottom:0}
+.zp-log small{grid-column:1 / -1; color:var(--mute); font-size:.85em}
+.zp-check{list-style:none; margin:.3em 0 0}
+.baby .zp-check button{display:flex; align-items:center; gap:.6em; width:100%; text-align:left; border:0; background:none; padding:.45em 0; color:inherit}
+.zp-check button::before{content:""; flex:none; width:1.25em; height:1.25em; border-radius:.35em; box-shadow:inset 0 0 0 1.5px var(--faint)}
+.zp-check button[aria-pressed="true"]{color:var(--mute); text-decoration:line-through}
+.zp-check button[aria-pressed="true"]::before{background:var(--brand); box-shadow:none}
 .b-tb{flex:1; min-width:0; padding-bottom:.3em}
 .b-tb b{font-weight:600}
 .b-tb small{display:block; font-size:.86em; color:var(--mute); word-break:break-word; line-height:1.35}
@@ -1437,7 +1485,8 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     // count from; sex picks the WHO growth chart; bed is a bedtime to aim for; daily is the daily care reminders.
     pip: { dob: '', due: '', basis: 'due', sex: '', auto: false, log: true, by: 'Nursery screen', baby: '', wet: 6, dirty: 2, guide: true,
       gapDay: 180, bed: '', daily: [],   // next feed: minutes between feeds, day and night
-      stash: [], stashStore: 'deep', wean: { on: false } }   // freezer stash: the bags, and where they are kept
+      stash: [], stashStore: 'deep', wean: { on: false },
+      zplan: { on: false } }   // the sleep plan in the Sleep tab: its choices (the sleeps themselves are entries)   // freezer stash: the bags, and where they are kept
   };
   function withDefaults(s) {
     var out = JSON.parse(JSON.stringify(DEFAULTS));
@@ -2997,7 +3046,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       doLog(function (a) {
         if (s && s.settling) { a.edit(s, function (x) { x.settling = false; x.fell = now; }); return 'Asleep, after ' + pdur(now - s.start) + ' settling'; }
         if (s) { a.edit(s, function (x) { x.end = now; x.running = false; }); return 'Sleep saved, ' + pdur(sleepLen({ start: s.start, fell: s.fell, end: now })); }
-        a.add('sleep', settle ? { start: now, running: true, end: null, settling: true } : { start: now, running: true, end: null });
+        a.add('sleep', settle ? zpSettleFields(now, zpMethod()) : { start: now, running: true, end: null });
         return settle ? 'Settling started' : 'Sleep started';
       });
     });
@@ -3033,7 +3082,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   // the passcode once. Sounds and the "Logged as" name stay on each device. Each setting carries the
   // time the server last saw it change, so two devices changing different settings never overwrite each other.
   var SYNC_KEYS = ['place', 'nightFrom', 'nightTo', 'bags', 'slideSecs', 'pip.dob', 'pip.due', 'pip.basis', 'pip.sex', 'pip.baby', 'pip.wet', 'pip.dirty', 'pip.guide',
-    'pip.gapDay', 'pip.bed', 'pip.daily', 'pip.stash', 'pip.stashStore', 'pip.wean'];
+    'pip.gapDay', 'pip.bed', 'pip.daily', 'pip.stash', 'pip.stashStore', 'pip.wean', 'pip.zplan'];
   var HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
   var BAG_KEYS = ['0.2', '1.0', '2.5', '3.5'];
   function okStr(v, n) { return typeof v === 'string' && v.length <= n; }
@@ -3071,6 +3120,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     },
     'pip.stashStore': function (v) { return v === 'deep' || v === 'fridge' || v === 'box'; },
     'pip.wean': function (v) { return !!v && typeof v === 'object' && !Array.isArray(v) && typeof v.on === 'boolean' && JSON.stringify(v).length < 4000; },
+    'pip.zplan': function (v) { return !!v && typeof v === 'object' && !Array.isArray(v) && typeof v.on === 'boolean' && JSON.stringify(v).length < 4000; },
   };
   function skGet(k) { return k.indexOf('pip.') === 0 ? settings.pip[k.slice(4)] : settings[k]; }
   function skSet(k, v) { if (k.indexOf('pip.') === 0) settings.pip[k.slice(4)] = v; else settings[k] = v; }
@@ -3941,7 +3991,8 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   var MOODS = [['happy', 'Happy'], ['calm', 'Calm'], ['fussy', 'Fussy'], ['crying', 'Crying']];
   var TABS = [['today', 'Today'], ['sleep', 'Sleep'], ['leaps', 'Leaps'], ['stats', 'Stats'], ['history', 'History'], ['settings', 'Settings']];
   var Baby = { tab: 'today', hist: 'day', grow: 'w', pick: {}, day: Date.now(), html: '', hero: '', sleepHtml: '', stale: true, sheet: false, bt: null, confirm: '', confirmTimer: null,
-    minute: 0, press: false, late: false, pressTimer: 0, imp: { busy: false, rmsg: '' }, more: false, st: null, sx: statLoad() };
+    minute: 0, press: false, late: false, pressTimer: 0, imp: { busy: false, rmsg: '' }, more: false, st: null, sx: statLoad(),
+    zv: load('nursery.zv') === 'plan' ? 'plan' : 'sleep', zw: 0, zr: null, zRang: '' };   // the Sleep tab's view, a night wake's wait, routine ticks
   var bEl = { body: $('bBody'), av: $('bAv'), name: $('bName'), age: $('bAge'), pill: $('bPill'), pillT: $('bPillT'), scrim: $('bScrim'), sheet: $('bSheet'), sheetBody: $('bSheetBody'), tabs: $('bTabs') };
   bEl.tabs.innerHTML = TABS.map(function (t) {
     return '<button class="b-tab" data-b="tab" data-v="' + t[0] + '"' + (t[0] === 'today' ? ' aria-current="page"' : '') + '>' +
@@ -4607,6 +4658,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       case 'play': return { t: 'Play', d: say(e.name || '') };
       case 'wean': var fed = wnFeedOf(e); return { t: wnName(settings.pip.wean), d: e.ml + ' mL' + (fed ? ', fed ' + Math.round((fed - e.start) / MIN) + ' min later' : '') };
       case 'weancheck': return { t: 'Reflux check-in', d: wnCheckWords(e) };
+      case 'settle': return { t: 'Settling', d: 'no sleep after ' + pdur((e.end || e.start) - e.start) };
       default: return { t: String(e.type || 'Entry'), d: '' };
     }
   }
@@ -4674,6 +4726,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       cls = ' on';
       return '<div class="b-zz' + cls + '">' + ic + '<div><b>' + b + '</b><small>' + bEsc(sm) + '</small></div>' +
         '<button class="b-btn p" data-b="sleep">' + (p.state === 'settling' ? 'Asleep' : 'Woke up') + '</button>' +
+        (p.state === 'settling' && zpMethod() && Baby.zv !== 'plan' ? '<button class="b-btn" data-b="zp-open">Timer</button>' : '') +
         (p.state === 'asleep' && !p.night ? bZbar((now - p.since) / p.napLen) : '') + '</div>';
     }
     if (p.state === 'unknown') {
@@ -5547,7 +5600,8 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     return { ms: t, n: n, longest: longest };
   }
   function bSleepTabHtml() {
-    var now = Date.now(), p = sleepPlan(now), h = '<div class="b-wide">' + bSleepHtml(now);
+    if (Baby.zv === 'plan') return zpHtml();
+    var now = Date.now(), p = sleepPlan(now), h = '<div class="b-wide">' + zpViews() + bSleepHtml(now);
     var night = bNight(now), lastNight = bSleepIn(night.from, night.to), dp = bDayPart(now), dayNaps = dp.to > dp.from ? bSleepIn(dp.from, dp.to) : { ms: 0, n: 0, longest: 0 }, since8 = bSleepIn(night.from, now);
     var last24 = bSleepIn(now - DAY, now);
     var bedT = bAt(bBedAt(bDay0(now)));
@@ -5578,6 +5632,557 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     h += '<div class="b-sh"><h2>Sleeps since bedtime' + (night.tonight ? '' : ' yesterday') + '</h2></div><ul class="b-list">' + (sleeps.length ? sleeps.map(bRow).join('') : '<li><div class="b-none">No sleeps logged since then.</div></li>') + '</ul>';
     return h + '<div class="b-stack" style="margin-top:1em"><button class="b-btn" data-b="past-pick" data-v="sleep">Add a sleep that’s already happened</button>' +
       '<button class="b-btn g" data-b="guide" data-v="sleep">About sleep</button><button class="b-btn g" data-b="guide" data-v="safe">Safe sleep</button></div></div>';
+  }
+
+  // ---------- the Sleep plan: the second view of the Sleep tab ----------
+  // The 3-step sleep plan from the sleep course in the Johnson's Hub app (Children, Resources, Sleep course), for 4 to
+  // 12 months: find her sleep need, build a daily rhythm around it, then pick one settling approach and both carers use
+  // it the same way. The tips are short notes in our own words, each with a Read more link to its lesson in the hub
+  // (the hub needs its own sign-in). It works off the sleeps and feeds already logged. The only new things kept are the
+  // plan's choices (pip.zplan, shared by every screen), a few fields on a sleep entry (zm: the approach used, zt: the
+  // interval timer while settling, wk: how she woke from a nap) and a 'settle' entry for a nap attempt with no sleep.
+  var ZP_HUB = 'https://johnson-hub.olaunch.io/app#children/resources/';
+  var ZP_L = { plan: 289, settle: 337, night: 363, feeds: 351, naps: 296, room: 302, worse: 367 };
+  var ZP_M = {
+    sa: { name: 'Supported Accelerated', short: 'Quickest. Usually a change within 3 to 4 days.',
+      how: 'Put {her} down awake, pat and say your phrase, then wait beside the cot for a set time before going back in. The waits get a little longer each round. Grizzling with eyes mostly shut is light sleep, so wait it out.' },
+    qf: { name: 'Quick Fade', short: 'Cot from the start, you hands-on. About 2 to 3 weeks.',
+      how: 'Week 1: pat and hum for about 10 minutes, then a 2 minute cuddle, and repeat (you can take turns). From week 2 you slowly do less: short breaks from patting, then sitting and humming, then moving further away.' },
+    sf: { name: 'Slow Fade', short: 'For a baby always fed, held or rocked to sleep. Several weeks.',
+      how: 'Add new cues while {she} settles in your arms (patting, humming), then stop feeding or rocking before {she} is fully asleep, then settle in the cot with the same cues, and fade the patting until just being there is enough.' }
+  };
+  var ZP_STAGES = {
+    qf: ['Pat and hum about 10 min, then a 2 min cuddle, repeat', 'Pat 10 min, then hands off for 10 s, making the hands-off gaps longer', 'Sit beside the cot humming, no patting', 'Walk slowly around the room humming', 'Hum from the hallway'],
+    sf: ['Pat or hum while settling {her} in your arms (1 to 2 weeks)', 'Stop the feed or rocking before {she} is fully asleep', 'Settle in the cot with the same patting and humming', 'Fade the patting: lighter, slower, then stop', 'Just be there beside the cot']
+  };
+  var ZP_TWEAKS = {
+    sa: ['Chair beside the cot', 'Pick up if very upset', 'Step out of sight during waits', 'Shorter waits', 'Longer waits'],
+    qf: ['Take turns each round', 'Hum instead of pat', 'Shorter cuddles'],
+    sf: ['Dummy', 'Rocking instead of patting', 'Humming only']
+  };
+  var ZP_SETS = { std: { name: '30 s, 1, 2, 3, 4 min', s: [30, 60, 120, 180, 240] }, slow: { name: '30 s steps to 4 min', s: [30, 60, 90, 120, 150, 180, 210, 240] }, long: { name: '2, 4, 6, 8, 10 min', s: [120, 240, 360, 480, 600] } };
+  var ZP_SIGNS = ['Wants to play at nap time', 'Slower to settle, mostly for later naps', 'Needs more help to settle', 'Harder bedtimes', 'More night wakes', 'Waking early in the morning'];
+  var ZP_WORSE = ['Room: temperature, light and noise (4 to 5 am is the coldest)', 'Overtired or not tired enough at sleep times', 'Too much day sleep, so less sleepy at night', 'Both carers doing exactly the same steps', 'A new skill like rolling or sitting', 'Unwell, teething or a cold'];
+  var ZP_ROUT = {
+    bed: { name: 'Bedtime routine', len: 'about 25 min', items: ['Dim the room', 'Last feed', 'White noise on, if you use it', 'Fresh nappy and sleepwear', 'Book or song', 'Comforter (from 7 months)', 'Cuddle and hum', 'Into the cot awake'] },
+    nap: { name: 'Nap routine', len: 'about 10 min', items: ['Dim the room', 'White noise on, if you use it', 'Nappy check', 'Sleeping bag on', 'Cuddle and hum', 'Into the cot awake'] }
+  };
+
+  function zpCfg() { var z = settings.pip.zplan; return z && typeof z === 'object' && !Array.isArray(z) ? z : { on: false }; }
+  function zpSet(change) { var z = JSON.parse(JSON.stringify(zpCfg())); change(z); z.on = true; bSetShared('zplan', z); }
+  function zpLink(k, label) { return '<a class="zp-more" href="' + ZP_HUB + ZP_L[k] + '" target="_blank" rel="noopener">' + bEsc(label || 'Read more') + '</a>'; }
+  function zpSay(t) { return bEsc(say(t)); }
+  // Age for the plan: corrected (from the due date) unless the plan is set to actual age.
+  function zpAge(ms) {
+    var a = ageNow(ms), z = zpCfg(), byDue = z.by !== 'actual' && !!a.due, from = byDue ? a.due : a.dob;
+    return { days: from ? daysFrom(from, ms) : null, from: from, byDue: byDue, due: a.due, early: a.due && a.dob && a.early > 0 };
+  }
+  function zpOpensAt() { var g = zpAge(); return g.from ? addMonths(g.from, 4) : null; }
+  function zpShown() { var at = zpOpensAt(); return !!at && (Date.now() >= at || !!load('nursery.zpeek')); }
+  function zpMethod() { var z = zpCfg(); return zpShown() && ZP_M[z.method] ? z.method : ''; }
+  function zpDayN(ymd) { return okYmd(ymd) ? daysFrom(ymd) + 1 : 0; }
+  function zpDefNaps(days) { return days < 200 ? 3 : days < 450 ? 2 : 1; }
+  // The longest awake time, the one before bed: about 2.5 to 3 h at 4 months, 4 h at 7 months, 5 to 6 h at 12 months.
+  function zpLastWin(days) { return days < 183 ? 165 : days < 300 ? 240 : days < 365 ? 285 : 330; }
+  function zpNightFeeds(days) { return days < 270 ? 45 : days < 365 ? 20 : 0; }
+  function zpHm(m) { m = ((Math.round(m) % 1440) + 1440) % 1440; var x = new Date(); x.setHours(Math.floor(m / 60), m % 60, 0, 0); return clockText(x); }
+
+  // ---- step 1: her sleep need, the average 24 hour sleep over the last 7 whole days
+  function zpNeed() {
+    var t = bDay0(Date.now()), got = [], i, d;
+    for (i = 1; i <= 7; i++) { d = statDay(addDays(t, -i)); if (d.sleep >= 3 * HOUR) got.push(d); }
+    var z = zpCfg(), avg = got.length ? statMean(got.map(function (x) { return x.sleep; })) : null;
+    return { n: got.length, avg: avg, need: avg === null ? null : avg + (z.mood === 'cranky' ? HOUR : 0) };
+  }
+  // ---- step 2: the daily rhythm from wake time, bedtime, naps and nap length
+  function zpRhythm(z, days) {
+    var wake = hm(timeOk(z.wake) ? z.wake : '07:00'), bed = hm(timeOk(z.bed) ? z.bed : '19:00');
+    var naps = z.naps >= 0 && z.naps <= 4 ? z.naps : zpDefNaps(days), nap = z.nap >= 15 && z.nap <= 180 ? z.nap : 45;
+    var span = bed - wake; if (span <= 0) span += 1440;
+    var awake = span - naps * nap, last = Math.min(zpLastWin(days), awake * 0.5), each = naps ? (awake - last) / naps : 0;
+    if (naps && each > last) each = last = awake / (naps + 1);
+    var items = [{ at: wake, t: 'Wake up', s: 'Light and play, then a feed' }], at = wake, i;
+    for (i = 0; i < naps; i++) {
+      at += Math.round(each / 5) * 5;
+      items.push({ at: at, t: 'Nap ' + (i + 1), s: pdur(nap * MIN) + ', then feed and play', nap: true });
+      at += nap;
+    }
+    last = (bed - at + 1440) % 1440;
+    items.push({ at: bed, t: 'Bedtime', s: 'After ' + pdur(last * MIN) + ' awake' });
+    var night = 1440 - span, nightSleep = Math.max(0, night - zpNightFeeds(days));
+    return { items: items, naps: naps, nap: nap, each: each, last: last, total: (nightSleep + naps * nap) * MIN, awake: awake, night: night, bad: awake <= 0 || each < 45 };
+  }
+
+  // ---- the logs, read for the plan
+  // The settles in the last n days: sleeps that went through settling, and nap attempts that ended with no sleep.
+  function zpSettles(days) {
+    var from = Date.now() - days * DAY;
+    return pipList().filter(function (e) { return (e.type === 'sleep' && e.fell && e.start >= from) || (e.type === 'settle' && e.start >= from); });
+  }
+  // One night: how long the bedtime settle took and how many times she woke. ts is the day the night starts.
+  function zpNightOf(ts) {
+    var from = bNightStart(ts), to = addDays(ts, 1) + NIGHT_TO * HOUR, n = 0, settle = null;
+    pipList().forEach(function (e) {
+      if (e.type !== 'sleep') return;
+      var s = e.fell || e.start;
+      if (s >= from - 15 * MIN && s < to && (e.end || Date.now()) > from) {
+        n++;
+        if (e.fell && Math.abs(e.start - from) < 90 * MIN && (settle === null || e.start < settle.at)) settle = { at: e.start, ms: e.fell - e.start };
+      }
+    });
+    return { n: n, wakes: Math.max(0, n - 1), settle: settle ? settle.ms : null, ts: ts };
+  }
+  function zpNights(k) { var out = [], t = bDay0(Date.now()), i; for (i = k; i >= 1; i--) out.push(zpNightOf(addDays(t, -i))); return out; }
+  function zpAvg(list, f) { var v = list.map(f).filter(function (x) { return x !== null && x !== undefined; }); return v.length ? statMean(v) : null; }
+  // Whose turn at a night wake: the feeding parent if a feed is due, otherwise the other one. Names come from who logs.
+  function zpPeople() {
+    var from = Date.now() - 14 * DAY, feed = {}, all = {};
+    pipList().forEach(function (e) {
+      if (e.start < from || !e.by || e.by === 'Nursery screen') return;
+      all[e.by] = (all[e.by] || 0) + 1;
+      if (e.type === 'breast') feed[e.by] = (feed[e.by] || 0) + 1;
+    });
+    function top(o, not) { var best = '', n = 0; for (var k in o) if (k !== not && o[k] > n) { best = k; n = o[k]; } return best; }
+    var f = top(feed);
+    return { feeder: f, other: top(all, f) };
+  }
+  // Signs from the logs that a nap may be ready to go: the last nap of the day taking longer to settle, or more night wakes.
+  function zpDropHint(days) {
+    var z = zpCfg(), r = zpRhythm(z, days), out = [];
+    if (r.naps > zpDefNaps(days)) out.push(say('most babies {her} age have ' + zpDefNaps(days) + (zpDefNaps(days) === 1 ? ' nap' : ' naps')));
+    var nn = zpNights(14), a = zpAvg(nn.slice(0, 7), function (x) { return x.wakes; }), b = zpAvg(nn.slice(7), function (x) { return x.wakes; });
+    if (a !== null && b !== null && b - a >= 0.7) out.push('more night wakes this week');
+    var late = function (from, to) {
+      var byDay = {};
+      zpSettles(14).forEach(function (e) {
+        if (e.start < from || e.start >= to || e.type !== 'sleep') return;
+        var h = new Date(e.start).getHours(), k = bDay0(e.start);
+        if (h >= 12 && h < 18 && (!byDay[k] || e.start > byDay[k].start)) byDay[k] = e;
+      });
+      var v = Object.keys(byDay).map(function (k) { return byDay[k].fell - byDay[k].start; });
+      return v.length >= 3 ? statMean(v) : null;
+    };
+    var now = Date.now(), l1 = late(now - 14 * DAY, now - 7 * DAY), l2 = late(now - 7 * DAY, now);
+    if (l1 !== null && l2 !== null && l2 >= l1 * 1.5 && l2 - l1 >= 5 * MIN) out.push('later naps slower to settle');
+    return out;
+  }
+
+  // ---- the view
+  function zpViews() {
+    var v = Baby.zv === 'plan' ? 'plan' : 'sleep';
+    return '<div class="b-chips tight"><button class="b-chip" data-b="zp-view" data-v="sleep" aria-pressed="' + (v === 'sleep') + '">Sleep</button>' +
+      '<button class="b-chip" data-b="zp-view" data-v="plan" aria-pressed="' + (v === 'plan') + '">Sleep plan</button></div>';
+  }
+  function zpAgeChips(g) {
+    return '<div class="b-basis"><span class="b-soft">Go by</span><div class="b-chips">' +
+      '<button class="b-chip" data-b="zp-by" data-v="corrected" aria-pressed="' + g.byDue + '"' + (g.due ? '' : ' disabled') + '>Corrected age</button>' +
+      '<button class="b-chip" data-b="zp-by" data-v="actual" aria-pressed="' + !g.byDue + '">Actual age</button></div></div>';
+  }
+  function zpHtml() {
+    var g = zpAge(), at = zpOpensAt(), now = Date.now();
+    var h = '<div class="b-wide">' + zpViews();
+    if (!at) return h + bSetupHtml() + '</div>';
+    if (now < at && !load('nursery.zpeek')) {
+      return h + '<div class="b-card zp-card"><b>The sleep plan starts at 4 months</b><span class="b-soft">' +
+        zpSay('{Her} plan opens on ' + bDate(at) + (g.byDue && g.early ? ' (4 months corrected)' : '') + '. Until then, keep logging sleeps and feeds: step 1 uses the last week of them.') + '</span></div>' +
+        zpAgeChips(g) + '<div class="b-stack"><button class="b-btn" data-b="zp-peek">Look at it now</button></div>' + zpRoutinesHtml(g.days) + '</div>';
+    }
+    if (now < at) h += '<p class="b-note zp-top">' + zpSay('A look ahead: the plan is for 4 months on, which is ' + bDate(at) + '.') + ' <button class="zp-lnk" data-b="zp-unpeek">Hide it again</button></p>';
+    var z = zpCfg(), days = Math.max(122, g.days || 0), p = sleepPlan(now);
+    var night = !!(p && p.night);
+    var settling = pipLive('sleep');
+    if (settling && settling.settling) h += zpSettleCard(settling, z, p);
+    if (Baby.zw || night) h += zpNightCard(z);
+    if (!settling) h += zpWokeCard(z, p);
+    h += zpRemindCard(z);
+    h += zpStep1(z) + zpStep2(z, days) + zpStep3(z);
+    h += zpProgressHtml(z);
+    h += zpNapsHtml(z, days);
+    h += zpChangesHtml(z, days);
+    h += zpRoutinesHtml(days);
+    if (!Baby.zw && !night) h += '<div class="b-sh"><h2>Night wakes</h2></div><div class="b-stack"><button class="b-btn" data-b="zp-wake">' + zpSay('{She}’s woken in the night') + '</button></div>';
+    h += zpAgeChips(g);
+    return h + '<p class="b-note">' + zpSay('From the sleep course in your Johnson’s Hub app, in short. The Read more links open the full lessons there. Always follow safe sleep: on {her} back, in {her} own cot, face and head uncovered.') + '</p>' +
+      '<div class="b-stack"><button class="b-btn g" data-b="guide" data-v="safe">Safe sleep</button></div></div>';
+  }
+
+  // Step 1
+  function zpStep1(z) {
+    var n = zpNeed(), h = '<div class="b-sh"><h2>1. Sleep need</h2><span>' + zpLink('plan') + '</span></div><div class="b-card zp-card">';
+    if (n.avg === null) return h + '<b>Not enough logged yet</b><span class="b-soft">' + zpSay('Log {her} naps and nights for a week (wakes in the night too). The average over 7 days is {her} starting point.') + '</span></div>';
+    h += '<b>' + (n.need !== null && z.mood ? 'About ' + pdur(n.need) + ' a day' : pdur(n.avg) + ' a day, on average') + '</b><span class="b-soft">' +
+      zpSay('{She} slept an average of ' + pdur(n.avg) + ' in 24 hours over the last ' + (n.n === 7 ? '7 days' : n.n + ' of 7 days with sleep logged') + '. ') +
+      (z.mood === 'happy' ? zpSay('Mostly happy when awake, so that is {her} need.') : z.mood === 'cranky' ? zpSay('Cranky a lot of the day, so allow up to an hour more than {she} is getting.') : zpSay('Is {she} mostly happy while awake?')) + '</span>' +
+      '<div class="b-chips zp-gap"><button class="b-chip" data-b="zp-mood" data-v="happy" aria-pressed="' + (z.mood === 'happy') + '">Mostly happy</button>' +
+      '<button class="b-chip" data-b="zp-mood" data-v="cranky" aria-pressed="' + (z.mood === 'cranky') + '">Cranky a lot</button></div>' +
+      (n.n < 5 ? '<p class="b-hint">' + zpSay('Only ' + n.n + ' days logged, so this will settle as more come in. Babies need anywhere from 9 to 15 hours, so go by {her} mood, not a chart.') + '</p>' : '') + '</div>';
+    return h;
+  }
+  // Step 2
+  function zpStep2(z, days) {
+    var r = zpRhythm(z, days), n = zpNeed(), h = '<div class="b-sh"><h2>2. Daily rhythm</h2><span>' + zpLink('plan') + '</span></div><div class="b-card zp-card">';
+    if (!z.wake && !z.bed && !z.rstart) h += '<p class="b-soft">' + zpSay('A steady wake time and bedtime, feed then play then sleep, and the longest awake time just before bed. Here is a start for {her} age. Change it to suit you.') + '</p>';
+    h += '<ul class="zp-sched">' + r.items.map(function (x) { return '<li' + (x.nap ? ' class="nap"' : '') + '><span>' + zpHm(x.at) + '</span><b>' + bEsc(x.t) + '</b><small>' + bEsc(x.s) + '</small></li>'; }).join('') + '</ul>';
+    var msg = 'About ' + pdur(r.total) + ' of sleep in 24 hours (night less about ' + zpNightFeeds(days) + ' min for feeds, plus naps).';
+    if (n.need !== null) { var d = r.total - n.need; msg += Math.abs(d) <= 30 * MIN ? ' That matches ' + say('{her}') + ' need.' : d > 0 ? ' That is ' + pdur(d) + ' more than ' + say('{her}') + ' need: try shorter naps or a later bedtime.' : ' That is ' + pdur(-d) + ' less than ' + say('{her}') + ' need: try longer naps or an earlier bedtime.'; }
+    h += '<p class="b-soft">' + bEsc(msg) + '</p>';
+    if (r.bad) h += '<p class="wn-warn">The awake times come out very short. Try fewer or shorter naps, or a longer day.</p>';
+    var tn = zpDayN(z.rstart);
+    if (tn >= 1 && tn <= 7) h += '<p class="b-hint">' + bEsc('Trial day ' + tn + ' of 7. Give it the week, then adjust.') + '</p>';
+    else if (tn > 7) h += '<p class="b-hint">' + bEsc('Tried since ' + bShortDate(ymdMs(z.rstart)) + '. If settling is hard and naps are short, try 10 to 15 minutes more awake time.') + '</p>';
+    return h + '<div class="b-stack" style="margin:.4em 0 0"><button class="b-btn" data-b="zp-rhythm">Change the rhythm</button></div></div>';
+  }
+  // Step 3
+  function zpStep3(z) {
+    var m = ZP_M[z.method], h = '<div class="b-sh"><h2>3. Settling</h2><span>' + zpLink('settle') + '</span></div>';
+    if (!m) {
+      return h + '<p class="b-soft">' + zpSay('Pick one approach. None of them leave {her} to cry alone: you stay with {her}. Stick with it for 5 days and nights, and both of you do exactly the same thing.') + '</p>' +
+        Object.keys(ZP_M).map(function (k) {
+          return '<button class="b-card zp-card zp-pick" data-b="zp-method" data-v="' + k + '"><b>' + bEsc(ZP_M[k].name) + '</b><span class="b-soft">' + bEsc(ZP_M[k].short) + '</span><span class="b-soft">' + zpSay(ZP_M[k].how) + '</span></button>';
+        }).join('');
+    }
+    var dn = zpDayN(z.mstart);
+    h += '<div class="b-card zp-card"><b>' + bEsc(m.name) + '</b><span class="b-soft">' + zpSay(m.how) + '</span>';
+    if (z.phrase) h += '<p class="zp-phrase">Your phrase: “' + bEsc(z.phrase) + '”</p>';
+    if (z.method === 'sa') h += '<p class="b-soft">Waits: ' + bEsc(ZP_SETS[z.set] ? ZP_SETS[z.set].name : ZP_SETS.std.name) + (z.cuddle ? ', with a 2 min cuddle every 10 min' : '') + '</p>';
+    if (ZP_STAGES[z.method]) {
+      var st = Math.max(0, Math.min(ZP_STAGES[z.method].length - 1, z.stage || 0));
+      h += '<ol class="zp-stages">' + ZP_STAGES[z.method].map(function (s, i) { return '<li class="' + (i < st ? 'done' : i === st ? 'now' : '') + '">' + zpSay(s) + '</li>'; }).join('') + '</ol>' +
+        '<div class="b-stack"><button class="b-btn" data-b="zp-stage" data-v="-1"' + (st ? '' : ' disabled') + '>Back a step</button><button class="b-btn" data-b="zp-stage" data-v="1"' + (st >= ZP_STAGES[z.method].length - 1 ? ' disabled' : '') + '>Next step</button></div>';
+    }
+    if ((z.tweaks || []).length) h += '<p class="b-soft">Tweaks: ' + bEsc(z.tweaks.join(', ')) + '</p>';
+    if (dn) h += '<p class="b-hint">' + bEsc('Started ' + bShortDate(ymdMs(z.mstart)) + ' (day ' + dn + ').') + '</p>';
+    return h + '<div class="b-stack" style="margin:.4em 0 0"><button class="b-btn p" data-b="zp-settle">Start settling</button><button class="b-btn" data-b="zp-tweak">Tweaks and phrase</button><button class="b-btn g" data-b="zp-method-change">Change approach</button></div></div>';
+  }
+
+  // ---- settling now: the interval timer, kept on the running sleep entry so every phone (and the widget) sees it
+  function zpSecs(n) { return n < 60 ? n + ' s' : n % 60 ? Math.floor(n / 60) + ' min ' + (n % 60) + ' s' : n / 60 + ' min'; }
+  function zpWaits(z) { return (ZP_SETS[z.set] || ZP_SETS.std).s; }
+  function zpPhase(e, z, now) {
+    var t = e.zt || {}, m = t.m || e.zm || '', el = now - (t.at || e.start);
+    if (m === 'sa') {
+      var w = zpWaits(z), len = (t.ph === 'wait' ? w[Math.min(t.i || 0, w.length - 1)] : t.ph === 'cuddle' ? 120 : 0) * 1000;
+      return { m: m, ph: t.ph || 'go', len: len, el: el, left: len - el, i: t.i || 0, ck: t.ck || 0, cuddleDue: z.cuddle && now - (t.cb || e.start) >= 10 * MIN };
+    }
+    if (m === 'qf') { var l2 = (t.ph === 'cuddle' ? 2 : 10) * MIN; return { m: m, ph: t.ph || 'pat', len: l2, el: el, left: l2 - el, ck: t.ck || 0 }; }
+    return { m: m, ph: 'on', len: 0, el: now - e.start, left: 0, ck: 0 };
+  }
+  function zpSettleCard(e, z, p) {
+    var now = Date.now(), ph = zpPhase(e, z, now), nap = p && !p.night, h = '<div class="b-card zp-card zp-now"><p class="wn-k">Settling' + (ph.m && ZP_M[ph.m] ? ' · ' + bEsc(ZP_M[ph.m].name) : '') + '</p>';
+    h += '<div class="zp-clock" data-zc="settle"></div>';
+    if (ph.m === 'sa') {
+      if (ph.ph === 'go') h += '<p>' + zpSay('Go in: a short pat') + (z.phrase ? ' and “' + bEsc(z.phrase) + '”' : ' and your phrase') + '. Then start the wait.</p>' +
+        '<button class="b-btn p wn-big" data-b="zp-t" data-v="wait">' + bEsc('Start ' + zpSecs(zpWaits(z)[Math.min(ph.i, zpWaits(z).length - 1)]) + ' wait') + '</button>' +
+        (ph.cuddleDue ? '<button class="b-btn wn-big" data-b="zp-t" data-v="cuddle">Cuddle break, 2 min</button>' : '');
+      else if (ph.ph === 'wait') h += '<p>' + zpSay('Wait beside the cot. If {she}’s only grizzling, keep waiting.') + '</p><button class="b-btn wn-big" data-b="zp-t" data-v="go">Go in now</button>';
+      else h += '<p>Cuddle until calm, then back into the cot awake.</p><button class="b-btn wn-big" data-b="zp-t" data-v="go">Back in the cot</button>';
+    } else if (ph.m === 'qf') {
+      h += '<p>' + (ph.ph === 'cuddle' ? 'Cuddle for about 2 minutes, then back to patting in the cot.' : zpSay('Pat and hum with {her} in the cot.') + (z.stage ? ' ' + zpSay(ZP_STAGES.qf[Math.min(z.stage, 4)]) + '.' : '')) + '</p>' +
+        '<button class="b-btn wn-big' + (ph.left <= 0 ? ' p' : '') + '" data-b="zp-t" data-v="' + (ph.ph === 'cuddle' ? 'pat' : 'cuddle') + '">' + (ph.ph === 'cuddle' ? 'Back to patting' : 'Cuddle, 2 min') + '</button>';
+    } else if (ph.m === 'sf') {
+      h += '<p>' + zpSay(ZP_STAGES.sf[Math.min(z.stage || 0, 4)]) + '.</p>';
+    } else h += '<p class="b-soft">Pick an approach in step 3 for timers.</p>';
+    var cap = e.zcap > 0 && e.zcap <= 60 ? e.zcap : 30;
+    if (nap && now - e.start >= cap * MIN) h += '<p class="wn-warn">' + zpSay(cap + ' minutes and no sleep. Get {her} up' + (e.zcap ? ': a pram walk or carrier, or wait for the next nap.' : ' and try again in 30 to 60 minutes, or a nap on the go.')) + '</p>';
+    else if (nap) h += '<p class="b-hint">' + zpSay((e.zcap ? 'Resettling gets about ' + cap : 'A nap gets about 30') + ' minutes. Not asleep by ' + bAt(e.start + cap * MIN) + '? Get {her} up and try again later.') + '</p>';
+    h += '<div class="b-row"><button class="b-btn p" data-b="sleep">' + zpSay('{She}’s asleep') + '</button><button class="b-btn" data-b="zp-giveup">No sleep, get up</button></div>';
+    h += '<label class="zp-beep"><input type="checkbox" data-b="zp-beep"' + (load('nursery.zbeep') ? ' checked' : '') + '> Soft beep on this phone when a wait ends</label>';
+    return h + '</div>';
+  }
+  // Redrawn each second while the Sleep tab is open: the settling clock and the night wait.
+  function zpTick() {
+    var now = Date.now(), n = document.querySelector('[data-zc="settle"]');
+    if (n) {
+      var e = pipLive('sleep');
+      if (e && e.settling) {
+        var z = zpCfg(), ph = zpPhase(e, z, now), t;
+        if (ph.len) {
+          t = ph.left > 0 ? (ph.ph === 'wait' ? 'Wait ' : ph.ph === 'cuddle' ? 'Cuddle ' : 'Pat ') + pclock(ph.left) : ph.ph === 'wait' ? 'Go in now' : ph.ph === 'cuddle' ? 'Back in the cot' : 'Cuddle time';
+          n.className = 'zp-clock' + (ph.left <= 0 ? ' go' : '');
+          var key = e.id + '|' + (e.zt && e.zt.at);
+          if (ph.left <= 0 && Baby.zRang !== key) { Baby.zRang = key; zpBeep(); }
+        } else { t = ph.m === 'sa' ? 'Go in' : pclock(now - e.start); n.className = 'zp-clock'; }
+        if (ph.len || ph.m === 'sa') t += ' · ' + pdur(now - e.start) + ' in';
+        if (n.textContent !== t) n.textContent = t;
+      }
+    }
+    var w = document.querySelector('[data-zc="wait"]');
+    if (w && Baby.zw) {
+      var s = now - Baby.zw, wt = s < 2 * MIN ? 'Waiting ' + pclock(s) : s < 5 * MIN ? 'Waiting ' + pclock(s) + ' · go in if still crying' : 'Waiting ' + pclock(s) + ' · time to go in';
+      w.className = 'zp-clock' + (s >= 2 * MIN ? ' go' : '');
+      if (w.textContent !== wt) w.textContent = wt;
+    }
+  }
+  var zpAudio = null;
+  function zpBeep() {
+    if (!load('nursery.zbeep')) return;
+    try {
+      zpAudio = zpAudio || new (window.AudioContext || window.webkitAudioContext)();
+      var o = zpAudio.createOscillator(), g = zpAudio.createGain(), t = zpAudio.currentTime;
+      o.type = 'sine'; o.frequency.value = 520; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.12, t + 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
+      o.connect(g); g.connect(zpAudio.destination); o.start(t); o.stop(t + 0.65);
+    } catch (err) { /* no sound on this device */ }
+    if (navigator.vibrate) navigator.vibrate(200);
+  }
+  // A new settle, with the timer when an approach is picked (Start settling on Today uses this too).
+  function zpSettleFields(now, m) {
+    var f = { start: now, running: true, end: null, settling: true };
+    if (m) { f.zm = m; f.zt = { m: m, ph: m === 'qf' ? 'pat' : 'go', at: now, i: 0, ck: 0, cb: now }; }
+    return f;
+  }
+  // Start settling with the timer, or put the timer on a settle already going.
+  function zpStartSettle(cap) {
+    if (!bReady()) return;
+    var z = zpCfg(), m = ZP_M[z.method] ? z.method : '';
+    fresh(function () {
+      var s = pipLive('sleep'), now = Date.now(), zt = m ? zpSettleFields(now, m).zt : null;
+      doLog(function (a) {
+        if (s && s.settling) { a.edit(s, function (x) { x.zm = m; x.zt = zt; }); return 'Timer on'; }
+        if (s) a.edit(s, function (x) { x.end = now; x.running = false; });
+        var f = zpSettleFields(now, m);
+        if (cap) f.zcap = cap;
+        a.add('sleep', f);
+        return 'Settling started';
+      });
+      Baby.zv = 'plan'; Baby.tab = 'sleep'; Baby.html = ''; Baby.paint();
+    });
+  }
+  function zpTimer(v) {
+    var e = pipLive('sleep');
+    if (!e || !e.settling || !bReady()) return;
+    var now = Date.now();
+    doLog(function (a) {
+      a.edit(e, function (x) {
+        var t = x.zt || { m: x.zm, i: 0, ck: 0, cb: x.start };
+        if (v === 'wait') t.ph = 'wait';
+        else if (v === 'go') { if (t.ph === 'wait') { t.i = (t.i || 0) + 1; t.ck = (t.ck || 0) + 1; } if (t.ph === 'cuddle') t.cb = now; t.ph = 'go'; }
+        else if (v === 'cuddle') { t.ph = 'cuddle'; t.cb = now; t.ck = (t.ck || 0) + 1; }
+        else if (v === 'pat') { t.ph = 'pat'; }
+        t.at = now; x.zt = t;
+      });
+      return v === 'wait' ? 'Wait started' : v === 'cuddle' ? 'Cuddle' : v === 'pat' ? 'Back to patting' : 'Going in';
+    });
+  }
+  // A nap attempt with no sleep: kept as a 'settle' entry, so it shows in the log but not as a sleep.
+  function zpGiveUp() {
+    var e = pipLive('sleep');
+    if (!e || !bReady()) return;
+    var now = Date.now();
+    doLog(function (a) { a.edit(e, function (x) { x.type = 'settle'; x.end = now; x.running = false; x.settling = false; }); return 'Logged: no sleep after ' + pdur(now - e.start); });
+  }
+
+  // ---- night wakes
+  function zpNightCard(z) {
+    var now = Date.now(), st = pipStats(now), m = ZP_M[z.method], who = zpPeople(), h = '<div class="b-card zp-card zp-now"><p class="wn-k">Night wake</p>';
+    if (Baby.zw) h += '<div class="zp-clock" data-zc="wait"></div><p class="b-hint">' + zpSay('Wait 2 to 5 minutes first: {she} may settle on {her} own.') + '</p>';
+    else h += '<p class="b-soft">' + zpSay('If {she} cries out, tap below and wait 2 to 5 minutes first.') + '</p>';
+    var due = st.anchor ? feedDue(st.anchor) : null, soon = due !== null && due - now <= HOUR;
+    if (due === null) h += '<p>No feeds logged yet to go by.</p>';
+    else if (soon) h += '<p><b>' + bEsc(due <= now ? 'A feed is due (since ' + bAt(due) + ').' : 'A feed is due at ' + bAt(due) + '.') + '</b> ' + bEsc((who.feeder ? who.feeder + ': feed' : 'Feed') + ' straight away, rather than settling and then feeding. Back in the cot awake, then settle' + (m ? ' with ' + m.name : '') + '.') + '</p>';
+    else h += '<p><b>' + bEsc('No feed due until ' + bAt(due) + '.') + '</b> ' + bEsc((who.other ? who.other + '’s turn' : 'The other parent’s turn') + ' (not the one who feeds): a quick check, a short cuddle, then settle' + (m ? ' with ' + m.name : '') + ' and keep at it.') + '</p>';
+    h += '<div class="b-stack" style="margin:.4em 0 0">' + (Baby.zw ? '<button class="b-btn" data-b="zp-wake-done">Done</button>' : '<button class="b-btn p" data-b="zp-wake">' + zpSay('{She}’s woken') + '</button>') +
+      (soon && !st.runFeed ? '<button class="b-btn" data-b="breast">Start feed</button>' : '') + '<button class="b-btn" data-b="zp-settle">Start settling</button></div>';
+    return h + '<p class="b-hint">' + zpLink('night') + '</p></div>';
+  }
+
+  // ---- naps: how she woke, and tips
+  function zpWokeCard(z, p) {
+    var last = pipStats(Date.now()).lastSleep, now = Date.now();
+    if (!last || !p || p.night || now - last.end > 30 * MIN || new Date(last.start).getHours() < 7) return '';
+    var h = '<div class="b-card zp-card"><p class="wn-k">' + bEsc('Nap over at ' + bAt(last.end) + ', ' + pdur(sleepLen(last))) + '</p>';
+    if (!last.wk) return h + '<b>' + zpSay('How did {she} wake?') + '</b><div class="b-chips zp-gap"><button class="b-chip" data-b="zp-woke" data-v="happy">Happy</button><button class="b-chip" data-b="zp-woke" data-v="grumpy">Grumpy</button></div></div>';
+    if (last.wk === 'happy') return h + '<b>Happy, so up you get</b><span class="b-soft">' + zpSay('Even after a short nap, if {she} wakes happy, get {her} up.') + '</span></div>';
+    return h + '<b>Grumpy</b><span class="b-soft">' + zpSay('Try resettling for 15 to 20 minutes. If {she} won’t go back, a pram walk or carrier, or wait for the next nap.') + '</span>' +
+      '<div class="b-stack" style="margin:.6em 0 0"><button class="b-btn p" data-b="zp-resettle">Resettle (20 min)</button></div></div>';
+  }
+  function zpNapsHtml(z, days) {
+    var h = '<div class="b-sh"><h2>Naps</h2><span>' + zpLink('naps') + '</span></div><ul class="b-rows zp-tips">';
+    h += '<li>' + zpSay('About 30 minutes to settle. Not asleep? Up, and try again in 30 to 60 minutes or a nap on the go.') + '</li>';
+    h += '<li>' + zpSay('Woke happy, even early: get {her} up. Woke grumpy: 15 to 20 minutes to resettle.') + '</li>';
+    if (okYmd(z.drop) && zpDayN(z.drop) <= 14) h += '<li><b>Dropping a nap:</b> ' + zpSay('for the first week or two, a 15 to 20 minute power nap late in the afternoon is fine. Keep 2 hours awake before bed.') + '</li>';
+    var wk = zpSettles(7).filter(function (e) { return e.type === 'sleep' && e.wk; }), hp = wk.filter(function (e) { return e.wk === 'happy'; }).length;
+    if (wk.length >= 3) h += '<li>' + bEsc('This week: ' + hp + ' of ' + wk.length + ' naps ended happy.') + '</li>';
+    return h + '</ul>';
+  }
+
+  // ---- reminders while an approach is new, and the checklist when sleep gets worse
+  function zpRemindCard(z) {
+    if (!ZP_M[z.method] || !okYmd(z.mstart)) return '';
+    var dn = zpDayN(z.mstart);
+    if (dn >= 1 && dn <= 5) return '<div class="b-card zp-card zp-cheer"><b>' + bEsc('Day ' + dn + ' of 5') + '</b><span class="b-soft">' + bEsc('Keep going. Same steps' + (z.phrase ? ', same phrase' : '') + ', and both of you doing it exactly the same way. Most babies need at least 3 to 4 days to catch on.') + '</span></div>';
+    var nn = zpNights(14), a = zpAvg(nn.slice(0, 7), function (x) { return x.wakes; }), b = zpAvg(nn.slice(7), function (x) { return x.wakes; });
+    var s1 = zpAvg(nn.slice(0, 7), function (x) { return x.settle; }), s2 = zpAvg(nn.slice(7), function (x) { return x.settle; });
+    if (dn > 12 && ((a !== null && b !== null && b - a >= 0.7) || (s1 !== null && s2 !== null && s2 > s1 * 1.4 && s2 - s1 >= 5 * MIN)))
+      return '<button class="b-card zp-card zp-warn" data-b="zp-worse"><b>Sleep has been harder this week</b><span class="b-soft">Tap for the checklist of things to look at first.</span></button>';
+    return '';
+  }
+  function zpWorseSheet() {
+    bOpenSheet('<h3>Sleep worse for over a week?</h3><p class="b-hint">' + zpSay('Before calling it a regression, look at these:') + '</p><ul class="b-rows zp-tips">' + ZP_WORSE.map(function (x) { return '<li>' + bEsc(x) + '</li>'; }).join('') + '</ul>' +
+      '<p class="b-hint">' + zpSay('Early wakes: check light, noise and the 4 to 5 am cold, try a slightly later bedtime or a bit less day sleep. Changes take about a week to show.') + ' ' + zpLink('worse') + '</p>' +
+      '<p class="b-hint">If you’re worried, check with your child and family health nurse or GP.</p>' + CANCEL.replace('Cancel', 'Close'));
+  }
+
+  // ---- progress: bedtime settling and night wakes, 14 nights
+  function zpProgressHtml(z) {
+    var nn = zpNights(14);
+    if (!nn.some(function (x) { return x.n; })) return '';
+    var topS = Math.max(15 * MIN, Math.max.apply(null, nn.map(function (x) { return x.settle || 0; }))), topW = Math.max(3, Math.max.apply(null, nn.map(function (x) { return x.wakes; })));
+    var startTs = okYmd(z.mstart) ? ymdMs(z.mstart) : null;
+    function bars(f, top, lab) {
+      return '<div class="zp-bars">' + nn.map(function (x) {
+        var v = f(x), on = startTs !== null && x.ts >= startTs;
+        return '<div class="zp-bar' + (on ? ' on' : '') + '" title="' + bEsc(bShortDate(x.ts)) + '"><i style="height:' + (v ? Math.max(4, Math.round(v / top * 100)) : 0) + '%"></i><small>' + (v === null ? '' : lab(v)) + '</small></div>';
+      }).join('') + '</div>';
+    }
+    var h = '<div class="b-sh"><h2>Progress</h2><span>Last 14 nights' + (startTs ? ', dark from day 1' : '') + '</span></div><div class="b-card zp-card">';
+    h += '<p class="wn-k">Bedtime settling (minutes)</p>' + bars(function (x) { return x.settle; }, topS, function (v) { return Math.round(v / MIN); });
+    h += '<p class="wn-k">Night wakes</p>' + bars(function (x) { return x.n ? x.wakes : null; }, topW, function (v) { return v; });
+    var recent = zpSettles(14).slice(0, 6);
+    if (recent.length) h += '<p class="wn-k">Recent settles</p><ul class="zp-log">' + recent.map(function (e) {
+      var ms = e.type === 'settle' ? e.end - e.start : e.fell - e.start, ck = e.zt && e.zt.ck;
+      return '<li><span>' + bEsc(bDayName(e.start) + ' ' + bAt(e.start)) + '</span><b>' + bEsc(e.type === 'settle' ? 'No sleep, ' + pdur(ms) : pdur(ms)) + '</b><small>' + bEsc([ZP_M[e.zm] ? ZP_M[e.zm].name : '', ck ? ck + (ck === 1 ? ' check' : ' checks') : '', e.by && e.by !== 'Nursery screen' ? e.by : ''].filter(Boolean).join(' · ')) + '</small></li>';
+    }).join('') + '</ul>';
+    return h + '<div class="b-stack" style="margin:.4em 0 0"><button class="b-btn g" data-b="zp-worse">Sleep worse for over a week?</button></div></div>';
+  }
+
+  // ---- changes: dropping a nap, swaddle weaning, night feeds
+  function zpChangesHtml(z, days) {
+    var h = '<div class="b-sh"><h2>Changes</h2></div>', hint = zpDropHint(days), r = zpRhythm(z, days), dd = zpDayN(z.drop);
+    if (dd >= 1 && dd <= 7) h += '<div class="b-card zp-card"><b>' + bEsc('Down to ' + r.naps + (r.naps === 1 ? ' nap' : ' naps') + ' since ' + bShortDate(ymdMs(z.drop))) + '</b><span class="b-soft">' + zpSay('Give it a week before changing anything else. A short power nap late in the afternoon is fine while {she} adjusts.') + '</span></div>';
+    else if (r.naps > 1) h += '<div class="b-card zp-card' + (hint.length ? ' zp-cheer' : '') + '"><b>' + (hint.length ? 'Ready to drop a nap?' : 'Dropping a nap') + '</b><span class="b-soft">' +
+      bEsc(hint.length ? 'Seen lately: ' + hint.join(', ') + '. Drop a nap only when the signs last a week.' : 'Usually the last nap goes, and the others move later. Check the signs over a week first.') + '</span>' +
+      '<div class="b-stack" style="margin:.6em 0 0"><button class="b-btn" data-b="zp-signs">Check the signs</button></div></div>';
+    var sw = zpDayN(z.sw);
+    if (sw >= 1 && sw <= 6) {
+      var step = sw <= 3 ? 'One arm out for naps (day ' + sw + ' of 3). Nights still swaddled.' : sw === 4 ? 'Both arms out for naps. Nights still swaddled.' : 'Unswaddled for naps and at night too.';
+      h += '<div class="b-card zp-card"><p class="wn-k">' + bEsc('Swaddle weaning, day ' + Math.min(sw, 5) + ' of 5') + '</p><b>' + bEsc(step) + '</b><div class="b-stack" style="margin:.6em 0 0"><button class="b-btn g" data-b="zp-sw-stop">Stop</button></div></div>';
+    } else if (!z.sw) h += '<div class="b-card zp-card"><b>Swaddle weaning</b><span class="b-soft">' + zpSay('Five days: one arm out for naps for 3 days, both arms out for naps on day 4, unswaddled at night on day 5. Stop swaddling straight away at the first signs of rolling.') + '</span><div class="b-stack" style="margin:.6em 0 0"><button class="b-btn" data-b="zp-sw">Start swaddle weaning</button></div><p class="b-hint">' + zpLink('room') + '</p></div>';
+    if (days >= 182) h += zpFeedsCard(z);
+    return h;
+  }
+  function zpFeedsCard(z) {
+    var h = '<div class="b-card zp-card"><b>Dropping night feeds</b>', nf = z.nf && okYmd(z.nf.start) ? z.nf : null;
+    var t = bDay0(Date.now()), nfrom = bNightStart(addDays(t, -1)), nto = t + NIGHT_TO * HOUR;
+    var feeds = pipList().filter(function (e) { return (e.type === 'breast' || e.type === 'bottle') && e.start >= nfrom + 30 * MIN && e.start < nto; }).sort(function (a, b) { return a.start - b.start; });
+    h += '<span class="b-soft">' + bEsc('Last night: ' + (feeds.length ? feeds.length + (feeds.length === 1 ? ' feed' : ' feeds') + ' (' + feeds.map(function (e) { return bAt(e.start); }).join(', ') + ')' : 'no night feeds logged') + '.') + '</span>';
+    if (!nf) return h + '<p class="wn-warn">Check with your child and family health nurse or GP before dropping night feeds. It suits babies from about 6 months who are gaining weight well.</p>' +
+      '<p class="b-soft">' + zpSay('One feed at a time, earliest first: either shorten it (1 to 2 minutes less, or 30 mL less, every 1 to 2 days) or stretch the gap between feeds (3 hours, then 4, then 5).') + '</p>' +
+      '<div class="b-stack" style="margin:.4em 0 0"><button class="b-btn" data-b="zp-nf" data-v="short">Start: shorten</button><button class="b-btn" data-b="zp-nf" data-v="gap">Start: stretch the gap</button></div><p class="b-hint">' + zpLink('feeds') + '</p></div>';
+    var dn = zpDayN(nf.start), msg = nf.way === 'gap' ? 'Aim for at least ' + Math.min(5, 3 + Math.floor((dn - 1) / 3)) + ' hours between night feeds (day ' + dn + ').' : 'Make the earliest night feed about ' + (Math.ceil(dn / 2) * 1.5) + ' minutes shorter (or ' + Math.ceil(dn / 2) * 30 + ' mL less) than at the start (day ' + dn + ').';
+    return h + '<p><b>' + bEsc(msg) + '</b></p><div class="b-stack" style="margin:.4em 0 0"><button class="b-btn g" data-b="zp-nf-stop">Stop</button></div></div>';
+  }
+
+  // ---- routines: tick as you go, cleared after 3 hours. Kept on this phone only.
+  function zpRoutinesHtml(days) {
+    var r = Baby.zr || (Baby.zr = load('nursery.zr') || {}), now = Date.now(), h = '<div class="b-sh"><h2>Routines</h2><span>' + zpLink('room') + '</span></div>';
+    return h + ['bed', 'nap'].map(function (k) {
+      var R = ZP_ROUT[k], cur = r[k] && now - r[k].at < 3 * HOUR ? r[k].d : {}, items = R.items.filter(function (x) { return days >= 213 || x.indexOf('7 months') < 0; });
+      var done = items.filter(function (x, i) { return cur[i]; }).length;
+      return '<div class="b-card zp-card"><p class="wn-k">' + bEsc(R.name + ', ' + R.len) + (done ? ' · ' + done + ' of ' + items.length : '') + '</p><ul class="zp-check">' + items.map(function (x, i) {
+        return '<li><button data-b="zp-tick" data-v="' + k + ' ' + i + '" aria-pressed="' + !!cur[i] + '">' + bEsc(x) + '</button></li>';
+      }).join('') + '</ul>' + (done ? '<button class="zp-lnk" data-b="zp-tick-clear" data-v="' + k + '">Clear</button>' : '') + '</div>';
+    }).join('');
+  }
+
+  // ---- sheets
+  function zpRhythmSheet() {
+    var z = zpCfg(), days = Math.max(122, zpAge().days || 0), naps = z.naps >= 0 ? z.naps : zpDefNaps(days), nap = z.nap || 45;
+    bOpenSheet('<h3>Daily rhythm</h3><div class="b-r2"><div class="b-field"><label for="zpW">Wake up</label><input class="b-in" id="zpW" type="time" value="' + (timeOk(z.wake) ? z.wake : '07:00') + '"></div>' +
+      '<div class="b-field"><label for="zpB">Bedtime</label><input class="b-in" id="zpB" type="time" value="' + (timeOk(z.bed) ? z.bed : timeOk(settings.pip.bed) ? settings.pip.bed : '19:00') + '"></div></div>' +
+      '<div class="b-field"><label>Naps a day</label>' + wnChips('zpn', [[1, '1'], [2, '2'], [3, '3'], [4, '4']], naps) + '</div>' +
+      '<div class="b-field"><label>Each nap</label>' + wnChips('zpl', [[30, '30 min'], [45, '45 min'], [60, '1 h'], [90, '1 h 30'], [120, '2 h']], nap) + '</div>' +
+      '<p class="b-hint">' + zpSay('Naps in steps of {her} sleep cycle (about 30 or 45 minutes) wake {her} at a light point. Saving also sets the bedtime the rest of the app uses.') + '</p>' +
+      '<div class="b-row"><button class="b-btn g" data-b="cancel">Cancel</button><button class="b-btn p" data-b="zp-rhythm-save">Save</button></div>');
+  }
+  function zpTweakSheet() {
+    var z = zpCfg(), m = z.method, tw = z.tweaks || [];
+    bOpenSheet('<h3>' + bEsc(ZP_M[m] ? ZP_M[m].name : 'Settling') + '</h3>' +
+      '<div class="b-field"><label for="zpP">Your settling phrase (both of you say the same words)</label><input class="b-in" id="zpP" type="text" maxlength="60" value="' + bEsc(z.phrase || '') + '" placeholder="for example Shh shh, sleepy time" autocomplete="off"></div>' +
+      (m === 'sa' ? '<div class="b-field"><label>Waits</label>' + wnChips('zps', Object.keys(ZP_SETS).map(function (k) { return [k, ZP_SETS[k].name]; }), ZP_SETS[z.set] ? z.set : 'std') + '</div>' +
+        '<div class="b-field"><label>Cuddle break</label>' + wnChips('zpc', [['y', 'Every 10 min, about 2 min'], ['n', 'None']], z.cuddle ? 'y' : 'n') + '</div>' : '') +
+      '<div class="b-field"><label>Tweaks</label><div class="b-chips">' + (ZP_TWEAKS[m] || []).map(function (t) { return '<button class="b-chip" data-b="zp-chip-t" data-v="' + bEsc(t) + '" aria-pressed="' + (tw.indexOf(t) >= 0) + '">' + bEsc(t) + '</button>'; }).join('') + '</div></div>' +
+      '<p class="b-hint">Whatever you pick, both carers do it exactly the same way: the same pat, the same words or tune.</p>' +
+      '<div class="b-row"><button class="b-btn g" data-b="cancel">Cancel</button><button class="b-btn p" data-b="zp-tweak-save">Save</button></div>');
+  }
+  function zpSignsSheet() {
+    bOpenSheet('<h3>Ready to drop a nap?</h3><p class="b-hint">' + zpSay('Tick what you’ve seen most days for a week. Several of these together suggest {she} is ready.') + '</p><div class="b-chips">' +
+      ZP_SIGNS.map(function (s) { return '<button class="b-chip" data-b="zp-chip-t" data-v="' + bEsc(s) + '" aria-pressed="false">' + bEsc(s) + '</button>'; }).join('') + '</div>' +
+      '<p class="b-hint">' + zpSay('Usually the last nap goes and the others move later. For the first week or two a short power nap late in the afternoon helps.') + ' ' + zpLink('naps') + '</p>' +
+      '<div class="b-row"><button class="b-btn g" data-b="cancel">Not yet</button><button class="b-btn p" data-b="zp-drop">Drop a nap</button></div>');
+  }
+
+  function zpAct(a, v, node) {
+    var z = zpCfg();
+    switch (a) {
+      case 'zp-view': Baby.zv = v; save('nursery.zv', v); Baby.html = ''; bEl.body.scrollTop = 0; Baby.paint(); bFade(); break;
+      case 'zp-open': Baby.tab = 'sleep'; Baby.zv = 'plan'; save('nursery.zv', 'plan'); Baby.html = ''; if (Baby.sheet) bCloseSheet(); Baby.paint(); bFade(); break;
+      case 'zp-peek': save('nursery.zpeek', true); Baby.html = ''; Baby.paint(); break;
+      case 'zp-unpeek': try { localStorage.removeItem('nursery.zpeek'); } catch (e) { /* ignore */ } Baby.html = ''; Baby.paint(); break;
+      case 'zp-by': if (v === 'corrected' && !zpAge().due) break; zpSet(function (x) { x.by = v; }); break;
+      case 'zp-mood': zpSet(function (x) { x.mood = x.mood === v ? '' : v; }); break;
+      case 'zp-rhythm': zpRhythmSheet(); break;
+      case 'zp-rhythm-save': {
+        var w = $('zpW').value, b = $('zpB').value, n = +wnPicked('zpn'), l = +wnPicked('zpl');
+        if (!timeOk(w) || !timeOk(b)) { toast('Add a wake time and a bedtime', false); break; }
+        if (hm(b) < 16 * 60) { toast('Bedtime needs to be 4 pm or later', false); break; }
+        bCloseSheet();
+        settings.pip.bed = b;
+        zpSet(function (x) { x.wake = w; x.bed = b; if (n) x.naps = n; if (l) x.nap = l; x.rstart = bYmd(Date.now()); });
+        toast('Rhythm saved. Try it for a week.', false);
+        break;
+      }
+      case 'zp-method': zpSet(function (x) { x.method = v; x.mstart = bYmd(Date.now()); x.stage = 0; x.tweaks = []; if (v === 'sa' && x.cuddle === undefined) x.cuddle = true; }); toast(ZP_M[v].name + ' it is. 5 days and nights, both of you the same.', false); break;
+      case 'zp-method-change':
+        bOpenSheet('<h3>Change the approach?</h3><p class="b-hint">' + zpSay('Switching often makes it harder for {her}. If one isn’t working after 5 days, a break and another go in a month is fine too.') + '</p>' +
+          '<div class="b-row"><button class="b-btn g" data-b="cancel">Keep it</button><button class="b-btn p" data-b="zp-method-clear">Pick again</button></div>');
+        break;
+      case 'zp-method-clear': bCloseSheet(); zpSet(function (x) { x.method = ''; x.mstart = ''; x.stage = 0; }); break;
+      case 'zp-stage': zpSet(function (x) { x.stage = Math.max(0, Math.min(4, (x.stage || 0) + (+v))); }); break;
+      case 'zp-tweak': zpTweakSheet(); break;
+      case 'zp-chip-t': node.setAttribute('aria-pressed', node.getAttribute('aria-pressed') !== 'true'); break;
+      case 'zp-tweak-save': {
+        var ph = $('zpP').value.trim().slice(0, 60), on = [], set = wnPicked('zps'), cu = wnPicked('zpc');
+        Array.prototype.forEach.call(bEl.sheet.querySelectorAll('[data-b="zp-chip-t"][aria-pressed="true"]'), function (c) { on.push(c.getAttribute('data-v')); });
+        bCloseSheet();
+        zpSet(function (x) { x.phrase = ph; x.tweaks = on; if (set) x.set = set; if (cu) x.cuddle = cu === 'y'; });
+        break;
+      }
+      case 'zp-settle': zpStartSettle(); break;
+      case 'zp-resettle': zpStartSettle(20); break;
+      case 'zp-t': zpTimer(v); break;
+      case 'zp-giveup': zpGiveUp(); break;
+      case 'zp-beep': if (node.checked) { save('nursery.zbeep', true); zpBeep(); } else { try { localStorage.removeItem('nursery.zbeep'); } catch (e) { /* ignore */ } } break;
+      case 'zp-wake': Baby.zw = Date.now(); Baby.html = ''; Baby.paint(); break;
+      case 'zp-wake-done': Baby.zw = 0; Baby.html = ''; Baby.paint(); break;
+      case 'zp-woke': {
+        var ls = pipStats(Date.now()).lastSleep;
+        if (!ls || !bReady()) break;
+        doLog(function (x) { x.edit(ls, function (y) { y.wk = v; }); return v === 'happy' ? 'Woke happy' : 'Woke grumpy'; });
+        break;
+      }
+      case 'zp-worse': zpWorseSheet(); break;
+      case 'zp-signs': zpSignsSheet(); break;
+      case 'zp-drop': {
+        var days = Math.max(122, zpAge().days || 0), cur = zpRhythm(z, days).naps;
+        bCloseSheet();
+        if (cur <= 1) break;
+        zpSet(function (x) { x.naps = cur - 1; x.drop = bYmd(Date.now()); x.rstart = bYmd(Date.now()); });
+        toast('Down to ' + (cur - 1) + (cur - 1 === 1 ? ' nap' : ' naps') + '. The rhythm has moved them later.', false);
+        break;
+      }
+      case 'zp-sw': zpSet(function (x) { x.sw = bYmd(Date.now()); }); break;
+      case 'zp-sw-stop': zpSet(function (x) { x.sw = 'done'; }); break;
+      case 'zp-nf': zpSet(function (x) { x.nf = { start: bYmd(Date.now()), way: v === 'gap' ? 'gap' : 'short' }; }); break;
+      case 'zp-nf-stop': zpSet(function (x) { x.nf = null; }); break;
+      case 'zp-tick': {
+        var p = String(v).split(' '), r = Baby.zr || (Baby.zr = load('nursery.zr') || {}), now = Date.now();
+        if (!r[p[0]] || now - r[p[0]].at >= 3 * HOUR) r[p[0]] = { at: now, d: {} };
+        r[p[0]].d[p[1]] = !r[p[0]].d[p[1]]; r[p[0]].at = now;
+        save('nursery.zr', r); Baby.html = ''; Baby.paint();
+        break;
+      }
+      case 'zp-tick-clear': { var r2 = Baby.zr || {}; delete r2[v]; save('nursery.zr', r2); Baby.html = ''; Baby.paint(); break; }
+    }
   }
 
   // ---------- the Stats tab: every number, day by day and week by week, set against what is usual for her age ----------
@@ -5925,6 +6530,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     }
     if (t === 'settings') bDevAdopt(); else bDevRelease();
     if (t === 'today') { bPaintHero(); bTimes(); wnTick(); }
+    if (t === 'sleep') zpTick();
     if (t === 'settings') bPaintImp();
   };
   Baby.tick = function () {
@@ -5932,6 +6538,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     var m = Math.floor(Date.now() / MIN);
     if (m !== Baby.minute) { Baby.minute = m; Baby.paint(); }
     if (Baby.tab === 'today') { bPaintHero(); bTimes(); wnTick(); }
+    if (Baby.tab === 'sleep') zpTick();
     bPaintHead();
   };
   function bFade() {
@@ -6704,6 +7311,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   function bAct(a, node) {
     var v = node.getAttribute ? node.getAttribute('data-v') : null, bt = Baby.bt, n;
     if (a.indexOf('wn-') === 0) { wnAct(a, v, node); return; }
+    if (a.indexOf('zp-') === 0) { zpAct(a, v, node); return; }
     switch (a) {
       case 'tab': Baby.tab = v; Baby.html = ''; Baby.confirm = ''; bEl.body.scrollTop = 0; if (Baby.sheet) bCloseSheet(); Baby.paint(); bFade(); if (v === 'settings') Remind.check(); break;
       case 'menu': showControls(true); break;

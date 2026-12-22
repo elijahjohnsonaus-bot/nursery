@@ -120,9 +120,31 @@ export function sleepPlan({ all, now, off = 0, dob = '', due = '', basis = 'due'
   return p;
 }
 
+// ---- the settling timer from the Sleep plan (zpPhase in index.html), so the Lock Screen can show the next check.
+// Waits for Supported Accelerated, in seconds. Keep in step with ZP_SETS in index.html.
+export const ZP_SETS = { std: [30, 60, 120, 180, 240], slow: [30, 60, 90, 120, 150, 180, 210, 240], long: [120, 240, 360, 480, 600] };
+const ZP_NAMES = { sa: 'Supported Accelerated', qf: 'Quick Fade', sf: 'Slow Fade' };
+export function settleNow(all, zplan) {
+  const e = all.filter((x) => x.type === 'sleep' && x.running && x.settling).sort((a, b) => b.start - a.start)[0];
+  if (!e) return null;
+  const t = e.zt && typeof e.zt === 'object' ? e.zt : {}, m = ZP_NAMES[t.m] ? t.m : ZP_NAMES[e.zm] ? e.zm : '';
+  const at = num(t.at) ? t.at : e.start;
+  let phase = 'settling', len = 0;
+  if (m === 'sa') {
+    const w = ZP_SETS[zplan && zplan.set] || ZP_SETS.std, i = Number.isInteger(t.i) && t.i >= 0 ? t.i : 0;
+    phase = t.ph === 'wait' ? 'wait' : t.ph === 'cuddle' ? 'cuddle' : 'go';
+    len = phase === 'wait' ? w[Math.min(i, w.length - 1)] * 1000 : phase === 'cuddle' ? 2 * MIN : 0;
+  } else if (m === 'qf') {
+    phase = t.ph === 'cuddle' ? 'cuddle' : 'pat';
+    len = (phase === 'cuddle' ? 2 : 10) * MIN;
+  }
+  // phaseEnds: when the wait, pat or cuddle is up (null when nothing is timed, such as "go in now" or Slow Fade).
+  return { method: m, name: m ? ZP_NAMES[m] : '', since: e.start, phase, phaseAt: at, phaseEnds: len ? at + len : null, checks: num(t.ck) ? t.ck : 0 };
+}
+
 // entries: every entry held (an object of id -> entry, or an array). gap: minutes between feeds. stash: the batches.
 // room: { temp, hum, at } or null. off: the phone's minutes east of UTC. age: { dob, due, basis, bed } from the settings.
-export function buildGlance({ entries, gap, baby, stash, room, now, off, age }) {
+export function buildGlance({ entries, gap, baby, stash, room, now, off, age, zplan }) {
   const all = (Array.isArray(entries) ? entries : Object.values(entries || {}))
     .filter((e) => e && typeof e === 'object' && !e.deleted && num(e.start) && e.start > 0 && e.start <= now + MIN);
 
@@ -173,6 +195,7 @@ export function buildGlance({ entries, gap, baby, stash, room, now, off, age }) 
     nextFeed: feed ? { due: feed.start + gapMin * MIN, gapMin } : null,
     sleep,
     plan: sleepPlan({ all, now, off: num(off) && Math.abs(off) <= 840 ? off : 0, ...(age || {}) }),
+    settle: settleNow(all, zplan),
     nappy,
     day,
     room: roomOut,
