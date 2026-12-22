@@ -818,13 +818,14 @@ body.night .b-cc{box-shadow:inset 0 0 0 1px var(--hair)}
 .b-mst b{display:block; font-weight:600; line-height:1.35}
 .b-mst small{display:block; font-size:.8em; color:var(--mute); margin-top:.15em}
 .b-mseg{display:flex; gap:.35em; margin-top:.55em}
-.b-mseg button{flex:1; min-height:2.3em; padding:.3em .4em; border:0; border-radius:999px; background:var(--sf2); color:var(--ink); font:inherit; font-size:.86em; font-weight:500}
-.b-mseg button[aria-pressed="true"]{color:#fff; font-weight:600}
+.b-mseg button{flex:1; min-height:2.6em; padding:.3em .4em; border:0; border-radius:999px; background:var(--sf); color:var(--brand); box-shadow:inset 0 0 0 1.5px var(--brand); font:inherit; font-size:.88em; font-weight:600; cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent}
+.b-mseg button[aria-pressed="true"]{color:#fff; box-shadow:none}
 .b-msr.y .b-mseg button[aria-pressed="true"]{background:var(--sage)}
 .b-msr.s .b-mseg button[aria-pressed="true"]{background:var(--honey)}
-.b-msr.n .b-mseg button[aria-pressed="true"]{background:var(--mute)}
-.b-mseg button:disabled{opacity:.35}
+.b-msr.n .b-mseg button[aria-pressed="true"]{background:var(--rose)}
+.b-msr.y .b-mseg button[aria-pressed="true"], .b-msr.s .b-mseg button[aria-pressed="true"], .b-msr.n .b-mseg button[aria-pressed="true"]{box-shadow:none}
 body.night .b-msl{box-shadow:inset 0 0 0 1px var(--hair)}
+body.night .b-mseg button{background:#000; color:var(--ink); box-shadow:inset 0 0 0 1px var(--hair)}
 body.night .b-mseg button[aria-pressed="true"]{background:var(--ink) !important; color:#000}
 .b-msband{fill:var(--sage-t); stroke:none}
 body.night .b-msband{fill:var(--sf2)}
@@ -1472,7 +1473,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
 (function () {
   'use strict';
 
-  var VERSION = '22 Dec 2026, v38';
+  var VERSION = '22 Dec 2026, v39';
 
   // ---------- small helpers ----------
   function $(id) { return document.getElementById(id); }
@@ -6475,8 +6476,8 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   }
   // Where one milestone stands: st is y, s, n or '' (not answered), at the day it was answered (or the first's day).
   function msState(m, ans, fm) {
-    var a = ans[m[0]], f = m[6] && fm[m[6]], r = a ? { st: a.charAt(0), at: a.length > 1 ? msD8ms(a.slice(1)) : null, first: null } : { st: '', at: null, first: null };
-    if (f) { r.first = f; if (r.st !== 'y' || !r.at || f.start < r.at) { r.st = 'y'; r.at = f.start; } }
+    var a = ans[m[0]], f = m[6] && fm[m[6]], r = a ? { st: a.charAt(0), at: a.length > 1 ? msD8ms(a.slice(1)) : null, first: f || null } : { st: '', at: null, first: f || null };
+    if (f && !a) { r.st = 'y'; r.at = f.start; }   // a saved first counts as Yes until an answer is picked here
     return r;
   }
   function msWk(w) {
@@ -6502,7 +6503,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       if (!s.st && m[4] <= w + 2) r.todo++;
       if (s.st === 'n' && m[5] + 4 <= w) r.late.push(m);
     });
-    r.age = msSkillsAge(list, r.score);
+    r.age = msSkillsAge(list, ans, fm);
     if (!r.hi) r.status = 'early';
     else if (r.todo) r.status = 'check';
     else if (r.score > r.mid && r.score >= r.hi && r.hi > r.mid) r.status = 'ahead';
@@ -6511,11 +6512,22 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     return r;
   }
   // The age at which a typical baby is doing as many of these as she is (by when each is often seen).
-  function msSkillsAge(list, score) {
-    if (score <= 0) return null;
-    var often = list.map(function (m) { return m[4]; }).sort(function (a, b) { return a - b; }), need = Math.ceil(score - 1e-9);
-    if (need > often.length) return 104;
-    return often[need - 1];
+  // Worked out from the answered milestones only: the age (in weeks) at which a typical baby would give the most
+  // of the same answers, where a typical baby does a milestone once it is often seen (Starting counts as half). An
+  // unanswered milestone doesn't count either way. If every answer is Yes it is the age the latest of them is often seen.
+  function msSkillsAge(list, ans, fm) {
+    var got = [];
+    list.forEach(function (m) { var s = msState(m, ans, fm); if (s.st) got.push([m[4], s.st === 'y' ? 1 : s.st === 's' ? 0.5 : 0]); });
+    if (!got.some(function (g) { return g[1] > 0; })) return null;
+    var best = Infinity, from = 0, to = 0, run = false, t;
+    for (t = 0; t <= 104; t += 0.5) {
+      var err = 0;
+      got.forEach(function (g) { err += g[0] <= t ? 1 - g[1] : g[1]; });
+      if (err < best - 1e-9) { best = err; from = to = t; run = true; }
+      else if (Math.abs(err - best) < 1e-9 && run) to = t;
+      else run = false;
+    }
+    return to >= 104 ? from : (from + to) / 2;
   }
   function msAgeWeeks(a) { return a.days === null ? null : Math.max(0, a.days) / 7; }
   // The other age (corrected when the tick is actual, and the other way round), in weeks, or null without a due date.
@@ -6527,14 +6539,14 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   }
   // The milestones a check-in asks about: not answered yet, or Starting or Not yet answered 2 weeks ago or more,
   // up to 4 weeks past the older of her two ages, the ones usually seen first first.
-  function msQueue() {
+  function msQueue(allAges) {
     var ag = msAges(), ans = msAns(), fm = msFirstMap(), now = Date.now();
     if (!ag) return [];
-    var w = Math.max(ag.act, ag.cor || 0) + 4;
+    var w = allAges ? 999 : Math.max(ag.act, ag.cor || 0) + 4;
     return msList().filter(function (m) {
       if (m[3] > w) return false;
       var s = msState(m, ans, fm);
-      return !s.st || (s.st !== 'y' && (!s.at || now - s.at >= 14 * DAY));
+      return allAges ? !s.st : !s.st || (s.st !== 'y' && (!s.at || now - s.at >= 14 * DAY));
     }).sort(function (p, q) { return p[4] - q[4] || p[5] - q[5]; }).map(function (m) { return m[0]; });
   }
   function msSave(id, st) {
@@ -6582,21 +6594,23 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   function msRow(m, ans, fm) {
     var s = msState(m, ans, fm);
     return '<li class="b-msr ' + (s.st || 'q') + '"><button class="b-mst" data-b="ms-open" data-v="' + m[0] + '"><b>' + bEsc(say(m[2])) + '</b><small>Usually ' + bEsc(msWin(m)) +
-      (s.first ? ' · saved as a first' : s.st && s.at ? ' · ' + bEsc(MS_ST[s.st].toLowerCase()) + ' since ' + bEsc(bShortDate(s.at)) : '') + '</small></button>' +
+      (s.first && !ans[m[0]] ? ' · saved as a first' : s.st && s.at ? ' · ' + bEsc(MS_ST[s.st].toLowerCase()) + ' since ' + bEsc(bShortDate(s.at)) : '') + '</small></button>' +
       '<div class="b-mseg" role="group" aria-label="' + bEsc(say(m[2])) + '">' + ['y', 's', 'n'].map(function (k) {
-        return '<button data-b="ms-set" data-v="' + m[0] + ':' + k + '" aria-pressed="' + (s.st === k) + '"' + (s.first && k !== 'y' ? ' disabled' : '') + '>' + MS_ST[k] + '</button>';
+        return '<button data-b="ms-set" data-v="' + m[0] + ':' + k + '" aria-pressed="' + (s.st === k) + '">' + MS_ST[k] + '</button>';
       }).join('') + '</div></li>';
   }
   function msHtml(a) {
     var ms = Baby.ms, ans = msAns(), fm = msFirstMap(), w = msAgeWeeks(a), ag = msAges(), list = msList(), h = '';
     if (!list.length) return '<div class="b-none">The milestone list didn’t load. Check the connection and reload.</div>';
     if (w === null) return '<div class="b-none">Add the birthday in Settings to see the milestones.</div>';
-    var all = msCalc(list, w, ans, fm), q = msQueue();
+    var all = msCalc(list, w, ans, fm), q = msQueue(), qa = msQueue(true).length;
     // the top card: her skills age against both her ages
     h += '<div class="b-cc b-mstop"><div class="b-cch"><span>' + bEsc(say('{Her} skills look like')) + '</span><b>' + (all.age === null ? '–' : (all.age >= 104 ? '2 years +' : 'about ' + bEsc(msWk(all.age)))) + '</b></div>' +
       '<p class="b-soft">' + (ag ? (ag.cor !== null ? 'Corrected age ' + bEsc(msWk(ag.cor)) + ' · actual age ' + bEsc(msWk(ag.act)) : 'Age ' + bEsc(msWk(ag.act))) : '') + '. ' +
-      bEsc(all.yes + ' milestones done' + (all.starting ? ', ' + all.starting + ' starting' : '') + '.') + (all.todo ? ' ' + bEsc(all.todo + ' around ' + say('{her}') + ' age not answered yet, so this may be low.') : '') + '</p>' +
-      '<div class="b-stack"><button class="b-btn p" data-b="ms-check"' + (q.length ? '' : ' disabled') + '>' + (q.length ? (Object.keys(ans).length ? 'Check in (' + q.length + ')' : 'Start the check-in (' + q.length + ')') : 'All caught up') + '</button></div></div>';
+      bEsc(all.yes + ' milestones done' + (all.starting ? ', ' + all.starting + ' starting' : '') + '.') + (all.todo ? ' ' + bEsc(all.todo + ' around ' + say('{her}') + ' age not answered yet. Answering them makes it more accurate.') : '') + '</p>' +
+      '<div class="b-stack">' + (q.length ? '<button class="b-btn p" data-b="ms-check">' + (Object.keys(ans).length ? 'Check in (' + q.length + ')' : 'Start the check-in (' + q.length + ')') + '</button>' : '') +
+      (qa ? '<button class="b-btn' + (q.length ? ' g' : ' p') + '" data-b="ms-check" data-v="all">Answer all ages (' + qa + ' left)</button>' : '<span class="b-soft">Every milestone is answered. Tap any one below to change it.</span>') + '</div>' +
+      '<p class="b-cap">Skills age uses only the milestones you’ve answered: it’s the age at which a typical baby would give the same answers.</p></div>';
     // the four areas
     h += '<div class="b-sh"><h2>Areas</h2><span>' + bEsc('against babies ' + msWk(w) + (a.byDue && a.early > 0 ? ' corrected' : '')) + '</span></div><ul class="b-cl2">';
     G.msAreas.forEach(function (ar) {
@@ -6649,12 +6663,12 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     Baby.bt = { ms: id };
     bOpenSheet('<h3>' + bEsc(say(m[2])) + '</h3><p class="b-hint">' + bEsc(ar.long + ' · ' + sk[1]) + '</p>' +
       '<p>' + bEsc('Some babies start ' + (m[3] < 1 ? 'from birth' : 'at ' + msWk(m[3])) + ', it is often seen around ' + msWk(m[4]) + ', and most babies are doing it by ' + msWk(m[5]) + '.') + '</p>' +
-      '<div class="b-chips big">' + ['y', 's', 'n'].map(function (k) { return '<button class="b-chip" data-b="ms-set" data-v="' + id + ':' + k + ':sheet" aria-pressed="' + (s.st === k) + '"' + (s.first && k !== 'y' ? ' disabled' : '') + '>' + MS_ST[k] + '</button>'; }).join('') + '</div>' +
-      (s.first ? '<p class="b-soft">' + bEsc('Saved as a first on ' + bDate(s.first.start) + ', so it counts as Yes from that day.') + '</p><div class="b-row"><button class="b-btn g" data-b="first-view" data-v="' + bEsc(s.first.id) + '">See the first</button></div>' :
+      '<div class="b-chips big">' + ['y', 's', 'n'].map(function (k) { return '<button class="b-chip" data-b="ms-set" data-v="' + id + ':' + k + ':sheet" aria-pressed="' + (s.st === k) + '">' + MS_ST[k] + '</button>'; }).join('') + '</div>' +
+      (s.first && !msAns()[id] ? '<p class="b-soft">' + bEsc('Saved as a first on ' + bDate(s.first.start) + ', so it counts as Yes from that day. Pick another answer to change it.') + '</p><div class="b-row"><button class="b-btn g" data-b="first-view" data-v="' + bEsc(s.first.id) + '">See the first</button></div>' :
         (s.st === 'y' || s.st === 's') ? '<div class="b-field"><label for="msD">' + (s.st === 'y' ? 'Doing it since' : 'Starting since') + '</label><input class="b-in" id="msD" type="date" value="' + bYmd(s.at || Date.now()) + '" max="' + bYmd(Date.now()) + '"></div>' +
           '<div class="b-row"><button class="b-btn g" data-b="ms-date">Save the date</button>' + (m[6] && s.st === 'y' ? '<button class="b-btn g" data-b="ms-first" data-v="' + m[6] + '">Save as a first too</button>' : '') + '</div>' : '') +
       '<h4>How to help</h4><p>' + bEsc(say(sk[2])) + '</p>' +
-      '<div class="b-row">' + (s.st && !s.first ? '<button class="b-btn g" data-b="ms-set" data-v="' + id + '::sheet">Clear</button>' : '') + '<button class="b-btn p" data-b="cancel">Done</button></div>');
+      '<div class="b-row">' + (msAns()[id] ? '<button class="b-btn g" data-b="ms-set" data-v="' + id + '::sheet">Clear</button>' : '') + '<button class="b-btn p" data-b="cancel">Done</button></div>');
   }
   // The check-in: one milestone at a time.
   function msCheckSheet() {
@@ -6666,14 +6680,15 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       Baby.msq = null;
       bOpenSheet('<h3>All done</h3><p>' + bEsc(c.n ? c.n + (c.n === 1 ? ' answer saved.' : ' answers saved.') : 'Nothing changed.') + '</p>' +
         (all.age !== null ? '<p>' + bEsc(say('{Her} skills look like a typical baby of about ' + msWk(all.age) + '.')) + '</p>' : '') +
-        '<p class="b-hint">' + bEsc(say('Not yet and Starting ones come back in a check-in after a couple of weeks.')) + '</p><div class="b-row"><button class="b-btn p" data-b="cancel">Done</button></div>');
+        '<p class="b-hint">' + bEsc(say('Not yet and Starting ones come back in a check-in after a couple of weeks. You can change any answer from the checklist.')) + '</p>' +
+        '<div class="b-row">' + (msQueue(true).length ? '<button class="b-btn g" data-b="ms-check" data-v="all">Keep going with older ones</button>' : '') + '<button class="b-btn p" data-b="cancel">Done</button></div>');
       return;
     }
-    var m = msById(c.list[c.i]), ar = msArea(m), sk = msSkill(m[1]);
+    var m = msById(c.list[c.i]), ar = msArea(m), sk = msSkill(m[1]), cur = msAns()[m[0]], ck = cur ? cur.charAt(0) : '';
     bOpenSheet('<p class="b-hint">' + (c.i + 1) + ' of ' + c.list.length + ' · ' + bEsc(ar.long) + '</p><h3>' + bEsc(say('Does {she}…')) + '</h3>' +
       '<p class="b-msq">' + bEsc(say(m[2])) + '</p><p class="b-soft">' + bEsc(sk[1] + '. Usually ' + msWin(m) + '.') + '</p>' +
-      '<div class="b-chips big"><button class="b-chip" data-b="ms-ans" data-v="y">Yes</button><button class="b-chip" data-b="ms-ans" data-v="s">Starting</button><button class="b-chip" data-b="ms-ans" data-v="n">Not yet</button></div>' +
-      '<div class="b-row"><button class="b-btn g" data-b="ms-ans" data-v="">Skip</button><button class="b-btn g" data-b="ms-done">Finish for now</button></div>');
+      '<div class="b-chips big">' + ['y', 's', 'n'].map(function (k) { return '<button class="b-chip" data-b="ms-ans" data-v="' + k + '" aria-pressed="' + (ck === k) + '">' + MS_ST[k] + '</button>'; }).join('') + '</div>' +
+      '<div class="b-row">' + (c.i ? '<button class="b-btn g" data-b="ms-back">Back</button>' : '') + '<button class="b-btn g" data-b="ms-ans" data-v="">' + (ck ? 'Keep it' : 'Skip') + '</button><button class="b-btn g" data-b="ms-done">Finish for now</button></div>');
   }
   function msAct(a, v) {
     switch (a) {
@@ -6697,12 +6712,13 @@ body.night .appage .h-cal .cal-ev{background:transparent}
         break;
       }
       case 'ms-first': bCloseSheet(); if (bReady()) bFirstSheet(v); break;
-      case 'ms-check': { var q = msQueue(); if (!q.length) break; Baby.msq = { list: q.slice(0, 20), i: 0, n: 0 }; msCheckSheet(); break; }
+      case 'ms-check': { var all = v === 'all', q = msQueue(all); if (!q.length) break; Baby.msq = { list: q, i: 0, n: 0, all: all }; msCheckSheet(); break; }
       case 'ms-ans': {
         var c = Baby.msq; if (!c) break;
-        if (v) { msSave(c.list[c.i], v + msD8(Date.now())); c.n++; }
+        if (v) { msSave(c.list[c.i], v + msD8(Date.now())); c.n++; Baby.paint(); }
         c.i++; msCheckSheet(); break;
       }
+      case 'ms-back': { var cb = Baby.msq; if (cb && cb.i > 0) { cb.i--; msCheckSheet(); } break; }
       case 'ms-done': if (Baby.msq) { Baby.msq.i = Baby.msq.list.length; msCheckSheet(); } break;
     }
   }

@@ -78,8 +78,9 @@ There is no separate Health tab: it is the **Health** view at the top of the Sta
 
 Development tracking along the lines of the paid part of Kinedu, with our own list. **Milestones** is the second view in the Stats tab, so the **Corrected age / Actual age** tick at the top of Stats switches every comparison on it.
 
-- **Skills age**: at the top, the age at which a typical baby is doing as many milestones as she is, beside her corrected and actual age, and how many are done, starting, or still to answer around her age.
-- **Check in**: asks about the milestones around her age one at a time (up to 20 a go): Yes (does it most of the time), Starting, Not yet or Skip. It covers up to 4 weeks past the older of her two ages, and asks again about Starting and Not yet ones after 2 weeks.
+- **Skills age**: at the top, beside her corrected and actual age. It is worked out from the answered milestones only (unanswered ones don't count either way): the age at which a typical baby would give the most of the same answers, where a typical baby does a milestone once it is often seen and Starting counts as half.
+- **Check in**: asks about the milestones around her age one at a time: Yes (does it most of the time), Starting, Not yet or Skip, with Back to change the last one. It covers up to 4 weeks past the older of her two ages, and asks again about Starting and Not yet ones after 2 weeks. **Answer all ages** (and **Keep going with older ones** at the end of a check-in) goes on through every milestone not answered yet, up to 2 years.
+- Every answer can be changed with one tap, in the checklist or the milestone's sheet. A saved first counts as Yes until an answer is picked.
 - **Areas**: Moving and hands, Thinking and exploring, Talking and understanding, People and feelings. Each shows her count on a bar shaded from what most babies her age do to what the earliest starters do, with a line for what is often seen, a label (On track, Ahead for her age, Worth practising, Check in to see, Starts soon) and a skills age for that area. Tap an area to open its list and chart.
 - **Coming up**: the next three milestones, with a way to help.
 - **Over time**: milestones done by age, like a growth chart, against the usual range for each age.
