@@ -1473,7 +1473,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
 (function () {
   'use strict';
 
-  var VERSION = '22 Dec 2026, v39';
+  var VERSION = '22 Dec 2026, v40';
 
   // ---------- small helpers ----------
   function $(id) { return document.getElementById(id); }
@@ -6503,7 +6503,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       if (!s.st && m[4] <= w + 2) r.todo++;
       if (s.st === 'n' && m[5] + 4 <= w) r.late.push(m);
     });
-    r.age = msSkillsAge(list, ans, fm);
+    r.fit = msSkillsFit(list, ans, fm); r.age = r.fit ? r.fit.age : null;
     if (!r.hi) r.status = 'early';
     else if (r.todo) r.status = 'check';
     else if (r.score > r.mid && r.score >= r.hi && r.hi > r.mid) r.status = 'ahead';
@@ -6512,23 +6512,32 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     return r;
   }
   // The age at which a typical baby is doing as many of these as she is (by when each is often seen).
-  // Worked out from the answered milestones only: the age (in weeks) at which a typical baby would give the most
-  // of the same answers, where a typical baby does a milestone once it is often seen (Starting counts as half). An
-  // unanswered milestone doesn't count either way. If every answer is Yes it is the age the latest of them is often seen.
-  function msSkillsAge(list, ans, fm) {
-    var got = [];
-    list.forEach(function (m) { var s = msState(m, ans, fm); if (s.st) got.push([m[4], s.st === 'y' ? 1 : s.st === 's' ? 0.5 : 0]); });
-    if (!got.some(function (g) { return g[1] > 0; })) return null;
-    var best = Infinity, from = 0, to = 0, run = false, t;
-    for (t = 0; t <= 104; t += 0.5) {
-      var err = 0;
-      got.forEach(function (g) { err += g[0] <= t ? 1 - g[1] : g[1]; });
-      if (err < best - 1e-9) { best = err; from = to = t; run = true; }
-      else if (Math.abs(err - best) < 1e-9 && run) to = t;
-      else run = false;
-    }
-    return to >= 104 ? from : (from + to) / 2;
+  // Skills age, from the answered milestones only (an unanswered one doesn't count either way). Each milestone has an
+  // S-shaped curve for how many babies are doing it at each age: 1 in 10 at its start, half when it is often seen, and
+  // 3 in 4 by when most are doing it. Skills age is the age that best fits all the answers together: Yes pulls it up to
+  // where babies usually do that one, Not yet pulls it down below where they usually start, and Starting sits on the
+  // middle. lo and hi are the range the answers can't tell apart. With nothing but Yes answers there is no ceiling, so
+  // it says at least.
+  function msCurve(m, t) {
+    var lo = Math.max(0.5, (m[4] - m[3]) / Math.log(9)), hi = Math.max(0.5, (m[5] - m[4]) / Math.log(3));
+    return 1 / (1 + Math.exp(-(t - m[4]) / (t < m[4] ? lo : hi)));
   }
+  function msSkillsFit(list, ans, fm) {
+    var got = [];
+    list.forEach(function (m) { var s = msState(m, ans, fm); if (s.st) got.push([m, s.st === 'y' ? 1 : s.st === 's' ? 0.5 : 0]); });
+    if (!got.some(function (g) { return g[1] > 0; })) return null;
+    var ceiling = got.some(function (g) { return g[1] < 1; }), best = -Infinity, bt = 0, ll = [], t, k;
+    if (!ceiling) { var top = 0; got.forEach(function (g) { top = Math.max(top, g[0][4]); }); return { age: top, lo: top, hi: null, atLeast: true, n: got.length }; }
+    for (t = 0; t <= 104; t += 0.25) {
+      var l = 0;
+      got.forEach(function (g) { var q = Math.min(1 - 1e-6, Math.max(1e-6, msCurve(g[0], t))); l += g[1] * Math.log(q) + (1 - g[1]) * Math.log(1 - q); });
+      ll.push([t, l]); if (l > best + 1e-9) { best = l; bt = t; }
+    }
+    var lo = bt, hi = bt;
+    for (k = 0; k < ll.length; k++) if (ll[k][1] >= best - 1) { lo = Math.min(lo, ll[k][0]); hi = Math.max(hi, ll[k][0]); }
+    return { age: bt, lo: lo, hi: hi, atLeast: false, n: got.length };
+  }
+  function msFitText(f) { return !f ? '–' : f.atLeast ? 'at least ' + msWk(f.age) : 'about ' + msWk(f.age); }
   function msAgeWeeks(a) { return a.days === null ? null : Math.max(0, a.days) / 7; }
   // The other age (corrected when the tick is actual, and the other way round), in weeks, or null without a due date.
   function msAges() {
@@ -6605,19 +6614,20 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     if (w === null) return '<div class="b-none">Add the birthday in Settings to see the milestones.</div>';
     var all = msCalc(list, w, ans, fm), q = msQueue(), qa = msQueue(true).length;
     // the top card: her skills age against both her ages
-    h += '<div class="b-cc b-mstop"><div class="b-cch"><span>' + bEsc(say('{Her} skills look like')) + '</span><b>' + (all.age === null ? '–' : (all.age >= 104 ? '2 years +' : 'about ' + bEsc(msWk(all.age)))) + '</b></div>' +
+    h += '<div class="b-cc b-mstop"><div class="b-cch"><span>' + bEsc(say('{Her} skills look like')) + '</span><b>' + bEsc(msFitText(all.fit)) + '</b></div>' +
+      (all.fit && !all.fit.atLeast && all.fit.hi - all.fit.lo >= 1 ? '<p class="b-soft">' + bEsc('Likely somewhere from ' + msWk(all.fit.lo) + ' to ' + msWk(all.fit.hi) + ', from ' + all.fit.n + ' answers.') + '</p>' : '') +
       '<p class="b-soft">' + (ag ? (ag.cor !== null ? 'Corrected age ' + bEsc(msWk(ag.cor)) + ' · actual age ' + bEsc(msWk(ag.act)) : 'Age ' + bEsc(msWk(ag.act))) : '') + '. ' +
       bEsc(all.yes + ' milestones done' + (all.starting ? ', ' + all.starting + ' starting' : '') + '.') + (all.todo ? ' ' + bEsc(all.todo + ' around ' + say('{her}') + ' age not answered yet. Answering them makes it more accurate.') : '') + '</p>' +
       '<div class="b-stack">' + (q.length ? '<button class="b-btn p" data-b="ms-check">' + (Object.keys(ans).length ? 'Check in (' + q.length + ')' : 'Start the check-in (' + q.length + ')') + '</button>' : '') +
       (qa ? '<button class="b-btn' + (q.length ? ' g' : ' p') + '" data-b="ms-check" data-v="all">Answer all ages (' + qa + ' left)</button>' : '<span class="b-soft">Every milestone is answered. Tap any one below to change it.</span>') + '</div>' +
-      '<p class="b-cap">Skills age uses only the milestones you’ve answered: it’s the age at which a typical baby would give the same answers.</p></div>';
+      '<p class="b-cap">Skills age uses only the milestones you’ve answered. It’s the age that best fits them: each Yes counts for where babies usually do that one, each Not yet for where they usually haven’t started, and Starting sits in the middle.</p></div>';
     // the four areas
     h += '<div class="b-sh"><h2>Areas</h2><span>' + bEsc('against babies ' + msWk(w) + (a.byDue && a.early > 0 ? ' corrected' : '')) + '</span></div><ul class="b-cl2">';
     G.msAreas.forEach(function (ar) {
       var l = list.filter(function (m) { return msArea(m) === ar; }), r = msCalc(l, w, ans, fm);
       h += '<li class="b-cc b-msa' + (ms.area === ar.k ? ' on' : '') + '"><button class="b-msab" data-b="ms-area" data-v="' + ar.k + '"><div class="b-cch"><span>' + bEsc(ar.long) + '</span><b>' + (r.yes + r.starting / 2) + '</b></div>' +
         msAreaTrack(r) + '<p class="b-ccv ' + (r.status === 'practice' ? 'below' : 'in') + '"><b>' + bEsc(say(MS_SAYS[r.status])) + '</b> ' +
-        bEsc(r.hi ? 'Usual at this age: ' + (r.lo === r.hi ? r.lo : r.lo + ' to ' + r.hi) + (r.age !== null ? '. Skills age about ' + msWk(r.age) + '.' : '.') : 'The first ones start from about ' + msWk(Math.min.apply(null, l.map(function (m) { return m[3]; }))) + '.') + '</p></button></li>';
+        bEsc(r.hi ? 'Usual at this age: ' + (r.lo === r.hi ? r.lo : r.lo + ' to ' + r.hi) + (r.fit ? '. Skills age ' + msFitText(r.fit) + '.' : '.') : 'The first ones start from about ' + msWk(Math.min.apply(null, l.map(function (m) { return m[3]; }))) + '.') + '</p></button></li>';
     });
     h += '</ul><p class="b-cap">The shaded bar runs from what most babies this age do to what the earliest starters do. The line is what is often seen, the dot is ' + bEsc(say('{her}')) + ' count. Tap an area to see its list.</p>';
     if (all.late.length) h += '<div class="b-ask b-mslate"><p><b>A few to keep an eye on</b></p><p class="b-soft">' + bEsc(say(all.late.length + (all.late.length === 1 ? ' milestone that most babies are doing by now is' : ' milestones that most babies are doing by now are') + ' marked Not yet' +
@@ -6679,7 +6689,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       var a = growAgeNow(), all = msCalc(msList(), msAgeWeeks(a), msAns(), msFirstMap());
       Baby.msq = null;
       bOpenSheet('<h3>All done</h3><p>' + bEsc(c.n ? c.n + (c.n === 1 ? ' answer saved.' : ' answers saved.') : 'Nothing changed.') + '</p>' +
-        (all.age !== null ? '<p>' + bEsc(say('{Her} skills look like a typical baby of about ' + msWk(all.age) + '.')) + '</p>' : '') +
+        (all.fit ? '<p>' + bEsc(say('{Her} skills look like a typical baby of ' + msFitText(all.fit) + '.')) + '</p>' : '') +
         '<p class="b-hint">' + bEsc(say('Not yet and Starting ones come back in a check-in after a couple of weeks. You can change any answer from the checklist.')) + '</p>' +
         '<div class="b-row">' + (msQueue(true).length ? '<button class="b-btn g" data-b="ms-check" data-v="all">Keep going with older ones</button>' : '') + '<button class="b-btn p" data-b="cancel">Done</button></div>');
       return;
