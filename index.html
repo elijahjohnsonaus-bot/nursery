@@ -1198,6 +1198,78 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   .appage .kicker{font-size:3.8vmin}
   .appage .today{padding:4vmin 4.5vmin 1vmin}
 }
+/* ---------- tidy-up (v47): one switch style, roomier rows, the old settings panel in the same cards as the rest ---------- */
+.b-age{white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.b-chip, .b-btn, .b-sm{transition:background-color .18s ease, color .18s ease, box-shadow .18s ease, transform .1s ease}
+/* view switches (Sleep, History, Stats, Leaps): a segmented control, the picked one lifted */
+.b-seg{display:flex; flex-wrap:nowrap; gap:.2em; padding:.22em; margin:0 0 1em; border-radius:999px; background:var(--track)}
+.b-seg .b-chip, .b-grp .b-seg .b-chip{flex:1 1 0; min-width:0; min-height:2.35em; padding:.4em .25em; background:transparent; box-shadow:none; color:var(--mute); font-weight:600; font-size:.9em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.b-seg .b-chip[aria-pressed="true"], .b-grp .b-seg .b-chip[aria-pressed="true"]{background:var(--sf); color:var(--ink); box-shadow:var(--shadow)}
+.b-seg.sm{margin-bottom:.9em}
+.b-seg.sm .b-chip{min-height:2.1em; font-size:.84em}
+body.night .b-seg{background:transparent; box-shadow:inset 0 0 0 1px var(--hair)}
+body.night .b-seg .b-chip{box-shadow:none; background:transparent}
+body.night .b-seg .b-chip[aria-pressed="true"]{background:var(--sf2); color:var(--ink); box-shadow:inset 0 0 0 1px var(--hair)}
+.b-ctl{display:flex; align-items:baseline; justify-content:space-between; gap:.6em; font-size:.85em; color:var(--mute); margin:0 .15em .4em}
+.baby .b-ctl .zp-lnk{font-size:1em; text-decoration:none; color:var(--brand)}
+/* the medicine card: a row for each dose, the same as the probiotics row under it */
+.wn-top{display:flex; align-items:baseline; justify-content:space-between; gap:.6em}
+.wn-top b{font-family:var(--fd); font-size:1.2em; font-weight:600; line-height:1.2}
+.wn-card .wn-top .wn-k{margin:0; text-align:right}
+.wn-dose{display:flex; align-items:center; gap:.5em; margin:.6em 0 0; padding:.55em .7em; border:1px solid var(--hair); border-radius:var(--r2)}
+.wn-dose.due{border-color:transparent; background:var(--brand-t)}
+.wn-dose .wn-pro-t{flex:1; min-width:0; line-height:1.35}
+.wn-dose .wn-pro-t small{display:block; color:var(--mute); font-size:.84em}
+.wn-dose .b-btn{flex:none; min-height:2.2em; padding:.3em .95em}
+.wn-dose .b-done{flex:none; color:var(--sage); font-weight:700; font-size:1.15em; padding:0 .35em}
+.wn-card .wn-timer{margin-top:.6em}
+.wn-card .b-hint{margin:.6em 0 0}
+.wn-foot{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:.5em; margin-top:.75em}
+.baby .wn-foot .b-btn{min-height:2.5em; padding:.45em .5em; font-size:.92em}
+/* Today: play as one row, moods that leave room for their question */
+.b-playrow > svg:first-child{background:var(--lav-t); color:var(--lav)}
+.b-playrow span small{display:block; font-size:.84em; font-weight:500; color:var(--mute)}
+.b-mood{width:3.3em}
+.b-moods > span{line-height:1.3; white-space:nowrap; font-size:.88em}
+/* Leaps: the button under the shortened leap list */
+.baby .b-llmore{justify-content:center; color:var(--lav); font-weight:600; font-size:.92em; padding:.7em}
+/* Settings */
+.b-dl2 .b-ti{gap:.45em}
+.b-dl2 .b-sm{font-size:.82em; min-height:2.3em}
+.b-stack.b-two{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.b-stack.b-two .b-btn.d{grid-column:1 / -1}
+.overlay.embedded .panel{font-size:1em}
+.overlay.embedded .set, body.night .overlay.embedded .set{background:none; box-shadow:none; border-radius:0; padding:0; margin:0}
+.overlay.embedded .set > h3{font-family:var(--fd); font-size:1.1em; font-weight:600; line-height:1.3; margin:1.7em .1em .55em; color:var(--ink)}
+.overlay.embedded .set-b{background:var(--sf); box-shadow:var(--shadow); border-radius:var(--r2); padding:1em 1.05em .2em}
+body.night .overlay.embedded .set-b{background:transparent; box-shadow:inset 0 0 0 1px var(--hair)}
+.overlay.embedded .hint, .overlay.embedded .pempty{font-size:.85em; line-height:1.5; color:var(--mute); max-width:none; margin:0 0 .8em}
+.overlay.embedded .hint:empty{display:none}
+.overlay.embedded .muted, .overlay.embedded #photoCount{font-size:.85em; color:var(--mute); margin:0 0 0 .4em}
+.overlay.embedded .lbl{font-size:.85em; color:var(--mute); min-width:0; margin:0 .5em 0 0}
+.overlay.embedded .row{gap:.45em; margin-bottom:.8em}
+.overlay.embedded .row.nowrap{flex-wrap:nowrap}
+.overlay.embedded .chip, .overlay.embedded .btn, body.night .overlay.embedded .chip, body.night .overlay.embedded .btn{font-size:1em; min-height:2.5em; padding:.45em 1em; border:0; border-radius:999px; background:var(--sf2); box-shadow:none; color:var(--ink); font-weight:500}
+.overlay.embedded .btn{border-radius:var(--r1); font-weight:600}
+.overlay.embedded .chip.on, .overlay.embedded .btn.primary{background:var(--brand); color:#fff; font-weight:600}
+body.night .overlay.embedded .chip, body.night .overlay.embedded .btn{background:transparent; box-shadow:inset 0 0 0 1px var(--hair)}
+body.night .overlay.embedded .chip.on, body.night .overlay.embedded .btn.primary{background:var(--ink); color:#000; box-shadow:none}
+.overlay.embedded input[type=text], .overlay.embedded input[type=time], .overlay.embedded input[type=password]{font-size:max(16px,1em); padding:.55em .85em; min-height:2.8em; border:1px solid var(--hair); border-radius:var(--r1); background:var(--sf2); color:var(--ink); margin:0; width:auto; flex:1 1 8em; min-width:0}
+body.night .overlay.embedded input[type=text], body.night .overlay.embedded input[type=time], body.night .overlay.embedded input[type=password]{background:transparent}
+.overlay.embedded .row.nl{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:.8em}
+.overlay.embedded .row.nl label{display:flex; flex-direction:column; gap:.3em; min-width:0}
+.overlay.embedded .row.nl input{width:100%; flex:none}
+.overlay.embedded .pempty{grid-column:1 / -1}
+.b-grp > .b-hint:first-child{margin-top:0}
+/* buttons and chips inside a white card sit on the soft grey, so they don't vanish into it */
+.zp-card:not(.zp-now):not(.zp-cheer):not(.zp-warn) .b-btn:not(.p):not(.d), .b-card.b-week .b-btn:not(.p), .zp-card:not(.zp-now):not(.zp-cheer):not(.zp-warn) .b-chip:not([aria-pressed="true"]){background:var(--sf2); box-shadow:none}
+.baby .zp-lnk{color:var(--brand)}
+.wn-card .b-stack{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:.5em}
+.baby .wn-card .b-stack .b-btn{min-height:2.5em; padding:.45em .5em; font-size:.92em}
+.overlay.embedded .results button{font-size:.95em; padding:.7em 0; border-bottom:1px solid var(--hair)}
+.overlay.embedded .pgrid{grid-template-columns:repeat(auto-fill,minmax(5.5em,1fr)); gap:.5em; margin-bottom:.8em}
+.overlay.embedded .pfig{border-color:var(--hair); border-radius:.7em}
+.overlay.embedded .pfig button{font-size:.78em; min-width:2.3em; min-height:2.3em; padding:0 .7em; border-radius:1.2em}
 </style>
 <script src="guide.js"></script>
 </head>
@@ -1410,42 +1482,52 @@ body.night .appage .h-cal .cal-ev{background:transparent}
 
     <div class="set" id="syncSet" hidden>
       <h3>Shared settings</h3>
-      <p class="hint">Every screen that opens this address (this one, a laptop, a phone) uses the same baby details, location, night times and bags, so you only type them once. Sounds and &ldquo;Logged as&rdquo; stay on each device.</p>
+      <div class="set-b">
+      <p class="hint">Every screen and phone on this address shares the baby details, location, night times and bags. Sounds and the name you log as stay on each device.</p>
       <p class="hint" id="syncStatus"></p>
       <div id="syncLock" hidden>
         <div class="row"><input type="password" id="syncPass" placeholder="Nursery passcode" autocomplete="off" aria-label="Nursery passcode"></div>
         <div class="row"><button class="btn primary" id="syncSave">Connect</button><span style="width:2vmin"></span><button class="btn" id="syncOff">Turn off</button></div>
       </div>
+      </div>
     </div>
 
     <div class="set" id="screenSet">
       <h3>This screen</h3>
+      <div class="set-b">
       <div class="row" id="pipByRow"><span class="lbl">Logged as</span><input type="text" id="pipBy" placeholder="Nursery screen" autocomplete="off" aria-label="Name shown on entries logged here"><span class="muted">shown next to everything logged here</span></div>
       <div class="row"><span class="lbl">Logging</span><button class="chip" id="pipLog">Let this screen log feeds, nappies and sleep</button></div>
             <div class="row"><span class="lbl">Main page</span><button class="chip" data-main="baby">Baby</button><button class="chip" data-main="home">Home</button></div>
+      </div>
     </div>
 
     <div class="set">
       <h3>Location</h3>
+      <div class="set-b">
       <p class="hint" id="placeName"></p>
-      <div class="row"><input type="text" id="placeQuery" placeholder="Suburb or town" autocomplete="off" aria-label="Suburb or town"><button class="btn" id="placeFind">Find</button></div>
+      <div class="row nowrap"><input type="text" id="placeQuery" placeholder="Suburb or town" autocomplete="off" aria-label="Suburb or town"><button class="btn" id="placeFind">Find</button></div>
       <div class="results" id="placeResults"></div>
+      </div>
     </div>
 
     <div class="set">
       <h3>Sleeping bags you have</h3>
+      <div class="set-b">
       <div class="row" id="bagChips">
         <button class="chip" data-bag="0.2">0.2 TOG</button>
         <button class="chip" data-bag="1.0">1.0 TOG</button>
         <button class="chip" data-bag="2.5">2.5 TOG</button>
         <button class="chip" data-bag="3.5">3.5 TOG</button>
       </div>
-      <p class="hint">Each row of the ergoPouch card lists up to two bags. The screen uses the ones you have. Without a 3.5 TOG bag, cold nights use the 2.5 TOG with an extra layer or a light blanket.</p>
+      <p class="hint">The nursery screen picks from the bags you have. Without a 3.5 TOG, cold nights use the 2.5 TOG and an extra layer.</p>
+      </div>
     </div>
 
     <div class="set">
       <h3>Night look</h3>
-      <div class="row"><span class="lbl">From</span><input type="time" id="nightFrom" aria-label="Night look starts"><span class="lbl">until</span><input type="time" id="nightTo" aria-label="Night look ends"></div>
+      <div class="set-b">
+      <div class="row nl"><label><span class="lbl">From</span><input type="time" id="nightFrom" aria-label="Night look starts"></label><label><span class="lbl">Until</span><input type="time" id="nightTo" aria-label="Night look ends"></label></div>
+      </div>
     </div>
 
     <div class="set" id="feedSet">
@@ -1456,7 +1538,8 @@ body.night .appage .h-cal .cal-ev{background:transparent}
 
     <div class="set" id="photoSet">
       <h3>Photos</h3>
-      <p class="hint">The photos for the Home slideshow, which keeps going in its corner all day so the time, weather and calendar stay on screen. Tap it for full screen. Every photo is shrunk before it is saved, and its location and camera details are dropped.</p>
+      <div class="set-b">
+      <p class="hint">For the slideshow on the Home page. Photos are shrunk, and their location and camera details dropped, before they're saved.</p>
       <div class="row"><span class="lbl">Changes every</span></div>
       <div class="row" id="slideChips">
         <button class="chip" data-slide="5">5 sec</button>
@@ -1468,6 +1551,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       <div class="row"><label class="btn primary" for="photoPick">Add photos</label><input type="file" id="photoPick" accept="image/*" multiple hidden><span class="muted" id="photoCount"></span></div>
       <p class="hint" id="photoMsg" role="status"></p>
       <div class="pgrid" id="photoGrid"></div>
+      </div>
     </div>
 
     <p class="hint" id="about"></p>
@@ -1478,7 +1562,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
 (function () {
   'use strict';
 
-  var VERSION = '23 Dec 2026, v46';
+  var VERSION = '23 Dec 2026, v47';
 
   // ---------- small helpers ----------
   function $(id) { return document.getElementById(id); }
@@ -4034,6 +4118,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     med: '<path d="M10.5 20.5a5 5 0 0 1-7-7l6-6a5 5 0 0 1 7 7z"/><path d="M8.5 8.5l7 7"/>',
     first: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
     note: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>',
+    play: '<path d="M12 4l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4-3.9-3.8 5.4-.8z"/>',
     vaxpick: '<path d="M12 3l7 3v5c0 4.4-2.9 8-7 10-4.1-2-7-5.6-7-10V6z"/><path d="M9 12l2 2 4-4"/>'
   };
   var MOODS = [['happy', 'Happy'], ['calm', 'Calm'], ['fussy', 'Fussy'], ['crying', 'Crying']];
@@ -4103,6 +4188,17 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     return w + ' weeks' + (d ? (short ? ' ' + d + 'd' : ' ' + d + (d === 1 ? ' day' : ' days')) : (old ? ' old' : ''));
   }
   // "8 weeks 4 days · corrected 4 weeks 5 days"
+  // The top bar's short age: weeks only (months from 16 weeks), and the corrected age beside it, so it fits one line.
+  function headAge() {
+    var a = ageNow();
+    function wk(days) { return days >= 14 && days < 112; }
+    function sh(days, from) { return wk(days) ? Math.floor(days / 7) + ' weeks' : ageText(days, from); }
+    if (a.born === null) return a.days !== null ? ageText(a.days, a.from) + ' from the due date' : '';
+    var t = sh(a.born, a.dob);
+    // '11 weeks · 6 corrected': the second number drops its 'weeks' when both are in weeks.
+    if (a.byDue && a.early > 0 && a.days !== null) t += ' · ' + (a.days < 0 ? 'newborn' : wk(a.born) && wk(a.days) ? Math.floor(a.days / 7) : sh(a.days, a.from)) + ' corrected';
+    return t;
+  }
   function ageLine() {
     var a = ageNow();
     if (a.born === null) return a.days !== null ? ageText(a.days, a.from) + ' from the due date' : '';
@@ -4719,7 +4815,8 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   // ---------- header ----------
   function bPaintHead() {
     setText(bEl.name, babyName());
-    setText(bEl.age, ageLine());
+    setText(bEl.age, headAge());
+    bEl.age.title = ageLine();
     setText(bEl.av, babyName().charAt(0).toUpperCase());
     var n = Object.keys(pip.outbox).length, t, c = '';
     if (pip.status === 'pass') { t = 'Needs passcode'; c = 'bad'; }
@@ -5017,9 +5114,9 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   // Whether this phone will get the dose alerts, and the button that turns them on.
   function wnAlertsHtml() {
     if (!Remind.checked) return '';
-    if (Remind.mine) return Remind.mine.prefs && Remind.mine.prefs.med === false ? '<p class="b-hint">Medicine dose alerts are unticked on this phone (Settings, Reminders).</p>' : '';
+    if (Remind.mine) return Remind.mine.prefs && Remind.mine.prefs.med === false ? '<p class="b-hint">Dose alerts are off on this phone (Settings).</p>' : '';
     if (remindCan()) return '<div class="b-stack"><button class="b-btn" data-b="remind-on">Turn on dose alerts on this phone</button></div>';
-    return iosDevice() && !homeScreenApp() ? '<p class="b-hint">For dose alerts on an iPhone, add this app to the Home Screen, open it from there, then turn on reminders in Settings.</p>' : '';
+    return iosDevice() && !homeScreenApp() ? '<p class="b-hint">Dose alerts need the app opened from the Home Screen.</p>' : '';
   }
   // The card on Today.
   function wnCardHtml() {
@@ -5028,23 +5125,25 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     var days = wnDays(w), t = wnToday(days, now);
     if (!t) return now < ymdMs(w.start) ? '<div class="b-card wn-card"><b>' + bEsc(wnName(w)) + ' taper</b><p class="b-soft">Starts ' + bEsc(bDayName(ymdMs(w.start))) + ', ' + bAt(wnTimeOf(w, days[0], 'am')) + '.</p>' + wnAlertsHtml() + '</div>' : '';
     var last = wnLastDoseDay(days), total = days.length - 14, bottle = wnBottle(w, days, now), alert = wnAlert(w, days, now);
-    var h = '<div class="b-card wn-card"><p class="wn-k">' + WN_PHASE[t.p] + (!t.p ? ' · day ' + t.n : t.p < 4 ? ' · day ' + t.n + ' of ' + total : ' · day ' + (t.n - total) + ' of 14') + '</p><b>' + bEsc(wnName(w) + ': ' + wnDoseWords(t)) + '</b>';
+    var h = '<div class="b-card wn-card"><div class="wn-top"><b>' + bEsc(wnName(w)) + '</b><span class="wn-k">' + WN_PHASE[t.p] + (!t.p ? ' · day ' + t.n : t.p < 4 ? ' · day ' + t.n + ' of ' + total : ' · day ' + (t.n - total) + ' of 14') + '</span></div>';
+    if (!t.doses.length) h += '<p class="b-soft">' + bEsc(wnDoseWords(t)) + '.</p>';
+    // One row for each dose today: given (with the feed after it) or still to give, with its button.
     t.doses.forEach(function (x) {
-      var e = wnEntry(wnDoseId(t.ymd, x.slot));
+      var e = wnEntry(wnDoseId(t.ymd, x.slot)), when = x.slot === 'pm' ? 'Evening' : 'Morning';
       if (!e) {
-        h += '<p class="b-soft">Shake the bottle well and draw up ' + x.ml + ' mL' + (x.ml < 1 ? ' (1 mL syringe)' : '') + '. 15 to 30 minutes before a feed' +
-          (x.slot === 'am' ? ', from ' + bAt(wnTimeOf(w, t, 'am')) : ', around ' + bAt(wnTimeOf(w, t, 'pm'))) + '.</p>' +
-          '<button class="b-btn p wn-big" data-b="wn-give" data-v="' + x.slot + '">Log dose given</button>';
+        h += '<div class="wn-dose due"><div class="wn-pro-t"><b>' + when + '</b> ' + x.ml + ' mL' + (x.ml < 1 ? ' (1 mL syringe)' : '') +
+          '<small>' + bEsc((x.slot === 'am' ? 'From ' : 'Around ') + bAt(wnTimeOf(w, t, x.slot)) + ', 15 to 30 min before a feed. Shake well.') + '</small></div>' +
+          '<button class="b-btn p" data-b="wn-give" data-v="' + x.slot + '">Given</button></div>';
         return;
       }
       var fed = wnFeedOf(e);
-      h += '<p class="b-soft">' + e.ml + ' mL given ' + bAt(e.start) + ' by ' + bEsc(e.by === 'Nursery screen' ? 'Nursery' : e.by) +
-        (fed ? ', fed ' + Math.round((fed - e.start) / MIN) + ' min later' : '') + '.</p>';
+      h += '<div class="wn-dose"><div class="wn-pro-t"><b>' + when + '</b> ' + e.ml + ' mL<small>' + bEsc('Given ' + bAt(e.start) + ' by ' + (e.by === 'Nursery screen' ? 'Nursery' : e.by) +
+        (fed ? ', fed ' + Math.round((fed - e.start) / MIN) + ' min later' : '')) + '</small></div><span class="b-done" aria-label="Given">&#10003;</span></div>';
       if (!fed && now - e.start < 90 * MIN) h += '<div class="wn-timer" data-wn="' + bEsc(e.id) + '"></div><button class="b-btn p wn-big" data-b="wn-fed" data-v="' + bEsc(e.id) + '">Log feed started</button>';
     });
     if (alert) h += wnWarn(alert.text);
     bottle.warn.forEach(function (x) { h += wnWarn(x); });
-    h += bDailyRows(true) + wnAlertsHtml() + '<div class="b-stack"><button class="b-btn" data-b="wn-check">' + (wnEntry('weancheck-' + t.ymd) ? 'Edit today’s check-in' : 'Today’s check-in') + '</button><button class="b-btn" data-b="wn-more">Schedule and bottle</button></div></div>';
+    h += bDailyRows(true) + wnAlertsHtml() + '<div class="wn-foot"><button class="b-btn" data-b="wn-check">' + (wnEntry('weancheck-' + t.ymd) ? 'Check-in ✓' : 'Check-in') + '</button><button class="b-btn" data-b="wn-more">Schedule and bottle</button></div></div>';
     return h;
   }
   // The pre-feed countdown, redrawn each second.
@@ -5072,7 +5171,9 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     h += '<p class="b-soft">Bottle: ' + b.left + ' mL left' + (okYmd(wnFull(w)) ? '' : ', ' + b.need + ' mL still needed') + (b.discard ? ', use by ' + bEsc(bDate(b.discard)) : '') + '.</p>';
     if (alert) h += wnWarn(alert.text);
     b.warn.forEach(function (x) { h += wnWarn(x); });
-    h += '<div class="wn-cal">' + days.map(function (d) {
+    var d0 = bDay0(now), near = Baby.calAll ? days : days.filter(function (d) { return d.ts >= addDays(d0, -6) && d.ts <= addDays(d0, 14); });
+    if (!near.length) near = days;
+    h += '<div class="wn-cal">' + near.map(function (d) {
       var given = d.doses.filter(function (x) { return wnEntry(wnDoseId(d.ymd, x.slot)); }).length, st, words;
       if (d.doses.length && given === d.doses.length) { st = 'given'; words = 'Given'; }
       else if (d.doses.length && d.ymd < y) { st = 'missed'; words = 'Missed'; }
@@ -5080,7 +5181,8 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       else if (!d.doses.length) { st = d.p === 4 ? 'watch' : 'rest'; words = d.p === 4 ? 'Watch' : 'Rest'; }
       else { st = 'up'; words = 'Soon'; }
       return '<button class="wn-d ' + st + (d.ymd === y ? ' now' : '') + '" data-b="wn-day" data-v="' + d.ymd + '" aria-label="' + bEsc(bDate(d.ts) + ', ' + words) + '"><b>' + new Date(d.ts).getDate() + '</b><small>' + words + '</small></button>';
-    }).join('') + '</div><p class="b-hint">Tap a day to see it or fix a missed log. Never give two doses to make up a missed one.</p>' + bDailyRows(true);
+    }).join('') + '</div><p class="b-hint">Tap a day to see it or fix a missed log. Never give two doses to make up a missed one.' +
+      (near.length < days.length || Baby.calAll ? ' <button class="zp-lnk" data-b="cal-all">' + (Baby.calAll ? 'Show fewer days' : 'Whole plan') + '</button>' : '') + '</p>' + bDailyRows(true);
     h += '<div class="b-stack">' + (okYmd(wnFull(w)) ? '<button class="b-btn" data-b="wn-restart">Start the taper again</button>' : t && t.p < 4 ? '<button class="b-btn" data-b="wn-ext">Hold or extend phase</button>' : '') +
       '<button class="b-btn" data-b="wn-check">Check-in</button><button class="b-btn" data-b="wn-sum">Paediatrician summary</button><button class="b-btn" data-b="wn-setup">Plan and bottle</button></div></div>';
     return h;
@@ -5320,18 +5422,21 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     if (c.bottleMl) extra.push(c.bottleMl + ' mL bottle');
     if (c.pumpMl) extra.push(c.pumpMl + ' mL pumped');
     if (c.breastMs) extra.push(pdur(c.breastMs) + ' at the breast');
-    var today = bOn(now).filter(function (e) { return e.type !== 'play'; });
-    return bAskHtml() + bSetupHtml() + '<div class="b-today"><div class="b-l">' + wnCardHtml() + '<div class="b-hero" id="bHero"></div>' + bRunHtml() + '<div id="bSleep"></div>' + bActsHtml() + bMoodHtml() +
+    var today = bOn(now).filter(function (e) { return e.type !== 'play'; }), shown = Baby.allDay ? today : today.slice(0, 6);
+    var pl = playToday(a.days), pd = pl.filter(function (p) { return playDone(p[0]); }).length;
+    var play = pl.length ? '<button class="b-cry b-playrow" data-b="tab" data-v="leaps">' + bIcon('play') + '<span>Play today<small>' + pd + ' of ' + pl.length + ' done</small></span>' + bChev() + '</button>' : '';
+    return bAskHtml() + bSetupHtml() + '<div class="b-today"><div class="b-l">' + wnCardHtml() + '<div class="b-hero" id="bHero"></div>' + bRunHtml() + '<div id="bSleep"></div>' + bActsHtml() +
       '<button class="b-cry" data-b="cry">' + bIcon('cry') + '<span>' + bEsc(say('Crying? See what to check')) + '</span>' + bChev() + '</button></div>' +
-      '<div class="b-r">' + bLeapCard() + bVaxCard() + bStashCard() + bPlayHtml(playToday(a.days)) + bCheerHtml() +
+      '<div class="b-r">' + bVaxCard() + play + bCheerHtml() +
       '<div class="b-sh"><h2>Last 24 hours</h2><span>' + bEsc(extra.join(', ')) + '</span></div>' +
       '<div class="b-counts"><div class="b-count"><b>' + c.feeds + '</b><span>feeds</span></div>' +
       '<div class="b-count' + cls(c.wet, wt) + '"><b>' + c.wet + '</b><span>wet</span></div>' +
       '<div class="b-count' + cls(c.dirty, dt) + '"><b>' + c.dirty + '</b><span>dirty</span></div>' +
       '<div class="b-count"><b>' + (c.sleepMs / HOUR).toFixed(1) + '</b><span>hrs sleep</span></div></div>' +
-      (guide ? '<p class="b-note">Guide: ' + wt + ' wet and ' + dt + ' dirty nappies a day. General figures only, so check them with your midwife or child and family health nurse.</p>' : '') +
-      '<div class="b-sh"><h2>Today</h2></div><ul class="b-list">' +
-      (today.length ? today.map(bRow).join('') : '<li><div class="b-none">Nothing logged today yet.</div></li>') + '</ul></div></div>';
+      (guide ? '<p class="b-note">Guide: ' + wt + ' wet and ' + dt + ' dirty a day (general figures).</p>' : '') +
+      '<div class="b-sh"><h2>Today</h2>' + (today.length ? '<span>' + today.length + (today.length === 1 ? ' entry' : ' entries') + '</span>' : '') + '</div><ul class="b-list">' +
+      (today.length ? shown.map(bRow).join('') : '<li><div class="b-none">Nothing logged today yet.</div></li>') + '</ul>' +
+      (today.length > 6 ? '<div class="b-stack"><button class="b-btn g" data-b="today-all">' + (Baby.allDay ? 'Show fewer' : 'Show all ' + today.length) + '</button></div>' : '') + '</div></div>';
   }
 
   // ---------- Leaps: the leap calendar, the week by week guide and play (firsts are saved from the Log or Milestones) ----------
@@ -5349,12 +5454,17 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     h += '<div class="b-tll"><span>' + (a.byDue ? 'Due date' : 'Birth') + '</span><span>' + Math.round(maxW / 2) + ' weeks</span><span>' + maxW + ' weeks</span></div></div>';
     return h;
   }
+  // The leap happening now (or the last one done) and the next three; the rest behind a button.
   function bLeapList(a) {
-    return '<ul class="b-ll">' + G.leaps.map(function (l, i) {
+    var L = G.leaps, first = 0, i;
+    for (i = 0; i < L.length; i++) if (a.days >= Math.round(L[i].to * 7)) first = i;
+    var cut = !Baby.allLeaps && L.length > 5, hid = 0;
+    return '<ul class="b-ll">' + L.map(function (l, i) {
       var s = Math.round(l.from * 7), e = Math.round(l.to * 7), st = a.days >= e ? 'past' : a.days >= s ? 'now' : 'later';
+      if (cut && (i < first || i > first + 3)) { hid++; return ''; }
       return '<li><button class="b-lli ' + st + (l.clingy ? ' c' : '') + '" data-b="leap" data-v="' + i + '"><span class="b-lln">' + (l.clingy ? '•' : l.n) + '</span><span><b>' + bEsc(l.title) + '</b><small>' +
         bEsc(leapRange(l, a.from) + (st === 'past' ? ', done' : st === 'now' ? ', now' : ', week ' + Math.round(l.from) + ' to ' + Math.round(l.to))) + '</small></span>' + bChev() + '</button></li>';
-    }).join('') + '</ul>';
+    }).join('') + (cut || Baby.allLeaps ? '<li><button class="b-lli b-llmore" data-b="leaps-all"><span>' + (Baby.allLeaps ? 'Show fewer' : 'All ' + L.length + ' leaps') + '</span></button></li>' : '') + '</ul>';
   }
   function bWeekHtml(wk) {
     var r = wk.row;
@@ -5367,10 +5477,9 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     if (!a.from) return '<div class="b-wide">' + bSetupHtml() + '</div>';
     var wk = weekNow(a.days), next = [], d;
     for (d = 1; d <= 3; d++) { var w2 = weekNow(a.days + d * 7); if (w2 && (!wk || w2.label !== wk.label)) next.push(w2); }
-    var basis = '<div class="b-basis"><span class="b-soft">Counting from</span><div class="b-chips">' +
+    var basis = '<div class="b-ctl"><span>Counting from</span><button class="zp-lnk" data-b="dates">Change dates</button></div><div class="b-chips b-seg sm">' +
       '<button class="b-chip" data-b="basis" data-v="due" aria-pressed="' + a.byDue + '"' + (a.due ? '' : ' disabled') + '>Due date' + (a.due ? ', ' + bShortDate(ymdMs(a.due)) : '') + '</button>' +
-      '<button class="b-chip" data-b="basis" data-v="birth" aria-pressed="' + !a.byDue + '"' + (a.dob ? '' : ' disabled') + '>Birthday' + (a.dob ? ', ' + bShortDate(ymdMs(a.dob)) : '') + '</button>' +
-      '<button class="b-chip" data-b="dates">Change dates</button></div></div>';
+      '<button class="b-chip" data-b="basis" data-v="birth" aria-pressed="' + !a.byDue + '"' + (a.dob ? '' : ' disabled') + '>Birthday' + (a.dob ? ', ' + bShortDate(ymdMs(a.dob)) : '') + '</button></div>';
     return '<div class="b-wide">' + basis + (a.days < 0 ? '<div class="b-none">' + bEsc(say('The guide starts on the day it counts from. That’s in ' + (-a.days) + ' days.')) + '</div>' : bLeapCard(true)) +
       '<div class="b-sh"><h2>Leap calendar</h2><span>' + (a.byDue ? 'from the due date' : 'from the birthday') + '</span></div>' + bTimeline(a) + bLeapList(a) +
       (wk ? '<div class="b-sh"><h2>This week</h2></div>' + bWeekHtml(wk) : '') +
@@ -5435,10 +5544,13 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   function bVaxHtml() {
     var now = Date.now(), rows = vaxRows(now);
     if (!rows.length) return '<div class="b-sh"><h2>Vaccinations</h2></div><p class="b-soft">Add the birthday in Settings to see when each one is due.</p>';
-    return '<div class="b-sh"><h2>Vaccinations</h2><span>by the birthday</span></div><ul class="b-vl">' + rows.map(function (r) {
+    var later = 0, all = rows.length, shown = Baby.vaxAll ? rows : rows.filter(function (r) { return r.st === 'due' || r.st === 'late' || (r.st === 'later' && ++later <= 2); });
+    if (!shown.length) shown = rows.slice(-2);
+    return '<div class="b-sh"><h2>Vaccinations</h2><span>by the birthday</span></div><ul class="b-vl">' + shown.map(function (r) {
       var st = r.st === 'done' ? (r.v.yearly ? 'Given ' + bShortDate(r.given[r.given.length - 1].start) : 'Given ' + bShortDate(r.given[0].start)) : r.st === 'later' ? 'From ' + bDate(r.from) : r.st === 'late' ? 'Overdue' : 'Due now';
       return '<li><button class="b-vi ' + r.st + '" data-b="vax" data-v="' + bEsc(r.v.k) + '"><span><b>' + bEsc(r.v.t) + '</b><small>' + bEsc(r.v.items.join(', ')) + '</small></span><em>' + bEsc(st) + '</em></button></li>';
-    }).join('') + '</ul><div class="b-stack"><button class="b-btn g" data-b="guide" data-v="vaccines">About vaccinations</button></div>';
+    }).join('') + (shown.length < all || Baby.vaxAll ? '<li><button class="b-lli b-llmore" data-b="vax-all"><span>' + (Baby.vaxAll ? 'Show fewer' : 'All vaccines, given and later') + '</span></button></li>' : '') +
+      '</ul><div class="b-stack"><button class="b-btn g" data-b="guide" data-v="vaccines">About vaccinations</button></div>';
   }
   function bTempHtml() {
     var t = pipLast('temp'), a = ageNow(), h = '<div class="b-sh"><h2>Temperature</h2></div>';
@@ -5514,9 +5626,9 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     var help = G ? G.help : [];
     return wnHealthHtml() + bGrowthHtml() + bVaxHtml() + bTempHtml() + bMedHtml() +
       '<div class="b-sh"><h2>Crying?</h2></div><button class="b-cry" data-b="cry">' + bIcon('cry') + '<span>' + bEsc(say('See what to check, from what’s been logged')) + '</span>' + bChev() + '</button>' +
-      '<div class="b-sh"><h2>Short reads</h2></div><ul class="b-rows">' + (G ? G.guides.map(function (g) {
+      '<div class="b-sh"><h2>Short reads</h2></div><ul class="b-rows">' + (G ? G.guides.filter(function (g, i) { return Baby.readsAll || i < 5; }).map(function (g) {
         return '<li><button class="b-ti" data-b="guide" data-v="' + g.id + '"><span class="b-tb"><b>' + bEsc(g.title) + '</b><small>' + bEsc(say(g.short)) + '</small></span>' + bChev() + '</button></li>';
-      }).join('') : '') + '</ul>' +
+      }).join('') + (G.guides.length > 5 ? '<li><button class="b-lli b-llmore" data-b="reads-all"><span>' + (Baby.readsAll ? 'Show fewer' : 'All ' + G.guides.length + ' short reads') + '</span></button></li>' : '') : '') + '</ul>' +
       '<div class="b-sh"><h2>Help</h2></div><ul class="b-help">' + help.map(function (x) {
         return '<li><a href="tel:' + x[1].replace(/\s/g, '') + '"><span>' + bEsc(x[0]) + '</span><b>' + bEsc(x[1]) + '</b></a></li>';
       }).join('') + '</ul><p class="b-note">General information, not medical advice. If you’re worried, call healthdirect or see your GP. In an emergency call 000.</p>';
@@ -5639,7 +5751,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       '<div class="b-sh"><h2>Summary for appointments</h2></div><div class="b-stack"><button class="b-btn g" data-b="summary">Build a summary to read out</button></div>';
   }
   function bHistoryHtml() {
-    return '<div class="b-wide' + (Baby.hist === 'week' ? ' x' : '') + '"><div class="b-chips"><button class="b-chip" data-b="hist" data-v="day" aria-pressed="' + (Baby.hist === 'day') + '">Day by day</button>' +
+    return '<div class="b-wide' + (Baby.hist === 'week' ? ' x' : '') + '"><div class="b-chips b-seg"><button class="b-chip" data-b="hist" data-v="day" aria-pressed="' + (Baby.hist === 'day') + '">Day by day</button>' +
       '<button class="b-chip" data-b="hist" data-v="week" aria-pressed="' + (Baby.hist === 'week') + '">The week</button></div>' + (Baby.hist === 'week' ? bWeekStatsHtml() : bDayHtml()) + '</div>';
   }
 
@@ -5695,17 +5807,17 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     var night = bNight(now), lastNight = bSleepIn(night.from, night.to), dp = bDayPart(now), dayNaps = dp.to > dp.from ? bSleepIn(dp.from, dp.to) : { ms: 0, n: 0, longest: 0 }, since8 = bSleepIn(night.from, now);
     var last24 = bSleepIn(now - DAY, now);
     var bedT = bAt(bBedAt(bDay0(now)));
-    h += '<div class="b-sh"><h2>So far</h2><span>Night ' + bedT + ' to 8 am, day 8 am to ' + bedT + '</span></div><div class="b-stats">' +
-      '<div class="b-stat"><b>' + (lastNight.ms ? pdur(lastNight.ms) : '–') + '</b><span>' + (night.tonight ? 'Tonight so far' : 'Last night') + ' (' + bAt(night.from) + ' to 8 am)' + (lastNight.longest ? ', longest ' + pdur(lastNight.longest) : '') + '</span></div>' +
-      '<div class="b-stat"><b>' + (dayNaps.ms ? pdur(dayNaps.ms) : '–') + '</b><span>' + dayNaps.n + (dayNaps.n === 1 ? ' nap' : ' naps') + ' today (8 am to ' + bedT + ')</span></div>' +
+    h += '<div class="b-sh"><h2>So far</h2><span>Night from ' + bedT + '</span></div><div class="b-stats">' +
+      '<div class="b-stat"><b>' + (lastNight.ms ? pdur(lastNight.ms) : '–') + '</b><span>' + (night.tonight ? 'Tonight so far' : 'Last night') + (lastNight.longest ? ', longest ' + pdur(lastNight.longest) : '') + '</span></div>' +
+      '<div class="b-stat"><b>' + (dayNaps.ms ? pdur(dayNaps.ms) : '–') + '</b><span>' + dayNaps.n + (dayNaps.n === 1 ? ' nap' : ' naps') + ' today</span></div>' +
       '<div class="b-stat"><b>' + (since8.ms ? pdur(since8.ms) : '–') + '</b><span>Since bedtime' + (night.tonight ? '' : ' yesterday') + '</span></div>' +
       '<div class="b-stat"><b>' + (last24.ms ? pdur(last24.ms) : '–') + '</b><span>Last 24 hours</span></div></div>';
     if (p) {
       var rows = [
-        ['Awake between sleeps', pdur(p.gap), p.learned ? 'Learnt from ' + say('{her}') + ' last week (the usual for ' + say('{her}') + ' age is ' + pdur(p.lo) + ' to ' + pdur(p.hi) + ')' : 'The usual ' + pdur(p.lo) + ' to ' + pdur(p.hi) + ' for ' + say('{her}') + ' age, until there are a few days of sleeps logged'],
-        ['A nap lasts about', pdur(p.napLen), 'From the naps logged in the last week, or the usual for the age'],
-        ['Bedtime', p.bed ? bAt(p.bed) : 'Not set yet', settings.pip.bed ? 'The bedtime you chose in Settings' : p.bed ? 'Worked out from the sleeps logged' : 'Set one in Settings, or log a few nights and it works it out'],
-        ['Naps a day at this age', p.band.naps, 'About ' + p.band.day + ' of sleep in 24 hours, day and night']
+        ['Awake between sleeps', pdur(p.gap), p.learned ? 'From ' + say('{her}') + ' last week. Usual ' + pdur(p.lo) + ' to ' + pdur(p.hi) : 'Usual for ' + say('{her}') + ' age, ' + pdur(p.lo) + ' to ' + pdur(p.hi)],
+        ['A nap lasts about', pdur(p.napLen), 'From the last week’s naps'],
+        ['Bedtime', p.bed ? bAt(p.bed) : 'Not set', settings.pip.bed ? 'Set in Settings' : p.bed ? 'Worked out from the sleeps logged' : 'Set it in Settings, or log a few nights'],
+        ['Naps a day', p.band.naps, 'About ' + p.band.day + ' of sleep a day at this age']
       ];
       if (p.state === 'awake' && !p.night) rows.splice(1, 0,
         ['Start settling', now >= p.wind ? 'Now' : bAt(p.wind), now > p.to ? 'Past ' + say('{her}') + ' wake window, so look for tired signs' : p.bedNext ? 'Next is bedtime' : p.naps !== undefined ? (p.naps === 1 ? '1 nap left today' : p.naps + ' naps left today') : 'About 10 minutes before the next sleep'],
@@ -5715,12 +5827,12 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       }).join('') + '</ul>';
     }
     var days = bLastDays(7);
-    h += '<div class="b-sh"><h2>The week</h2><span>Hours asleep, night and day</span></div><div class="b-chart">' +
+    h += '<div class="b-sh"><h2>The week</h2><span>Hours asleep</span></div><div class="b-chart">' +
       bSleepBars(days, 'zsleep', now) + bChartPick('zsleep', days, now) + '</div>';
     h += '<div class="b-sh"><h2>When ' + bEsc(say('{she}')) + ' sleeps</h2><span>Last 7 days</span></div>' + bRhythm(days);
     var sleeps = pipList().filter(function (e) { return e.type === 'sleep' && bEnd(e) >= night.from; });
     h += '<div class="b-sh"><h2>Sleeps since bedtime' + (night.tonight ? '' : ' yesterday') + '</h2></div><ul class="b-list">' + (sleeps.length ? sleeps.map(bRow).join('') : '<li><div class="b-none">No sleeps logged since then.</div></li>') + '</ul>';
-    return h + '<div class="b-stack" style="margin-top:1em"><button class="b-btn" data-b="past-pick" data-v="sleep">Add a sleep that’s already happened</button>' +
+    return h + '<div class="b-stack" style="margin-top:1em"><button class="b-btn" data-b="past-pick" data-v="sleep">Add a past sleep</button>' +
       '<button class="b-btn g" data-b="guide" data-v="sleep">About sleep</button><button class="b-btn g" data-b="guide" data-v="safe">Safe sleep</button></div></div>';
   }
 
@@ -5860,13 +5972,13 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   // ---- the view
   function zpViews() {
     var v = Baby.zv === 'plan' ? 'plan' : 'sleep';
-    return '<div class="b-chips tight"><button class="b-chip" data-b="zp-view" data-v="sleep" aria-pressed="' + (v === 'sleep') + '">Sleep</button>' +
+    return '<div class="b-chips b-seg"><button class="b-chip" data-b="zp-view" data-v="sleep" aria-pressed="' + (v === 'sleep') + '">Sleep</button>' +
       '<button class="b-chip" data-b="zp-view" data-v="plan" aria-pressed="' + (v === 'plan') + '">Sleep plan</button></div>';
   }
   function zpAgeChips(g) {
-    return '<div class="b-basis"><span class="b-soft">Go by</span><div class="b-chips">' +
+    return '<div class="b-ctl"><span>Go by age</span></div><div class="b-chips b-seg sm">' +
       '<button class="b-chip" data-b="zp-by" data-v="corrected" aria-pressed="' + g.byDue + '"' + (g.due ? '' : ' disabled') + '>Corrected age</button>' +
-      '<button class="b-chip" data-b="zp-by" data-v="actual" aria-pressed="' + !g.byDue + '">Actual age</button></div></div>';
+      '<button class="b-chip" data-b="zp-by" data-v="actual" aria-pressed="' + !g.byDue + '">Actual age</button></div>';
   }
   function zpHtml() {
     var g = zpAge(), at = zpOpensAt(), now = Date.now();
@@ -6399,7 +6511,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   function statOver(a) {
     var n = Baby.sx.p, t = bDay0(Date.now()), days = [], i, ref = statRef(a.days), cards;
     for (i = n; i >= 1; i--) days.push(statDay(addDays(t, -i)));
-    var h = '<div class="b-chips tight">' + [7, 30].map(function (p) { return '<button class="b-chip" data-b="sx-p" data-v="' + p + '" aria-pressed="' + (n === p) + '">Last ' + p + ' days</button>'; }).join('') + '</div>';
+    var h = '<div class="b-chips b-seg sm">' + [7, 30].map(function (p) { return '<button class="b-chip" data-b="sx-p" data-v="' + p + '" aria-pressed="' + (n === p) + '">Last ' + p + ' days</button>'; }).join('') + '</div>';
     cards = statCore().map(function (m) { var av = statAvg(m, days); return av ? statCard(m, av, ref) : ''; }).join('');
     if (!cards) return h + '<div class="b-none">Nothing logged in the last ' + n + ' days yet.</div>';
     return h + '<ul class="b-cl2">' + cards + '</ul><p class="b-cap">Daily averages, not counting today.</p>';
@@ -6424,7 +6536,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   }
   function statSeries(a, kind) {
     var m = statMetric(Baby.sx.m), t = bDay0(Date.now()), h = '', pts = [], rows = [], i;
-    h += '<div class="b-chips tight">' + [['day', 'Last 14 days'], ['week', 'Last 12 weeks']].map(function (x) { return '<button class="b-chip" data-b="sx-t" data-v="' + x[0] + '" aria-pressed="' + (kind === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>';
+    h += '<div class="b-chips b-seg sm">' + [['day', 'Last 14 days'], ['week', 'Last 12 weeks']].map(function (x) { return '<button class="b-chip" data-b="sx-t" data-v="' + x[0] + '" aria-pressed="' + (kind === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>';
     h += '<div class="b-chips scroll">' + statCore().map(function (x) { return '<button class="b-chip" data-b="sx-m" data-v="' + x.k + '" aria-pressed="' + (x.k === m.k) + '">' + bEsc(x.name) + '</button>'; }).join('') + '</div>';
     if (kind === 'day') {
       for (i = 13; i >= 0; i--) {
@@ -6461,11 +6573,11 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     if (!a.from) return '<div class="b-wide">' + bSetupHtml() + '</div>';
     var early = a.due && a.early > 0;
     h = '<div class="b-wide">' +
-      '<div class="b-basis"><span class="b-soft">Compare by</span><div class="b-chips">' +
+      '<div class="b-chips b-seg">' + STAT_VIEWS.map(function (v) { return '<button class="b-chip" data-b="sx-v" data-v="' + v[0] + '" aria-pressed="' + (sx.v === v[0]) + '">' + v[1] + '</button>'; }).join('') + '</div>' +
+      '<div class="b-ctl"><span>Compare by age</span>' + (a.due ? '' : '<button class="zp-lnk" data-b="dates">Add due date</button>') + '</div><div class="b-chips b-seg sm">' +
       '<button class="b-chip" data-b="growage" data-v="corrected" aria-pressed="' + a.byDue + '"' + (a.due ? '' : ' disabled') + '>Corrected age</button>' +
-      '<button class="b-chip" data-b="growage" data-v="actual" aria-pressed="' + !a.byDue + '">Actual age</button>' + (a.due ? '' : '<button class="b-chip" data-b="dates">Add due date</button>') + '</div></div>' +
-      '<p class="b-soft">' + bEsc(a.days < 0 ? 'The comparisons start on the ' + (a.byDue ? 'due date' : 'birthday') + '.' : 'Against babies about ' + ageText(a.days, a.from, true) + (a.byDue && early ? ' (corrected)' : '') + '.') + '</p>' +
-      '<div class="b-chips tight">' + STAT_VIEWS.map(function (v) { return '<button class="b-chip" data-b="sx-v" data-v="' + v[0] + '" aria-pressed="' + (sx.v === v[0]) + '">' + v[1] + '</button>'; }).join('') + '</div>';
+      '<button class="b-chip" data-b="growage" data-v="actual" aria-pressed="' + !a.byDue + '">Actual age</button></div>' +
+      (a.days < 0 ? '<p class="b-soft">' + bEsc('The comparisons start on the ' + (a.byDue ? 'due date' : 'birthday') + '.') + '</p>' : '');
     h += sx.v === 'trend' ? statSeries(a, sx.t) : sx.v === 'health' ? bHealthHtml() : sx.v === 'ms' ? msHtml(a) : statOver(a);
     if (sx.v === 'health' || sx.v === 'ms') return h + '</div>';
     return h + '<p class="b-note">A rough guide from published ranges. Babies vary a lot, and being outside a range is common. <button class="zp-lnk" data-b="guide" data-v="compare">How it works</button></p></div>';
@@ -6671,7 +6783,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     h += '<div class="b-sh"><h2>Checklist</h2><span>' + bEsc(say('Yes when {she} does it most of the time')) + '</span></div>' +
       '<div class="b-chips scroll"><button class="b-chip" data-b="ms-area" data-v="" aria-pressed="' + !ar0 + '">All areas</button>' + G.msAreas.map(function (x) {
         return '<button class="b-chip" data-b="ms-area" data-v="' + x.k + '" aria-pressed="' + (ar0 === x) + '">' + bEsc(x.name) + '</button>';
-      }).join('') + '</div><div class="b-chips tight"><button class="b-chip" data-b="ms-span" data-v="now" aria-pressed="' + (ms.span !== 'all') + '">Around now</button><button class="b-chip" data-b="ms-span" data-v="all" aria-pressed="' + (ms.span === 'all') + '">Birth to 2 years</button></div>';
+      }).join('') + '</div><div class="b-chips b-seg sm"><button class="b-chip" data-b="ms-span" data-v="now" aria-pressed="' + (ms.span !== 'all') + '">Around now</button><button class="b-chip" data-b="ms-span" data-v="all" aria-pressed="' + (ms.span === 'all') + '">Birth to 2 years</button></div>';
     var shown = 0;
     (ar0 ? [ar0] : G.msAreas).forEach(function (ar) {
       ar.skills.forEach(function (sk) {
@@ -6796,9 +6908,9 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   }
   function bDailyHtml() {
     var d = settings.pip.daily || [];
-    return bGrp('Daily reminders', '<p class="b-hint">For things like vitamin D drops or probiotics. Shared, and sent to every phone with reminders on (Vaccines and daily reminders). Each one shows under Medicine to tick off once a day, or in the omeprazole card if you set it to (Edit).</p>' +
-      (d.length ? '<ul class="b-rows">' + d.map(function (r, i) {
-        return '<li><div class="b-ti"><span class="b-tt">' + bEsc(bAt(bDay0(Date.now()) + hm(r.at) * MIN)) + '</span><span class="b-tb"><b>' + bEsc(r.name + (r.dose ? ': ' + r.dose : '')) + '</b>' + (r.med ? '<small>With the omeprazole</small>' : '') + '</span><button class="b-btn g" data-b="daily-edit" data-v="' + i + '">Edit</button><button class="b-btn g" data-b="daily-del" data-v="' + i + '">Remove</button></div></li>';
+    return bGrp('Daily reminders', '<p class="b-hint">Vitamin D, probiotics and the like. Sent to every phone with reminders on, and ticked off on Today.</p>' +
+      (d.length ? '<ul class="b-rows b-dl2">' + d.map(function (r, i) {
+        return '<li><div class="b-ti"><span class="b-tb"><b>' + bEsc(r.name) + '</b><small>' + bEsc([bAt(bDay0(Date.now()) + hm(r.at) * MIN)].concat(r.dose ? [r.dose] : [], r.med ? ['in the omeprazole card'] : []).join(' · ')) + '</small></span><button class="b-sm" data-b="daily-edit" data-v="' + i + '">Edit</button><button class="b-sm d" data-b="daily-del" data-v="' + i + '" aria-label="Remove ' + bEsc(r.name) + '">Remove</button></div></li>';
       }).join('') + '</ul>' : '') +
       (d.length < 8 ? '<div class="b-r2"><div class="b-field"><label for="bdN">What</label><input class="b-in" id="bdN" type="text" placeholder="for example Vitamin D" autocomplete="off"></div>' +
         '<div class="b-field"><label for="bdT">Time</label><input class="b-in" id="bdT" type="time" value="09:00"></div></div><div class="b-stack"><button class="b-btn" data-b="daily-add">Add</button></div>' : ''));
@@ -6808,7 +6920,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     var names = bKnownNames().filter(function (n) { return n !== settings.pip.by; });
     return '<div class="b-set">' +
       bGrp('This device', '<div class="b-field"><label for="bBy">Who’s logging on this device</label>' +
-        '<input class="b-in" id="bBy" type="text" autocomplete="off" value="' + bEsc(settings.pip.by) + '"><p class="b-hint">Shown next to each entry so you can both see who logged what. Each phone sets its own.</p>' +
+        '<input class="b-in" id="bBy" type="text" autocomplete="off" value="' + bEsc(settings.pip.by) + '"><p class="b-hint">Shown next to each entry. Each phone sets its own.</p>' +
         (names.length ? '<div class="b-chips">' + names.map(function (n) { return '<button class="b-chip" data-b="who" data-v="' + bEsc(n) + '">' + bEsc(n) + '</button>'; }).join('') + '</div>' : '') + '</div>') +
       bRemindHtml() +
       bGrp('Baby', '<div class="b-field"><label for="bBaby">Name</label><input class="b-in" id="bBaby" type="text" autocomplete="off" value="' + bEsc(settings.pip.baby) + '" placeholder="Name"></div>' +
@@ -6817,26 +6929,25 @@ body.night .appage .h-cal .cal-ev{background:transparent}
         '<div class="b-field"><label>Leaps, the weekly guide, sleep and growth count from</label><div class="b-chips">' +
         '<button class="b-chip" data-b="basis" data-v="due" aria-pressed="' + a.byDue + '"' + (a.due ? '' : ' disabled') + '>The due date</button>' +
         '<button class="b-chip" data-b="basis" data-v="birth" aria-pressed="' + !a.byDue + '">The birthday</button></div>' +
-        '<p class="b-hint">The due date suits a baby born early (corrected age), and is how leaps are usually counted. Vaccinations always go by the birthday.</p></div>' +
+        '<p class="b-hint">The due date suits a baby born early. Vaccines always go by the birthday.</p></div>' +
         '<div class="b-field"><label>Growth charts</label><div class="b-chips"><button class="b-chip" data-b="sex" data-v="girl" aria-pressed="' + (sex === 'girl') + '">Girl</button>' +
-        '<button class="b-chip" data-b="sex" data-v="boy" aria-pressed="' + (sex === 'boy') + '">Boy</button></div></div>' +
-        '<p class="b-hint">The same on every screen and phone.</p>') +
+        '<button class="b-chip" data-b="sex" data-v="boy" aria-pressed="' + (sex === 'boy') + '">Boy</button></div></div>') +
       bGrp('Sleep', '<div class="b-field"><label for="bBed">Bedtime to aim for</label><input class="b-in" id="bBed" type="time" value="' + bEsc(settings.pip.bed || '') + '">' +
-        '<p class="b-hint">Leave it empty and the app works it out from the sleeps you log (from about 3 months it suggests 7 pm until it has learnt). Awake times come from ' + bEsc(say('{her}')) + ' age, adjusted to the sleeps you log.</p>' +
+        '<p class="b-hint">Leave it empty and the app works it out from the sleeps you log.</p>' +
         (settings.pip.bed ? '<button class="b-btn g" data-b="bed-clear">Work it out for me</button>' : '') + '</div>') +
       bGrp('Next feed', bGapField('gapDay', 'Time between feeds') +
-        '<p class="b-hint">Feeds, breast or bottle, are timed from when they start, so a feed that starts at 3:00 pm and runs until 3:30 pm still means the next one at 6:00 pm with a 3 hour gap. A feed that starts within an hour of the one before it counts as part of it. The same gap day and night.</p>') +
+        '<p class="b-hint">Counted from the start of each feed, day and night. A feed within an hour of the last counts as the same feed.</p>') +
       bDailyHtml() +
       bGrp('Nappy guide', '<div class="b-chips"><button class="b-chip" data-b="guide-toggle" aria-pressed="' + guide + '">Show the 24 hour guide</button></div>' +
         '<div class="b-r2"><div class="b-field"><label for="bWet">Wet nappies a day</label><input class="b-in" id="bWet" type="number" min="0" max="20" inputmode="numeric" value="' + settings.pip.wet + '"></div>' +
         '<div class="b-field"><label for="bDirty">Dirty nappies a day</label><input class="b-in" id="bDirty" type="number" min="0" max="20" inputmode="numeric" value="' + settings.pip.dirty + '"></div></div>' +
-        '<p class="b-hint">In the first week the usual guide is roughly one wet nappy per day of age, so the target ramps up until day six. These are general figures, not advice about your baby. Check them against what your midwife or child and family health nurse tells you, and call them if anything worries you.</p>') +
+        '<p class="b-hint">General figures only. Go by what your midwife or child and family health nurse says.</p>') +
       '<div id="bDevSet"></div>' +
-      bGrp('Your data', '<div class="b-stack"><button class="b-btn" data-b="sync">Sync now</button><button class="b-btn" data-b="export-json">Download a backup</button>' +
-        '<button class="b-btn" data-b="export-csv">Download a spreadsheet</button><button class="b-btn" data-b="restore"' + (Baby.imp.busy ? ' disabled' : '') + '>Restore from a backup</button>' +
+      bGrp('Your data', '<div class="b-stack b-two"><button class="b-btn" data-b="sync">Sync now</button><button class="b-btn" data-b="export-json">Backup</button>' +
+        '<button class="b-btn" data-b="export-csv">Spreadsheet</button><button class="b-btn" data-b="restore"' + (Baby.imp.busy ? ' disabled' : '') + '>Restore</button>' +
         '<button class="b-btn d" data-b="reload">Reload this device’s copy</button></div>' +
         '<p class="b-msg" id="bRst"></p>' +
-        '<p class="b-hint">Reloading only clears what this device has already synced and fetches it again. Anything not yet sent is kept. Restoring loads a file made by Download a backup. It adds what is missing and never overwrites a newer entry.</p>') +
+        '<p class="b-hint">Reload fetches everything again and keeps anything not yet sent. Restore adds what’s missing from a backup and never overwrites newer entries.</p>') +
       '<p class="b-hint b-ver">Version ' + bEsc(VERSION) + '.</p></div>';
   }
   function bPaintImp() { var r = $('bRst'); if (r) setText(r, Baby.imp.rmsg || ''); }
@@ -7097,7 +7208,8 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   function bMoreSheet(when) {
     Baby.bt = { when: when || 0 };
     var opts = [['mood', 'Mood'], ['temp', 'Temperature'], ['growth', 'Weight, length or head'], ['med', 'Medicine or vitamins'], ['first', 'A first'], ['vaxpick', 'Vaccination'], ['note', 'Note']];
-    bOpenSheet('<h3>Something else</h3><div class="b-grid">' + opts.map(function (o) { return '<button class="b-btn" data-b="more-pick" data-v="' + o[0] + '">' + bIcon(o[0]) + o[1] + '</button>'; }).join('') + '</div>' + CANCEL);
+    bOpenSheet('<h3>Something else</h3><div class="b-grid">' + opts.map(function (o) { return '<button class="b-btn" data-b="more-pick" data-v="' + o[0] + '">' + bIcon(o[0]) + o[1] + '</button>'; }).join('') +
+      '<button class="b-btn" data-b="stash">' + bIcon('bottle') + 'Freezer stash</button></div>' + CANCEL);
   }
   function bSleepMenu() {
     var p = sleepPlan(Date.now()), s = pipLive('sleep');
@@ -7698,6 +7810,11 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       case 'sounds': bCloseSheet(); Pager.go(P_SOUNDS); break;
       case 'play': bTogglePlay(v); break;
       case 'play-more': Baby.more = !Baby.more; Baby.html = ''; Baby.paint(); break;
+      case 'today-all': Baby.allDay = !Baby.allDay; Baby.html = ''; Baby.paint(); break;
+      case 'leaps-all': Baby.allLeaps = !Baby.allLeaps; Baby.html = ''; Baby.paint(); break;
+      case 'cal-all': Baby.calAll = !Baby.calAll; Baby.html = ''; Baby.paint(); break;
+      case 'vax-all': Baby.vaxAll = !Baby.vaxAll; Baby.html = ''; Baby.paint(); break;
+      case 'reads-all': Baby.readsAll = !Baby.readsAll; Baby.html = ''; Baby.paint(); break;
       case 'leap-open': {
         var ln = leapNow(ageNow().days), i2;
         if (ln && ln.kind !== 'calm' && ln.leap) { for (i2 = 0; i2 < G.leaps.length; i2++) if (G.leaps[i2] === ln.leap) bLeapSheet(i2); }
