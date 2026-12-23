@@ -1475,7 +1475,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
 (function () {
   'use strict';
 
-  var VERSION = '23 Dec 2026, v43';
+  var VERSION = '23 Dec 2026, v44';
 
   // ---------- small helpers ----------
   function $(id) { return document.getElementById(id); }
@@ -5446,8 +5446,10 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   }
   // Today's dose of a daily medicine (a daily reminder such as Probiotics), matched by name, or null.
   function bDailyGiven(r) {
-    var key = String(r.name || '').trim().toLowerCase(), d0 = bDay0(Date.now());
-    return pipList().filter(function (e) { return e.type === 'med' && e.start >= d0 && String(e.name || '').trim().toLowerCase() === key; })[0] || null;
+    // Loose match, so a dose logged by hand as Probiotic or Pro biotic still counts for Probiotics.
+    function norm(x) { return String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '').replace(/s$/, ''); }
+    var key = norm(r.name), d0 = bDay0(Date.now());
+    return pipList().filter(function (e) { return e.type === 'med' && e.start >= d0 && norm(e.name) === key; })[0] || null;
   }
   // Daily medicines shown with the omeprazole card (med: true), while the taper is set up.
   function bWithMed(r) { return !!(r && r.med && wnCfg()); }
@@ -6757,7 +6759,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   }
   function bDailyHtml() {
     var d = settings.pip.daily || [];
-    return bGrp('Daily reminders', '<p class="b-hint">For things like vitamin D drops or probiotics. Shared, and sent to every phone with reminders on (Vaccines and daily reminders). Each one shows under Medicine to tick off once a day.</p>' +
+    return bGrp('Daily reminders', '<p class="b-hint">For things like vitamin D drops or probiotics. Shared, and sent to every phone with reminders on (Vaccines and daily reminders). Each one shows under Medicine to tick off once a day, or in the omeprazole card if you set it to (Edit).</p>' +
       (d.length ? '<ul class="b-rows">' + d.map(function (r, i) {
         return '<li><div class="b-ti"><span class="b-tt">' + bEsc(bAt(bDay0(Date.now()) + hm(r.at) * MIN)) + '</span><span class="b-tb"><b>' + bEsc(r.name + (r.dose ? ': ' + r.dose : '')) + '</b>' + (r.med ? '<small>With the omeprazole</small>' : '') + '</span><button class="b-btn g" data-b="daily-edit" data-v="' + i + '">Edit</button><button class="b-btn g" data-b="daily-del" data-v="' + i + '">Remove</button></div></li>';
       }).join('') + '</ul>' : '') +
