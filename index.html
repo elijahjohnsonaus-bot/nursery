@@ -711,6 +711,7 @@ body.night .b-none{border-color:var(--hair)}
 .b-rows .b-tt{width:auto; min-width:4.5em; text-align:left; padding-top:0; color:var(--lav); font-weight:600}
 .b-rows .b-tb{padding-bottom:0}
 .b-rows .b-btn{min-height:2.3em; padding:.35em .8em}
+.b-rows .b-tb small{display:block; color:var(--mute); font-size:.84em} .b-rows .b-done{flex:none; margin-left:auto; color:var(--sage); font-weight:700; font-size:1.2em; padding:0 .4em}
 .b-zv{flex:none; font-family:var(--fd); font-size:1.15em; font-weight:600; color:var(--slate); text-align:right; max-width:40%}
 
 /* prompts */
@@ -1473,7 +1474,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
 (function () {
   'use strict';
 
-  var VERSION = '23 Dec 2026, v41';
+  var VERSION = '23 Dec 2026, v42';
 
   // ---------- small helpers ----------
   function $(id) { return document.getElementById(id); }
@@ -5438,9 +5439,20 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     } else h += '<p class="b-soft">' + bEsc(say(tempAdvice('ok'))) + '</p>';
     return h + '<div class="b-stack"><button class="b-btn" data-b="more-pick" data-v="temp">Log a temperature</button><button class="b-btn g" data-b="guide" data-v="fever">Fever: when to get help</button></div>';
   }
+  // Today's dose of a daily medicine (a daily reminder such as Probiotics), matched by name, or null.
+  function bDailyGiven(r) {
+    var key = String(r.name || '').trim().toLowerCase(), d0 = bDay0(Date.now());
+    return pipList().filter(function (e) { return e.type === 'med' && e.start >= d0 && String(e.name || '').trim().toLowerCase() === key; })[0] || null;
+  }
   function bMedHtml() {
     var meds = pipList().filter(function (e) { return e.type === 'med'; }).slice(0, 4), daily = settings.pip.daily || [];
-    return '<div class="b-sh"><h2>Medicine</h2>' + (daily.length ? '<span>' + bEsc(daily.map(function (r) { return r.name + ' ' + bAt(addDays(bDay0(Date.now()), 0) + hm(r.at) * MIN); }).join(', ')) + '</span>' : '') + '</div>' +
+    return '<div class="b-sh"><h2>Medicine</h2>' + (daily.length ? '<span>once a day</span>' : '') + '</div>' +
+      (daily.length ? '<ul class="b-rows">' + daily.map(function (r, i) {
+        var g = bDailyGiven(r);
+        return '<li><div class="b-ti"><span class="b-tt">' + bEsc(bAt(bDay0(Date.now()) + hm(r.at) * MIN)) + '</span><span class="b-tb"><b>' + bEsc(r.name) + '</b>' +
+          (g ? '<small>Given today at ' + bEsc(bAt(g.start)) + (g.by ? ' by ' + bEsc(g.by === 'Nursery screen' ? 'Nursery' : g.by) : '') + '</small>' : '<small>Not given yet today</small>') + '</span>' +
+          (g ? '<span class="b-done" aria-label="Given">&#10003;</span>' : '<button class="b-btn" data-b="daily-give" data-v="' + i + '">Given</button>') + '</div></li>';
+      }).join('') + '</ul>' : '') +
       (meds.length ? '<ul class="b-list">' + meds.map(bRow).join('') + '</ul>' : '<p class="b-soft">Nothing logged yet.</p>') +
       '<div class="b-stack"><button class="b-btn" data-b="more-pick" data-v="med">Log medicine</button><button class="b-btn g" data-b="tab" data-v="settings">Daily reminders</button></div>';
   }
@@ -6730,7 +6742,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   }
   function bDailyHtml() {
     var d = settings.pip.daily || [];
-    return bGrp('Daily reminders', '<p class="b-hint">For things like vitamin D drops. Shared, and sent to every phone with reminders on (Vaccines and daily reminders).</p>' +
+    return bGrp('Daily reminders', '<p class="b-hint">For things like vitamin D drops or probiotics. Shared, and sent to every phone with reminders on (Vaccines and daily reminders). Each one shows under Medicine to tick off once a day.</p>' +
       (d.length ? '<ul class="b-rows">' + d.map(function (r, i) {
         return '<li><div class="b-ti"><span class="b-tt">' + bEsc(bAt(bDay0(Date.now()) + hm(r.at) * MIN)) + '</span><span class="b-tb"><b>' + bEsc(r.name) + '</b></span><button class="b-btn g" data-b="daily-del" data-v="' + i + '">Remove</button></div></li>';
       }).join('') + '</ul>' : '') +
@@ -7702,6 +7714,14 @@ body.night .appage .h-cal .cal-ev{background:transparent}
           if (!name || !timeOk(t)) { toast('Add a name and a time', false); return; }
           var list = (settings.pip.daily || []).slice(); list.push({ name: name, at: t });
           bSetShared('daily', list); toast('Daily reminder added', false);
+        })();
+        break;
+      case 'daily-give':
+        if (!bReady()) break;
+        (function () {
+          var r = (settings.pip.daily || [])[+v];
+          if (!r || bDailyGiven(r)) return;
+          doLog(function (x) { x.add('med', { start: Date.now(), name: r.name, dose: '' }); return r.name + ' logged'; });
         })();
         break;
       case 'daily-del': { var dl = (settings.pip.daily || []).slice(); dl.splice(+v, 1); bSetShared('daily', dl); break; }
