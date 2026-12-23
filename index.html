@@ -1120,6 +1120,7 @@ body.night .dots .dot{background:var(--amber-dim)}
 .snd-av{background:var(--lav-t) !important; color:var(--lav) !important}
 .snd-av svg{width:1.3em; height:1.3em}
 .snd-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.7em; margin:.3em 0 .6em}
+.snd .snd-where{margin-bottom:.4em} .snd .snd-where .b-hint{margin:.5em 0 0}
 .snd .sound{width:auto; min-height:0; margin:0; padding:.95em 1em; text-align:left; border:0; border-radius:var(--r2); background:var(--sf); box-shadow:var(--shadow); color:var(--ink)}
 .snd .sound b{display:block; font-family:var(--fd); font-size:1.1em; font-weight:600; line-height:1.2}
 .snd .sound span{display:block; margin-top:.3em; font-size:.88em; line-height:1.35; color:var(--mute)}
@@ -1320,6 +1321,15 @@ body:not(.night) .controls .btn{background:#FFFFFF; color:#1C1C1E; box-shadow:0 
     </header>
     <div class="b-body">
       <div class="b-wide">
+        <div class="b-set snd-where">
+          <h2>Plays on</h2>
+          <div class="b-chips" id="sndWhere">
+            <button class="chip" data-where="here">This screen</button>
+            <button class="chip" data-where="remote">The Echo</button>
+            <button class="chip" data-where="echo">This is the Echo</button>
+          </div>
+          <p class="b-hint" id="sndRemNote"></p>
+        </div>
         <div class="snd-grid" id="soundGrid">
           <button class="sound" data-sound="white"><b>White noise</b><span>Even hiss, masks other noise</span></button>
           <button class="sound" data-sound="pink"><b>Pink noise</b><span>Softer, like steady rain</span></button>
@@ -1640,6 +1650,7 @@ body:not(.night) .controls .btn{background:#FFFFFF; color:#1C1C1E; box-shadow:0 
     slideSecs: 20,   // seconds each photo stays up in the Home slideshow and the full-screen frame
     bags: { '0.2': true, '1.0': true, '2.5': true, '3.5': true },
     sound: { type: 'brown', volume: 30, timer: '60' },
+    sndTopic: '',   // the private ntfy.sh topic a phone uses to run the Echo's sounds (shared, made the first time it's needed)
     // The baby's settings (named pip. for history: Pip was the tracker's first name). Shared by every screen except
     // auto, log and by, which stay on each device. due and basis decide what leaps, the weekly guide, sleep and growth
     // count from; sex picks the WHO growth chart; bed is a bedtime to aim for; daily is the daily care reminders.
@@ -2611,18 +2622,21 @@ body:not(.night) .controls .btn{background:#FFFFFF; color:#1C1C1E; box-shadow:0 
     return name + ', ' + Math.max(1, Math.round(left / 60000)) + ' min left';
   }
   function renderPill(now) {
-    var s = soundStatus(now);
+    var blocked = !!(Rem && Rem.blocked), s = blocked && remMode() === 'echo' ? 'Tap here to start the sound' : soundStatus(now);
+    if (s && remMode() === 'remote' && !blocked) s = 'Echo: ' + s;
     show(el.pill, !!s);
     if (s) setText(el.pill, s);
   }
   // Make the sound that is wanted.
   function sndApply() {
     var v = sndView();
+    if (remMode() === 'remote') { if (Sound.playing) Sound.stop(true); return; }   // it plays on the Echo, not here
     if (!v.playing) { if (Sound.playing) Sound.stop(false); return; }
     if (v.endsAt && v.endsAt - Date.now() < 3000) return;   // about to stop: don't start it again
     if (Sound.playing !== v.type) { Sound.play(v.type, v.volume, 'never'); Snd.vol = v.volume; }
     else if (Snd.vol !== v.volume) { Sound.setVolume(v.volume); Snd.vol = v.volume; }
     if (Sound.playing && Math.abs((Sound.endsAt || 0) - v.endsAt) > 2500) Sound.setEnd(v.endsAt);
+    remBlockedCheck();
   }
   function sndSend(patch) {
     var v = sndView();
@@ -2635,6 +2649,7 @@ body:not(.night) .controls .btn{background:#FFFFFF; color:#1C1C1E; box-shadow:0 
     Snd.local = l; saveSettings();
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* iPhone only */ }
     sndApply(); syncSounds(); renderPill(new Date());
+    remSend(l);
   }
   function syncSounds() {
     var v = sndView(), i, bs = el.sounds.querySelectorAll('[data-sound]'), ts = el.sounds.querySelectorAll('[data-timer]');
@@ -2642,11 +2657,13 @@ body:not(.night) .controls .btn{background:#FFFFFF; color:#1C1C1E; box-shadow:0 
     for (i = 0; i < ts.length; i++) ts[i].classList.toggle('on', ts[i].getAttribute('data-timer') === v.timer);
     el.vol.value = v.volume;
     setText(el.playBtn, v.playing ? 'Stop' : 'Play');
-    setText(el.soundStatus, v.playing ? soundStatus(new Date()) : 'Not playing');
+    setText(el.soundStatus, (remMode() === 'remote' ? 'On the Echo: ' : '') + (v.playing ? soundStatus(new Date()) : 'Not playing'));
+    remPaint();
   }
   el.sounds.addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('button') : null;
     if (!b || b.hasAttribute('data-close')) return;
+    if (b.hasAttribute('data-where')) { remSetMode(b.getAttribute('data-where')); return; }
     if (b.hasAttribute('data-sound')) sndSend({ type: b.getAttribute('data-sound'), play: true });
     else if (b.hasAttribute('data-timer')) sndSend({ timer: b.getAttribute('data-timer') });
     else if (b === el.playBtn) sndSend({ play: !sndView().playing });
@@ -2656,8 +2673,241 @@ body:not(.night) .controls .btn{background:#FFFFFF; color:#1C1C1E; box-shadow:0 
     settings.sound.volume = val;
     if (Snd.local) Snd.local.volume = val;
     sndApply();
-    clearTimeout(Snd.volT); Snd.volT = setTimeout(saveSettings, 250);
+    clearTimeout(Snd.volT); Snd.volT = setTimeout(function () { saveSettings(); if (Snd.local) remSend(Snd.local); }, 600);
   });
+
+
+  // ---------- the Echo remote (sounds only) ----------
+  // A phone set to "Plays on: The Echo" runs the sound on the Echo: which sound, play and stop, volume and the timer.
+  // They talk through ntfy.sh, a free message relay, and never through this site, so the remote uses none of
+  // Cloudflare's daily requests. (The first remote, removed on 11 Dec, had the Echo ask the site every 4 seconds and
+  // used up the free limit.) The Echo keeps one connection open to a private topic and hears each change at once; a
+  // phone sends one small message per change, and the Echo answers with one to say it played it. Phones only listen
+  // while their Sounds page is open. The topic is a long random name kept in the shared settings, so every screen on
+  // this site has it and nobody else can guess it. The Echo also keeps what is playing on itself, so a reload or a
+  // restart carries on where it was.
+  //
+  // Messages (the text of an ntfy message, as JSON):
+  //   { v: 1, k: 's', rev, by, playing, type, volume, timer, left }   what should play; left is ms until it stops, 0 for never
+  //   { v: 1, k: 'a', rev, playing, type, volume, blocked }           the Echo has it (blocked: it needs a tap first)
+  var NTFY = 'https://ntfy.sh/';
+  var Rem = { es: null, lastId: '', rev: 0, retry: 5000, retryT: null, dogT: null, heard: 0, ackRev: 0, ackAt: 0, ackOk: true,
+    sentRev: 0, sentAt: 0, waitT: null, blocked: false, up: false, me: '', gen: 0, opening: false };
+  Rem.me = load('nursery.sndme') || (function () { var id = uid(); save('nursery.sndme', id); return id; })();
+  function remMode() {
+    var v = load('nursery.sndmode');
+    if (v === 'here' || v === 'remote' || v === 'echo') return v;
+    return load('nursery.speaker') === true ? 'echo' : 'here';   // a screen set up as the nursery screen before plays what phones send
+  }
+  function remOk() { return /^https?:$/.test(location.protocol) && !podMode && !!window.fetch; }
+  function remTopicUrl() { return NTFY + settings.sndTopic; }
+  // Make the topic the first time it's needed, after a sync, so a topic another screen already made is used.
+  function remTopic() {
+    if (settings.sndTopic) return Promise.resolve(settings.sndTopic);
+    return Promise.resolve(syncOn() ? syncRun() : null).catch(function () {}).then(function () {
+      if (!settings.sndTopic) {
+        var a = new Uint8Array(20), t = 'nursery';
+        (window.crypto || {}).getRandomValues ? crypto.getRandomValues(a) : a.forEach(function (x, i) { a[i] = Math.random() * 256; });
+        for (var i = 0; i < a.length; i++) t += 'abcdefghijklmnopqrstuvwxyz0123456789'.charAt(a[i] % 36);
+        settings.sndTopic = t; saveSettings(); syncSoon(0);
+      }
+      return settings.sndTopic;
+    });
+  }
+  function remPost(msg) {
+    return remTopic().then(function () {
+      return fetch(remTopicUrl(), { method: 'POST', body: JSON.stringify(msg), cache: 'no-store' });
+    }).then(function (r) { if (!r.ok) throw new Error('ntfy ' + r.status); return true; });
+  }
+  function remState(l, rev) {
+    return { v: 1, k: 's', rev: rev, by: Rem.me, playing: !!l.playing, type: l.type, volume: l.volume, timer: l.timer,
+      left: l.playing && l.endsAt ? Math.max(1000, l.endsAt - Date.now()) : 0 };
+  }
+  // A change made on this screen: a phone sends it to the Echo; the Echo tells any phone looking at its Sounds page.
+  function remSend(l) {
+    var m = remMode();
+    if (!remOk() || m === 'here') return;
+    var rev = Date.now();
+    Rem.rev = rev;
+    if (m === 'echo') { remKeep(); remPost(remState(l, rev)).catch(function () {}); return; }
+    Rem.sentRev = rev; Rem.sentAt = Date.now(); Rem.ackOk = true;
+    clearTimeout(Rem.waitT);
+    Rem.waitT = setTimeout(function () { remPaint(); }, 12000);
+    remPost(remState(l, rev)).then(null, function () { Rem.ackOk = false; Rem.sentRev = 0; remPaint(); });
+    remPaint();
+  }
+  // What the Echo is playing, kept on the Echo so a reload carries on.
+  function remKeep() {
+    if (remMode() !== 'echo') return;
+    var v = sndView();
+    save('nursery.sndlocal', v.playing ? { l: Snd.local, rev: Rem.rev } : null);
+  }
+  // A message from the topic. t is when ntfy got it (seconds), so the stop time comes out right after a reload.
+  function remTake(d, quiet) {
+    if (!d || d.event !== 'message' || typeof d.message !== 'string') return;
+    if (d.id) { Rem.lastId = d.id; }
+    var s;
+    try { s = JSON.parse(d.message); } catch (e) { return; }
+    if (!s || s.v !== 1 || typeof s.rev !== 'number') return;
+    if (s.k === 'a') {
+      if (remMode() === 'remote') { Rem.ackRev = s.rev; Rem.ackAt = Date.now(); Rem.blocked = !!s.blocked; }
+      if (!quiet) { syncSounds(); renderPill(new Date()); }
+      return;
+    }
+    // Messages come in the order ntfy got them, so the newest wins (not the highest rev: the phone's and the Echo's
+    // clocks can differ). This screen's own changes are already in place, except when catching up after a reload.
+    if (s.k !== 's' || !SOUND_NAMES[s.type] || (!quiet && s.by === Rem.me) || s.rev === Rem.rev) return;
+    var at = (+d.time || Date.now() / 1000) * 1000, left = +s.left || 0;
+    // Catching up on the Echo: a start sent more than 10 minutes ago (while it was off) isn't played now. What it
+    // was playing itself before a reload is kept on it anyway.
+    if (quiet && s.playing && remMode() === 'echo' && Date.now() - at > 10 * 60000) return;
+    Rem.rev = s.rev;
+    var l = { playing: !!s.playing, type: s.type, volume: clamp(+s.volume || 0, 0, 100), timer: s.timer || 'never',
+      endsAt: s.playing && left ? Math.min(at + left, Date.now() + 24 * 3600000) : 0 };
+    if (l.playing && l.endsAt && l.endsAt <= Date.now()) l.playing = false;
+    Snd.local = l;
+    settings.sound.type = l.type; settings.sound.volume = l.volume;
+    if (['30', '60', '120', 'morning', 'never'].indexOf(l.timer) >= 0) settings.sound.timer = l.timer;
+    save('nursery.settings', settings);
+    if (quiet) return;
+    remLand(s.by !== Rem.me);
+  }
+  // Play what came in, and on the Echo say so.
+  function remLand(ack) {
+    sndApply(); syncSounds(); renderPill(new Date());
+    if (remMode() !== 'echo') return;
+    remKeep();
+    if (!ack) return;
+    setTimeout(function () {
+      var v = sndView();
+      remPost({ v: 1, k: 'a', rev: Rem.rev, playing: v.playing, type: v.type, volume: v.volume, blocked: !!Rem.blocked }).catch(function () {});
+    }, 800);   // long enough to see whether the browser let it make sound
+  }
+  // A browser may refuse sound until the screen is touched (after the Echo restarts). The pill then says so.
+  function remBlockedCheck() {
+    if (remMode() !== 'echo') return;
+    setTimeout(function () {
+      var was = Rem.blocked;
+      Rem.blocked = !!(sndView().playing && Sound.playing && !Sound.running());
+      if (was !== Rem.blocked) { renderPill(new Date()); syncSounds(); }
+    }, 700);
+  }
+  function remUnlock() {
+    if (remMode() !== 'echo' || !Rem.blocked) return;
+    Sound.unlock();
+    setTimeout(function () {
+      if (!Sound.running()) return;
+      Rem.blocked = false; renderPill(new Date()); syncSounds();
+      remLand(true);   // tell a waiting phone it is playing now
+    }, 300);
+  }
+  document.addEventListener('pointerdown', remUnlock, true);
+  document.addEventListener('touchstart', remUnlock, true);
+
+  // Listening: first what came in while this screen wasn't listening (ntfy keeps 12 hours), and only the newest of
+  // it is played, then one open connection for what comes next.
+  function remWanted() {
+    var m = remMode();
+    if (!remOk() || !settings.sndTopic || m === 'here') return false;
+    if (m === 'echo') return true;
+    return !document.hidden && Pager.at === P_SOUNDS;
+  }
+  function remStop() {
+    clearTimeout(Rem.retryT); clearTimeout(Rem.dogT); Rem.retryT = null; Rem.opening = false; Rem.gen++;
+    if (Rem.es) { try { Rem.es.close(); } catch (e) { /* ignore */ } Rem.es = null; }
+    Rem.up = false;
+  }
+  function remRestart() { remStop(); Rem.lastId = ''; remWatch(); }
+  function remWatch() {
+    if (!Rem) return;
+    if (!remWanted()) { if (Rem.es || Rem.retryT || Rem.opening) remStop(); remPaint(); return; }
+    if (Rem.es || Rem.retryT || Rem.opening) return;
+    remOpen();
+  }
+  function remAgain() {
+    remStop();
+    if (!remWanted()) return;
+    Rem.retryT = setTimeout(function () { Rem.retryT = null; remOpen(); }, Rem.retry);
+    Rem.retry = Math.min(Rem.retry * 2, 120000);
+    remPaint();
+  }
+  function remDog() {
+    clearTimeout(Rem.dogT);
+    Rem.dogT = setTimeout(remAgain, 150000);   // ntfy sends a keepalive every 45 seconds; nothing for 2.5 minutes means it dropped
+  }
+  function remOpen() {
+    var gen = ++Rem.gen, started = Math.floor(Date.now() / 1000) - 5;
+    Rem.opening = true;
+    fetch(remTopicUrl() + '/json?poll=1&since=' + encodeURIComponent(Rem.lastId || '12h'), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('ntfy ' + r.status); return r.text(); })
+      .then(function (text) {
+        if (gen !== Rem.gen) return;
+        Rem.opening = false;
+        if (!remWanted()) return;
+        var before = Rem.rev, lines = text.split('\n'), i, d, newest = null;
+        for (i = 0; i < lines.length; i++) {
+          if (!lines[i]) continue;
+          try { d = JSON.parse(lines[i]); } catch (e) { continue; }
+          remTake(d, true);
+          if (d && d.event === 'message') newest = d;
+        }
+        if (newest && Rem.rev !== before) remLand(false); else { syncSounds(); renderPill(new Date()); }
+        var es = new EventSource(remTopicUrl() + '/sse?since=' + encodeURIComponent(Rem.lastId || String(started)));
+        Rem.es = es;
+        var alive = function () { Rem.up = true; Rem.retry = 5000; remDog(); remPaint(); };
+        es.onopen = alive;
+        es.addEventListener('open', alive);
+        es.addEventListener('keepalive', alive);
+        es.onmessage = function (e) {
+          alive();
+          var x; try { x = JSON.parse(e.data); } catch (err) { return; }
+          remTake(x, false);
+        };
+        es.onerror = function () { if (Rem.es === es) remAgain(); };
+        remDog();
+      })
+      .catch(function () { if (gen === Rem.gen) { Rem.opening = false; remAgain(); } });
+  }
+  document.addEventListener('visibilitychange', function () { if (remMode() === 'remote') remWatch(); else if (!document.hidden && remMode() === 'echo' && !Rem.es) { remStop(); remWatch(); } });
+
+  function remSetMode(m) {
+    if (['here', 'remote', 'echo'].indexOf(m) < 0) return;
+    var was = remMode();
+    save('nursery.sndmode', m);
+    if (m === 'echo') save('nursery.speaker', true);
+    else if (was === 'echo') { save('nursery.speaker', false); save('nursery.sndlocal', null); }
+    if (m === 'remote' && Sound.playing) Sound.stop(true);
+    if (m !== 'here') remTopic().then(function () { remRestart(); });
+    else remStop();
+    syncSounds(); renderPill(new Date());
+  }
+  function remPaint() {
+    var where = $('sndWhere'), note = $('sndRemNote'), m = remMode(), t;
+    if (!where || !note || !Rem) return;
+    var bs = where.querySelectorAll('[data-where]');
+    for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', bs[i].getAttribute('data-where') === m);
+    if (!remOk()) { show(where.parentNode, false); return; }
+    if (m === 'here') t = 'Plays on this screen only.';
+    else if (m === 'echo') t = Rem.blocked ? 'Tap the screen once so it can make sound.' : Rem.up ? 'Plays here, and phones set to The Echo can start, stop and change it.' : 'Connecting so phones can reach it…';
+    else {
+      var waiting = Rem.sentRev && Rem.ackRev < Rem.sentRev;
+      if (!Rem.ackOk) t = 'Couldn’t send that. Check this phone has internet, then try again.';
+      else if (Rem.blocked) t = 'The Echo got it but needs one tap on its screen before it can make sound.';
+      else if (waiting && Date.now() - Rem.sentAt > 11000) t = 'The Echo hasn’t answered. Check its screen is on this app, with Sounds set to This is the Echo.';
+      else if (waiting) t = 'Sending to the Echo…';
+      else if (Rem.ackAt && Rem.ackRev === Rem.sentRev) t = sndView().playing ? 'Playing on the Echo.' : 'Stopped on the Echo.';
+      else t = 'Plays on the Echo, not this phone.';
+    }
+    setText(note, t);
+  }
+  setTimeout(function () {
+    if (remMode() === 'echo') {
+      var k = load('nursery.sndlocal');
+      if (k && k.l && k.l.playing && (!k.l.endsAt || k.l.endsAt > Date.now() + 3000)) { Snd.local = k.l; Rem.rev = +k.rev || 0; sndApply(); syncSounds(); renderPill(new Date()); }
+      if (!settings.sndTopic) remTopic().then(function () { remWatch(); }); else remWatch();
+    } else remWatch();
+    remPaint();
+  }, 1500);
 
   // ---------- settings panel ----------
   function syncSettings() {
@@ -3241,7 +3491,7 @@ body:not(.night) .controls .btn{background:#FFFFFF; color:#1C1C1E; box-shadow:0 
   // already on the Echo. If NURSERY_PASSCODE is set on the Worker the site is locked instead, and each device needs
   // the passcode once. Sounds and the "Logged as" name stay on each device. Each setting carries the
   // time the server last saw it change, so two devices changing different settings never overwrite each other.
-  var SYNC_KEYS = ['place', 'nightFrom', 'nightTo', 'bags', 'slideSecs', 'pip.dob', 'pip.due', 'pip.basis', 'pip.sex', 'pip.baby', 'pip.wet', 'pip.dirty', 'pip.guide',
+  var SYNC_KEYS = ['place', 'nightFrom', 'nightTo', 'bags', 'slideSecs', 'sndTopic', 'pip.dob', 'pip.due', 'pip.basis', 'pip.sex', 'pip.baby', 'pip.wet', 'pip.dirty', 'pip.guide',
     'pip.gapDay', 'pip.bed', 'pip.daily', 'pip.stash', 'pip.stashStore', 'pip.wean', 'pip.zplan', 'pip.ms'];
   var HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
   var BAG_KEYS = ['0.2', '1.0', '2.5', '3.5'];
@@ -3249,6 +3499,7 @@ body:not(.night) .controls .btn{background:#FFFFFF; color:#1C1C1E; box-shadow:0 
   function okNum(v, n) { return typeof v === 'number' && isFinite(v) && Math.abs(v) <= n; }
   var SYNC_OK = {
     slideSecs: function (v) { return [5, 10, 20, 30, 60].indexOf(v) >= 0; },
+    sndTopic: function (v) { return v === '' || (typeof v === 'string' && /^[a-z0-9]{24,48}$/.test(v)); },
     place: function (v) { return !!v && typeof v === 'object' && okStr(v.name, 120) && okNum(v.lat, 90) && okNum(v.lon, 180); },
     nightFrom: function (v) { return typeof v === 'string' && HHMM.test(v); },
     nightTo: function (v) { return typeof v === 'string' && HHMM.test(v); },
@@ -3347,6 +3598,7 @@ body:not(.night) .controls .btn{background:#FFFFFF; color:#1C1C1E; box-shadow:0 
     if (flags.bags) { drawnKey = ''; tlKey = ''; }
     if (flags.nightFrom || flags.nightTo) setOverride(null);
     if (flags.pip) { Baby.html = ''; Remind.soon(); }
+    if (flags.sndTopic) remRestart();
     saveSettings(); syncSettings(); render(); Baby.paint();
     if (flags['pip.stash'] || flags['pip.stashStore']) bStPaint();   // the stash sheet, if it is open, shows what another phone just changed
   }
@@ -3893,6 +4145,7 @@ body:not(.night) .controls .btn{background:#FFFFFF; color:#1C1C1E; box-shadow:0 
       if (Pager.at === P_HOME) { homeRender(new Date()); homeCalCheck(); }
       if (Pager.at === P_BABY) Baby.paint(true);
       if (Pager.at === P_SOUNDS) syncSounds();
+      remWatch();
       if (Pager.at === P_CAM) camRender();
       else if (Camera.on) camStop('The camera stopped when you left its page, so the Owlet app can use it.');
       document.body.classList.toggle('on-baby', Pager.at === P_BABY);
@@ -7911,7 +8164,7 @@ body:not(.night) .controls .btn{background:#FFFFFF; color:#1C1C1E; box-shadow:0 
         if (!n) { toast('Type your name first', false); break; }
         settings.pip.by = n.slice(0, 40); save('nursery.byok', true); saveSettings(); Baby.html = ''; Baby.paint(); toast('Logging as ' + n, false);
         break;
-      case 'whoecho': save('nursery.byok', true); save('nursery.speaker', true); Baby.html = ''; Baby.paint(); break;
+      case 'whoecho': save('nursery.byok', true); save('nursery.speaker', true); remSetMode('echo'); Baby.html = ''; Baby.paint(); break;
       case 'guide-toggle': settings.pip.guide = settings.pip.guide === false; saveSettings(); Baby.html = ''; Baby.paint(); break;
       case 'gap': n = String(v || '').split(':'); gapStep(n[0], +n[1] || 0); Baby.html = ''; refresh(); Remind.soon(); break;
       case 'bed-clear': bSetShared('bed', ''); break;

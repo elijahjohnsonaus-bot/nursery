@@ -114,7 +114,15 @@ Limits: 60 questions a day (it starts again overnight), so a leaked address can'
 
 ### Sounds
 
-Sounds is its own page, one swipe right from the Baby page (or Menu, Sounds on any screen). It starts and stops a sound on that screen, picks it, sets the volume and sets the timer (30 minutes, 1 or 2 hours, in the morning, or keep going). Each screen plays its own sounds and nothing is sent to the server, so one screen can't control another. An iPhone may stop a sound when it locks.
+Sounds is its own page, one swipe right from the Baby page (or Menu, Sounds on any screen). It starts and stops a sound, picks it, sets the volume and sets the timer (30 minutes, 1 or 2 hours, in the morning, or keep going). An iPhone may stop a sound when it locks.
+
+**Plays on**, at the top of Sounds, is set on each screen:
+
+- **This screen** (the default): the sound plays here and nothing is sent anywhere.
+- **The Echo**: this phone is a remote. Every tap goes to the Echo and the sound plays there, not on the phone. The note under the choice says when the Echo has it ("Playing on the Echo"), or that it hasn't answered.
+- **This is the Echo**: set once on the Echo. It plays its own taps and anything sent from a phone set to The Echo. A screen that was already set up as the nursery screen starts on this by itself. If the Echo's browser won't make sound until it is touched (after a restart), the pill says "Tap here to start the sound" and the phone says so too.
+
+How it works: the phone and the Echo talk through [ntfy.sh](https://ntfy.sh), a free message relay, and never through this site, so the remote uses none of Cloudflare's daily requests. (The first remote, removed on 11 Dec, had the Echo ask `/api/sound` every 4 seconds, about 21,600 Worker calls a day for the Echo alone plus the phones and the store reads behind them, which used up the free 100,000.) The Echo keeps one connection open to a private topic, a long random name made the first time it's needed and kept in the shared settings (`sndTopic`). A phone sends one small message for each change and the Echo answers with one, so a night of starting, a volume change and stopping is about 6 messages, well under ntfy's free 250 a day. A phone only listens while its Sounds page is open. The Echo keeps what it is playing on itself, so a reload or a restart carries on; a start sent while the Echo was off is dropped if it is more than 10 minutes old.
 
 ### The medicine taper
 
