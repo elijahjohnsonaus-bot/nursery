@@ -52,7 +52,10 @@ export const RULES = {
     v.every((r) => r && typeof r === 'object' && isStr(r.name, 40) && r.name.trim() && typeof r.at === 'string' && HHMM.test(r.at) &&
       // Optional: the dose, whether it sits with the medicine taper card (med), and the bottle in use { ml, opened }.
       (r.dose === undefined || isStr(r.dose, 30)) && (r.med === undefined || typeof r.med === 'boolean') &&
-      (r.bottle === undefined || (!!r.bottle && typeof r.bottle === 'object' && isNum(r.bottle.ml, 500) && r.bottle.ml > 0 && typeof r.bottle.opened === 'string' && DATE.test(r.bottle.opened)))),
+      (r.bottle === undefined || (!!r.bottle && typeof r.bottle === 'object' && isNum(r.bottle.ml, 500) && r.bottle.ml > 0 && typeof r.bottle.opened === 'string' && DATE.test(r.bottle.opened) &&
+        (r.bottle.dpm === undefined || (isNum(r.bottle.dpm, 60) && r.bottle.dpm >= 5)))) &&
+      // Drops in each dose, for working out what's left in the bottle.
+      (r.drops === undefined || (isNum(r.drops, 60) && r.drops > 0))),
   // The freezer stash: up to 60 batches of { ml in each bag, n bags, d the day they were frozen }, and where they are kept.
   'pip.stash': (v) => Array.isArray(v) && v.length <= 60 &&
     v.every((b) => b && typeof b === 'object' && Number.isInteger(b.ml) && b.ml >= 10 && b.ml <= 500 &&

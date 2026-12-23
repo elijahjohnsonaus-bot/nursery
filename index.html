@@ -712,6 +712,7 @@ body.night .b-none{border-color:var(--hair)}
 .b-rows .b-tb{padding-bottom:0}
 .b-rows .b-btn{min-height:2.3em; padding:.35em .8em}
 .wn-card .wn-pro{margin:.8em 0 0; box-shadow:none; border:1px solid var(--hair)} .b-rows .b-ti .b-btn + .b-btn{margin-left:.4em}
+.b-rows .b-tb small.b-low{color:var(--rose)}
 .b-rows .b-tb small{display:block; color:var(--mute); font-size:.84em} .b-rows .b-done{flex:none; margin-left:auto; color:var(--sage); font-weight:700; font-size:1.2em; padding:0 .4em}
 .b-zv{flex:none; font-family:var(--fd); font-size:1.15em; font-weight:600; color:var(--slate); text-align:right; max-width:40%}
 
@@ -1475,7 +1476,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
 (function () {
   'use strict';
 
-  var VERSION = '23 Dec 2026, v44';
+  var VERSION = '23 Dec 2026, v45';
 
   // ---------- small helpers ----------
   function $(id) { return document.getElementById(id); }
@@ -3145,7 +3146,9 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       return Array.isArray(v) && v.length <= 8 && v.every(function (r) {
         return r && typeof r === 'object' && okStr(r.name, 40) && !!String(r.name).trim() && typeof r.at === 'string' && HHMM.test(r.at) &&
           (r.dose === undefined || okStr(r.dose, 30)) && (r.med === undefined || typeof r.med === 'boolean') &&
-          (r.bottle === undefined || (!!r.bottle && typeof r.bottle === 'object' && typeof r.bottle.ml === 'number' && r.bottle.ml > 0 && r.bottle.ml <= 500 && typeof r.bottle.opened === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.bottle.opened)));
+          (r.bottle === undefined || (!!r.bottle && typeof r.bottle === 'object' && typeof r.bottle.ml === 'number' && r.bottle.ml > 0 && r.bottle.ml <= 500 && typeof r.bottle.opened === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.bottle.opened) &&
+            (r.bottle.dpm === undefined || (typeof r.bottle.dpm === 'number' && r.bottle.dpm >= 5 && r.bottle.dpm <= 60)))) &&
+          (r.drops === undefined || (typeof r.drops === 'number' && r.drops > 0 && r.drops <= 60));
       });
     },
     'pip.baby': function (v) { return okStr(v, 40); },
@@ -5453,15 +5456,36 @@ body.night .appage .h-cal .cal-ev{background:transparent}
   }
   // Daily medicines shown with the omeprazole card (med: true), while the taper is set up.
   function bWithMed(r) { return !!(r && r.med && wnCfg()); }
+  var DROPS_PER_ML = 20;   // the usual pharmacy figure; droppers vary, so each bottle can set its own
+  // Drops in each dose: the saved number, or the biggest number in the dose words (5 to 6 drops gives 6).
+  function bDropsOf(r) {
+    if (r.drops) return r.drops;
+    var m = /drop/i.test(r.dose || '') ? String(r.dose).match(/\d+(\.\d+)?/g) : null;
+    return m ? Math.max.apply(null, m.map(Number)) : 0;
+  }
+  // What's left in the bottle in use: every dose logged since it was opened takes its drops out.
+  function bBottleLeft(r) {
+    var b = r.bottle, drops = bDropsOf(r);
+    if (!b || !b.opened || !drops) return null;
+    var dpm = b.dpm || DROPS_PER_ML, from = bDay0(ymdMs(b.opened));
+    function norm(x) { return String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '').replace(/s$/, ''); }
+    var key = norm(r.name), n = pipList().filter(function (e) { return e.type === 'med' && e.start >= from && norm(e.name) === key; }).length;
+    var left = Math.max(0, b.ml - n * drops / dpm), perDay = drops / dpm;
+    return { left: left, doses: n, days: Math.floor(left / perDay + 1e-9), dpm: dpm, drops: drops };
+  }
   function bDailyRows(onlyMed) {
     var daily = settings.pip.daily || [], rows = '';
     daily.forEach(function (r, i) {
       if (bWithMed(r) !== !!onlyMed) return;
       var g = bDailyGiven(r), b = r.bottle, bd = '';
-      if (b && b.opened) { var n = Math.floor((bDay0(Date.now()) - bDay0(ymdMs(b.opened))) / DAY) + 1; bd = b.ml + ' mL bottle opened ' + bShortDate(ymdMs(b.opened)) + (n >= 1 ? ', day ' + n : ''); }
+      if (b && b.opened) {
+        var n = Math.floor((bDay0(Date.now()) - bDay0(ymdMs(b.opened))) / DAY) + 1, bl = bBottleLeft(r);
+        bd = b.ml + ' mL bottle opened ' + bShortDate(ymdMs(b.opened)) + (n >= 1 ? ', day ' + n : '');
+        if (bl) bd += '. About ' + (Math.round(bl.left * 10) / 10) + ' mL left, ' + (bl.days === 1 ? '1 day' : bl.days + ' days') + ' at ' + bl.drops + ' drops';
+      }
       rows += '<li><div class="b-ti"><span class="b-tt">' + bEsc(bAt(bDay0(Date.now()) + hm(r.at) * MIN)) + '</span><span class="b-tb"><b>' + bEsc(r.name + (r.dose ? ': ' + r.dose : '')) + '</b>' +
         (g ? '<small>Given today at ' + bEsc(bAt(g.start)) + (g.by ? ' by ' + bEsc(g.by === 'Nursery screen' ? 'Nursery' : g.by) : '') + '</small>' : '<small>Not given yet today</small>') +
-        (bd ? '<small>' + bEsc(bd) + '</small>' : '') + '</span>' +
+        (bd ? '<small>' + bEsc(bd) + '</small>' : '') + (function () { var bl = bBottleLeft(r); return bl && bl.days <= 3 ? '<small class="b-low">' + (bl.days ? 'Running low: get a new bottle soon.' : 'The bottle is about empty: tap Edit, then New bottle today when you open the next one.') + '</small>' : ''; })() + '</span>' +
         (g ? '<span class="b-done" aria-label="Given">&#10003;</span>' : '<button class="b-btn" data-b="daily-give" data-v="' + i + '">Given</button>') +
         (onlyMed ? '<button class="b-btn g" data-b="daily-edit" data-v="' + i + '" aria-label="Edit ' + bEsc(r.name) + '">Edit</button>' : '') + '</div></li>';
     });
@@ -7749,6 +7773,9 @@ body.night .appage .h-cal .cal-ev{background:transparent}
             '<div class="b-field"><label for="bpT">Time</label><input class="b-in" id="bpT" type="time" value="' + bEsc(r.at) + '"></div></div>' +
             '<div class="b-r2"><div class="b-field"><label for="bpM">Bottle (mL)</label><input class="b-in" id="bpM" type="number" inputmode="decimal" min="0" max="500" step="0.5" value="' + bEsc(b.ml || '') + '"></div>' +
             '<div class="b-field"><label for="bpO">Opened</label><input class="b-in" id="bpO" type="date" value="' + bEsc(b.opened || '') + '"></div></div>' +
+            '<div class="b-r2"><div class="b-field"><label for="bpN">Drops each dose</label><input class="b-in" id="bpN" type="number" inputmode="numeric" min="0" max="60" step="1" value="' + bEsc(bDropsOf(r) || '') + '"></div>' +
+            '<div class="b-field"><label for="bpP">Drops per mL</label><input class="b-in" id="bpP" type="number" inputmode="numeric" min="5" max="60" step="1" value="' + bEsc(b.dpm || DROPS_PER_ML) + '"></div></div>' +
+            '<p class="b-hint">What’s left is worked out from the doses logged since the bottle was opened. Droppers differ: 20 drops per mL is the usual figure for water-based medicine, and oily drops such as BioGaia come out smaller (its label gives 5 drops as 0.16 g, about 29 drops per mL). If a bottle runs out earlier or later than the app says, change Drops per mL.</p>' +
             '<div class="b-field"><label>Where it shows</label><div class="b-chips"><button class="b-chip" data-b="daily-with" aria-pressed="' + !!r.med + '" id="bpW">With the omeprazole</button></div>' +
             '<p class="b-hint">On: listed in the omeprazole card on Today and Health, with a Given button. Off: listed under Medicine. Check the dose on the label or with your pharmacist.</p></div>' +
             '<div class="b-stack"><button class="b-btn" data-b="daily-newbottle" data-v="' + v + '">New bottle today</button></div>' +
@@ -7764,7 +7791,12 @@ body.night .appage .h-cal .cal-ev{background:transparent}
           if (!timeOk(t)) { toast('Pick a time', false); return; }
           var wb = $('bpW'), nr = { name: r.name, at: t, med: wb ? wb.getAttribute('aria-pressed') === 'true' : !!r.med };
           if (dose) nr.dose = dose;
-          if (ml > 0 && ml <= 500 && /^\d{4}-\d{2}-\d{2}$/.test(op)) nr.bottle = { ml: Math.round(ml * 10) / 10, opened: op };
+          var nd = parseFloat($('bpN').value), dp = parseFloat($('bpP').value);
+          if (nd > 0 && nd <= 60) nr.drops = Math.round(nd * 10) / 10;
+          if (ml > 0 && ml <= 500 && /^\d{4}-\d{2}-\d{2}$/.test(op)) {
+            nr.bottle = { ml: Math.round(ml * 10) / 10, opened: op };
+            if (dp >= 5 && dp <= 60) nr.bottle.dpm = Math.round(dp);
+          }
           list[+v] = nr; bCloseSheet(); bSetShared('daily', list); toast('Saved', false);
         })();
         break;
