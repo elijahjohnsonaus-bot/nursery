@@ -5594,10 +5594,11 @@ body.night .overlay.embedded input[type=text], body.night .overlay.embedded inpu
       var g = bDailyGiven(r), b = r.bottle, bd = '';
       if (onlyMed) {   // compact, inside the omeprazole card: two short lines, the opened date stays in Edit
         var cl = bBottleLeft(r), who = g && g.by ? ' by ' + (g.by === 'Nursery screen' ? 'Nursery' : g.by) : '';
-        var l2 = [g ? 'Given ' + bAt(g.start) + who : 'Not given yet'];
-        if (cl) l2.push((Math.round(cl.left * 10) / 10) + ' mL left (' + (cl.days === 1 ? '1 day' : cl.days + ' days') + ')');
-        rows += '<div class="wn-pro"><div class="wn-pro-t"><b>' + bEsc(r.name) + '</b> ' + bEsc((r.dose ? r.dose + ', ' : '') + bAt(bDay0(Date.now()) + hm(r.at) * MIN)) +
-          '<small>' + bEsc(l2.join(', ')) + '</small>' +
+        var short = function (ms) { return bAt(ms).replace(':00', ''); };
+        var l2 = [g ? 'Given ' + short(g.start) + who : 'Not given yet'];
+        if (cl) l2.push((Math.round(cl.left * 10) / 10) + ' mL left (' + cl.days + 'd)');
+        rows += '<div class="wn-pro"><div class="wn-pro-t"><b>' + bEsc(r.name) + '</b> ' + bEsc((r.dose ? r.dose.replace(/(\d+) to (\d+)/, '$1-$2') + ' · ' : '') + short(bDay0(Date.now()) + hm(r.at) * MIN)) +
+          '<small>' + bEsc(l2.join(' · ')) + '</small>' +
           (cl && cl.days <= 3 ? '<small class="b-low">' + (cl.days ? 'Running low, get a new bottle soon' : 'Bottle about empty: Edit, New bottle today') + '</small>' : '') + '</div>' +
           (g ? '<span class="b-done" aria-label="Given">&#10003;</span>' : '<button class="b-btn" data-b="daily-give" data-v="' + i + '">Given</button>') +
           '<button class="b-btn g" data-b="daily-edit" data-v="' + i + '" aria-label="Edit ' + bEsc(r.name) + '">Edit</button></div>';
