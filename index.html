@@ -711,6 +711,7 @@ body.night .b-none{border-color:var(--hair)}
 .b-rows .b-tt{width:auto; min-width:4.5em; text-align:left; padding-top:0; color:var(--lav); font-weight:600}
 .b-rows .b-tb{padding-bottom:0}
 .b-rows .b-btn{min-height:2.3em; padding:.35em .8em}
+.wn-card .wn-pro{margin:.8em 0 0; box-shadow:none; border:1px solid var(--hair)} .b-rows .b-ti .b-btn + .b-btn{margin-left:.4em}
 .b-rows .b-tb small{display:block; color:var(--mute); font-size:.84em} .b-rows .b-done{flex:none; margin-left:auto; color:var(--sage); font-weight:700; font-size:1.2em; padding:0 .4em}
 .b-zv{flex:none; font-family:var(--fd); font-size:1.15em; font-weight:600; color:var(--slate); text-align:right; max-width:40%}
 
@@ -1474,7 +1475,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
 (function () {
   'use strict';
 
-  var VERSION = '23 Dec 2026, v42';
+  var VERSION = '23 Dec 2026, v43';
 
   // ---------- small helpers ----------
   function $(id) { return document.getElementById(id); }
@@ -3141,7 +3142,11 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     'pip.sex': function (v) { return v === '' || v === 'girl' || v === 'boy'; },
     'pip.bed': function (v) { return v === '' || (typeof v === 'string' && HHMM.test(v)); },
     'pip.daily': function (v) {
-      return Array.isArray(v) && v.length <= 8 && v.every(function (r) { return r && typeof r === 'object' && okStr(r.name, 40) && !!String(r.name).trim() && typeof r.at === 'string' && HHMM.test(r.at); });
+      return Array.isArray(v) && v.length <= 8 && v.every(function (r) {
+        return r && typeof r === 'object' && okStr(r.name, 40) && !!String(r.name).trim() && typeof r.at === 'string' && HHMM.test(r.at) &&
+          (r.dose === undefined || okStr(r.dose, 30)) && (r.med === undefined || typeof r.med === 'boolean') &&
+          (r.bottle === undefined || (!!r.bottle && typeof r.bottle === 'object' && typeof r.bottle.ml === 'number' && r.bottle.ml > 0 && r.bottle.ml <= 500 && typeof r.bottle.opened === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.bottle.opened)));
+      });
     },
     'pip.baby': function (v) { return okStr(v, 40); },
     'pip.wet': function (v) { return typeof v === 'number' && v % 1 === 0 && v >= 0 && v <= 20; },
@@ -4550,9 +4555,9 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       add('care', at9(r.from), (r.v.name || r.v.t) + ' due from today', r.v.items.join('; ') + '.', 'v0' + r.v.k);
     });
     (settings.pip.daily || []).forEach(function (r, i) {
-      for (var k = 0; k < 3; k++) {
+      for (var k = bDailyGiven(r) ? 1 : 0; k < 3; k++) {   // already given today: start from tomorrow
         var t = new Date(addDays(bDay0(now), k)); t.setHours(Math.floor(hm(r.at) / 60), hm(r.at) % 60, 0, 0);
-        add('care', t.getTime(), r.name, 'Your daily reminder for ' + name + '.', 'd' + i + ':' + bYmd(t.getTime()) + r.at);
+        add(r.med ? 'med' : 'care', t.getTime(), r.name + (r.dose ? ', ' + r.dose : ''), 'Your daily reminder for ' + name + '.', 'd' + i + ':' + bYmd(t.getTime()) + r.at);
       }
     });
     wnPlanItems(now, items);
@@ -5034,7 +5039,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     });
     if (alert) h += wnWarn(alert.text);
     bottle.warn.forEach(function (x) { h += wnWarn(x); });
-    h += wnAlertsHtml() + '<div class="b-stack"><button class="b-btn" data-b="wn-check">' + (wnEntry('weancheck-' + t.ymd) ? 'Edit today’s check-in' : 'Today’s check-in') + '</button><button class="b-btn" data-b="wn-more">Schedule and bottle</button></div></div>';
+    h += bDailyRows(true) + wnAlertsHtml() + '<div class="b-stack"><button class="b-btn" data-b="wn-check">' + (wnEntry('weancheck-' + t.ymd) ? 'Edit today’s check-in' : 'Today’s check-in') + '</button><button class="b-btn" data-b="wn-more">Schedule and bottle</button></div></div>';
     return h;
   }
   // The pre-feed countdown, redrawn each second.
@@ -5070,7 +5075,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
       else if (!d.doses.length) { st = d.p === 4 ? 'watch' : 'rest'; words = d.p === 4 ? 'Watch' : 'Rest'; }
       else { st = 'up'; words = 'Soon'; }
       return '<button class="wn-d ' + st + (d.ymd === y ? ' now' : '') + '" data-b="wn-day" data-v="' + d.ymd + '" aria-label="' + bEsc(bDate(d.ts) + ', ' + words) + '"><b>' + new Date(d.ts).getDate() + '</b><small>' + words + '</small></button>';
-    }).join('') + '</div><p class="b-hint">Tap a day to see it or fix a missed log. Never give two doses to make up a missed one.</p>';
+    }).join('') + '</div><p class="b-hint">Tap a day to see it or fix a missed log. Never give two doses to make up a missed one.</p>' + bDailyRows(true);
     h += '<div class="b-stack">' + (okYmd(wnFull(w)) ? '<button class="b-btn" data-b="wn-restart">Start the taper again</button>' : t && t.p < 4 ? '<button class="b-btn" data-b="wn-ext">Hold or extend phase</button>' : '') +
       '<button class="b-btn" data-b="wn-check">Check-in</button><button class="b-btn" data-b="wn-sum">Paediatrician summary</button><button class="b-btn" data-b="wn-setup">Plan and bottle</button></div></div>';
     return h;
@@ -5444,15 +5449,25 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     var key = String(r.name || '').trim().toLowerCase(), d0 = bDay0(Date.now());
     return pipList().filter(function (e) { return e.type === 'med' && e.start >= d0 && String(e.name || '').trim().toLowerCase() === key; })[0] || null;
   }
+  // Daily medicines shown with the omeprazole card (med: true), while the taper is set up.
+  function bWithMed(r) { return !!(r && r.med && wnCfg()); }
+  function bDailyRows(onlyMed) {
+    var daily = settings.pip.daily || [], rows = '';
+    daily.forEach(function (r, i) {
+      if (bWithMed(r) !== !!onlyMed) return;
+      var g = bDailyGiven(r), b = r.bottle, bd = '';
+      if (b && b.opened) { var n = Math.floor((bDay0(Date.now()) - bDay0(ymdMs(b.opened))) / DAY) + 1; bd = b.ml + ' mL bottle opened ' + bShortDate(ymdMs(b.opened)) + (n >= 1 ? ', day ' + n : ''); }
+      rows += '<li><div class="b-ti"><span class="b-tt">' + bEsc(bAt(bDay0(Date.now()) + hm(r.at) * MIN)) + '</span><span class="b-tb"><b>' + bEsc(r.name + (r.dose ? ': ' + r.dose : '')) + '</b>' +
+        (g ? '<small>Given today at ' + bEsc(bAt(g.start)) + (g.by ? ' by ' + bEsc(g.by === 'Nursery screen' ? 'Nursery' : g.by) : '') + '</small>' : '<small>Not given yet today</small>') +
+        (bd ? '<small>' + bEsc(bd) + '</small>' : '') + '</span>' +
+        (g ? '<span class="b-done" aria-label="Given">&#10003;</span>' : '<button class="b-btn" data-b="daily-give" data-v="' + i + '">Given</button>') +
+        (onlyMed ? '<button class="b-btn g" data-b="daily-edit" data-v="' + i + '" aria-label="Edit ' + bEsc(r.name) + '">Edit</button>' : '') + '</div></li>';
+    });
+    return rows ? '<ul class="b-rows' + (onlyMed ? ' wn-pro' : '') + '">' + rows + '</ul>' : '';
+  }
   function bMedHtml() {
-    var meds = pipList().filter(function (e) { return e.type === 'med'; }).slice(0, 4), daily = settings.pip.daily || [];
-    return '<div class="b-sh"><h2>Medicine</h2>' + (daily.length ? '<span>once a day</span>' : '') + '</div>' +
-      (daily.length ? '<ul class="b-rows">' + daily.map(function (r, i) {
-        var g = bDailyGiven(r);
-        return '<li><div class="b-ti"><span class="b-tt">' + bEsc(bAt(bDay0(Date.now()) + hm(r.at) * MIN)) + '</span><span class="b-tb"><b>' + bEsc(r.name) + '</b>' +
-          (g ? '<small>Given today at ' + bEsc(bAt(g.start)) + (g.by ? ' by ' + bEsc(g.by === 'Nursery screen' ? 'Nursery' : g.by) : '') + '</small>' : '<small>Not given yet today</small>') + '</span>' +
-          (g ? '<span class="b-done" aria-label="Given">&#10003;</span>' : '<button class="b-btn" data-b="daily-give" data-v="' + i + '">Given</button>') + '</div></li>';
-      }).join('') + '</ul>' : '') +
+    var meds = pipList().filter(function (e) { return e.type === 'med'; }).slice(0, 4), rows = bDailyRows(false);
+    return '<div class="b-sh"><h2>Medicine</h2>' + (rows ? '<span>once a day</span>' : '') + '</div>' + rows +
       (meds.length ? '<ul class="b-list">' + meds.map(bRow).join('') + '</ul>' : '<p class="b-soft">Nothing logged yet.</p>') +
       '<div class="b-stack"><button class="b-btn" data-b="more-pick" data-v="med">Log medicine</button><button class="b-btn g" data-b="tab" data-v="settings">Daily reminders</button></div>';
   }
@@ -6744,7 +6759,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     var d = settings.pip.daily || [];
     return bGrp('Daily reminders', '<p class="b-hint">For things like vitamin D drops or probiotics. Shared, and sent to every phone with reminders on (Vaccines and daily reminders). Each one shows under Medicine to tick off once a day.</p>' +
       (d.length ? '<ul class="b-rows">' + d.map(function (r, i) {
-        return '<li><div class="b-ti"><span class="b-tt">' + bEsc(bAt(bDay0(Date.now()) + hm(r.at) * MIN)) + '</span><span class="b-tb"><b>' + bEsc(r.name) + '</b></span><button class="b-btn g" data-b="daily-del" data-v="' + i + '">Remove</button></div></li>';
+        return '<li><div class="b-ti"><span class="b-tt">' + bEsc(bAt(bDay0(Date.now()) + hm(r.at) * MIN)) + '</span><span class="b-tb"><b>' + bEsc(r.name + (r.dose ? ': ' + r.dose : '')) + '</b>' + (r.med ? '<small>With the omeprazole</small>' : '') + '</span><button class="b-btn g" data-b="daily-edit" data-v="' + i + '">Edit</button><button class="b-btn g" data-b="daily-del" data-v="' + i + '">Remove</button></div></li>';
       }).join('') + '</ul>' : '') +
       (d.length < 8 ? '<div class="b-r2"><div class="b-field"><label for="bdN">What</label><input class="b-in" id="bdN" type="text" placeholder="for example Vitamin D" autocomplete="off"></div>' +
         '<div class="b-field"><label for="bdT">Time</label><input class="b-in" id="bdT" type="time" value="09:00"></div></div><div class="b-stack"><button class="b-btn" data-b="daily-add">Add</button></div>' : ''));
@@ -7721,7 +7736,34 @@ body.night .appage .h-cal .cal-ev{background:transparent}
         (function () {
           var r = (settings.pip.daily || [])[+v];
           if (!r || bDailyGiven(r)) return;
-          doLog(function (x) { x.add('med', { start: Date.now(), name: r.name, dose: '' }); return r.name + ' logged'; });
+          doLog(function (x) { x.add('med', { start: Date.now(), name: r.name, dose: r.dose || '' }); return r.name + ' logged'; });
+        })();
+        break;
+      case 'daily-edit':
+        (function () {
+          var r = (settings.pip.daily || [])[+v]; if (!r) return;
+          var b = r.bottle || {};
+          bOpenSheet('<h3>' + bEsc(r.name) + '</h3><div class="b-r2"><div class="b-field"><label for="bpD">Dose</label><input class="b-in" id="bpD" type="text" maxlength="30" autocomplete="off" value="' + bEsc(r.dose || '') + '" placeholder="for example 5 drops"></div>' +
+            '<div class="b-field"><label for="bpT">Time</label><input class="b-in" id="bpT" type="time" value="' + bEsc(r.at) + '"></div></div>' +
+            '<div class="b-r2"><div class="b-field"><label for="bpM">Bottle (mL)</label><input class="b-in" id="bpM" type="number" inputmode="decimal" min="0" max="500" step="0.5" value="' + bEsc(b.ml || '') + '"></div>' +
+            '<div class="b-field"><label for="bpO">Opened</label><input class="b-in" id="bpO" type="date" value="' + bEsc(b.opened || '') + '"></div></div>' +
+            '<div class="b-field"><label>Where it shows</label><div class="b-chips"><button class="b-chip" data-b="daily-with" aria-pressed="' + !!r.med + '" id="bpW">With the omeprazole</button></div>' +
+            '<p class="b-hint">On: listed in the omeprazole card on Today and Health, with a Given button. Off: listed under Medicine. Check the dose on the label or with your pharmacist.</p></div>' +
+            '<div class="b-stack"><button class="b-btn" data-b="daily-newbottle" data-v="' + v + '">New bottle today</button></div>' +
+            '<div class="b-row"><button class="b-btn g" data-b="cancel">Cancel</button><button class="b-btn p" data-b="daily-save" data-v="' + v + '">Save</button></div>');
+        })();
+        break;
+      case 'daily-with': node.setAttribute('aria-pressed', node.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); break;
+      case 'daily-newbottle': { var bo = $('bpO'); if (bo) bo.value = bYmd(Date.now()); break; }
+      case 'daily-save':
+        (function () {
+          var list = (settings.pip.daily || []).slice(), r = list[+v]; if (!r) return;
+          var dose = $('bpD').value.trim().slice(0, 30), t = $('bpT').value, ml = parseFloat($('bpM').value), op = $('bpO').value;
+          if (!timeOk(t)) { toast('Pick a time', false); return; }
+          var wb = $('bpW'), nr = { name: r.name, at: t, med: wb ? wb.getAttribute('aria-pressed') === 'true' : !!r.med };
+          if (dose) nr.dose = dose;
+          if (ml > 0 && ml <= 500 && /^\d{4}-\d{2}-\d{2}$/.test(op)) nr.bottle = { ml: Math.round(ml * 10) / 10, opened: op };
+          list[+v] = nr; bCloseSheet(); bSetShared('daily', list); toast('Saved', false);
         })();
         break;
       case 'daily-del': { var dl = (settings.pip.daily || []).slice(); dl.splice(+v, 1); bSetShared('daily', dl); break; }

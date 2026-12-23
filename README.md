@@ -72,7 +72,7 @@ There is no separate Health tab: it is the **Health** view at the top of the Sta
 - **Growth**: weight, length and head on the WHO growth standards (the same charts as the NSW Blue Book), with the 3rd to 97th percentile lines and the percentile for the latest measurement. **Corrected age** or **Actual age** buttons on the chart switch how it plots (and the percentile with it); it starts the same as the rest of the app, and each device remembers its choice.
 - **Vaccinations**: the National Immunisation Program schedule (current from October 2026) by the birthday, each one due, overdue, given or coming up. Tap one to mark it as given.
 - **Temperature**: log one and it says what it means, including that a baby under 3 months with 38°C or more needs a doctor straight away.
-- **Medicine** (each daily reminder, such as Probiotics, listed once a day with a Given button and today's tick), the **crying checklist**, **short reads** (leaps, sleep and awake times, safe sleep, is she getting enough, crying and settling, fever, tummy time, growth charts, vaccinations, starting solids, teething, looking after yourself) and **help** numbers to tap and call.
+- **Medicine** (each daily reminder listed once a day with a Given button and today's tick; one marked With the omeprazole, such as Probiotics, sits in the omeprazole card on Today and Health instead, with its dose and the bottle in use, set from Edit), the **crying checklist**, **short reads** (leaps, sleep and awake times, safe sleep, is she getting enough, crying and settling, fever, tummy time, growth charts, vaccinations, starting solids, teething, looking after yourself) and **help** numbers to tap and call.
 
 ### Milestones (a view inside Stats)
 

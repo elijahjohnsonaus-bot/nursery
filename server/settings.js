@@ -49,7 +49,10 @@ export const RULES = {
   'pip.bed': (v) => v === '' || (typeof v === 'string' && HHMM.test(v)),
   // Daily care reminders, such as vitamin D at 9 am: up to 8 of { name, at }.
   'pip.daily': (v) => Array.isArray(v) && v.length <= 8 &&
-    v.every((r) => r && typeof r === 'object' && isStr(r.name, 40) && r.name.trim() && typeof r.at === 'string' && HHMM.test(r.at)),
+    v.every((r) => r && typeof r === 'object' && isStr(r.name, 40) && r.name.trim() && typeof r.at === 'string' && HHMM.test(r.at) &&
+      // Optional: the dose, whether it sits with the medicine taper card (med), and the bottle in use { ml, opened }.
+      (r.dose === undefined || isStr(r.dose, 30)) && (r.med === undefined || typeof r.med === 'boolean') &&
+      (r.bottle === undefined || (!!r.bottle && typeof r.bottle === 'object' && isNum(r.bottle.ml, 500) && r.bottle.ml > 0 && typeof r.bottle.opened === 'string' && DATE.test(r.bottle.opened)))),
   // The freezer stash: up to 60 batches of { ml in each bag, n bags, d the day they were frozen }, and where they are kept.
   'pip.stash': (v) => Array.isArray(v) && v.length <= 60 &&
     v.every((b) => b && typeof b === 'object' && Number.isInteger(b.ml) && b.ml >= 10 && b.ml <= 500 &&
