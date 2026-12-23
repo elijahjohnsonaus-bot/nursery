@@ -1607,7 +1607,7 @@ body:not(.night) .controls .btn{background:#FFFFFF; color:#1C1C1E; box-shadow:0 
 (function () {
   'use strict';
 
-  var VERSION = '24 Dec 2026, v50';
+  var VERSION = '24 Dec 2026, v51';
 
   // ---------- small helpers ----------
   function $(id) { return document.getElementById(id); }
@@ -2692,7 +2692,7 @@ body:not(.night) .controls .btn{background:#FFFFFF; color:#1C1C1E; box-shadow:0 
   //   { v: 1, k: 'a', rev, playing, type, volume, blocked }           the Echo has it (blocked: it needs a tap first)
   var NTFY = 'https://ntfy.sh/';
   var Rem = { es: null, lastId: '', rev: 0, retry: 5000, retryT: null, dogT: null, heard: 0, ackRev: 0, ackAt: 0, ackOk: true,
-    sentRev: 0, sentAt: 0, waitT: null, blocked: false, up: false, me: '', gen: 0, opening: false };
+    sentRev: 0, sentAt: 0, err: '', waitT: null, blocked: false, up: false, me: '', gen: 0, opening: false };
   Rem.me = load('nursery.sndme') || (function () { var id = uid(); save('nursery.sndme', id); return id; })();
   function remMode() {
     var v = load('nursery.sndmode');
@@ -2714,10 +2714,25 @@ body:not(.night) .controls .btn{background:#FFFFFF; color:#1C1C1E; box-shadow:0 
       return settings.sndTopic;
     });
   }
+  // Sent as plain text with no cache setting (Safari adds headers for one, which makes it ask ntfy's permission first
+  // and can fail), so the browser needs no permission check first. If that fails, it goes again in no-cors
+  // mode, which a browser never blocks for a missing CORS header; the reply can't be read then, so the Echo's answer
+  // is what shows it arrived. Rem.err keeps why it failed, for the note on the Sounds page.
   function remPost(msg) {
+    var body = JSON.stringify(msg);
     return remTopic().then(function () {
-      return fetch(remTopicUrl(), { method: 'POST', body: JSON.stringify(msg), cache: 'no-store' });
-    }).then(function (r) { if (!r.ok) throw new Error('ntfy ' + r.status); return true; });
+      return fetch(remTopicUrl(), { method: 'POST', body: body }).then(function (r) {
+        if (r.ok) return true;
+        throw new Error('ntfy said ' + r.status);
+      }).catch(function (e) {
+        Rem.err = String((e && e.message) || e).slice(0, 80);
+        if (/ said 4(00|13|29)/.test(Rem.err)) throw e;   // refused (too many, too big): sending again won't help
+        return fetch(remTopicUrl(), { method: 'POST', body: body, mode: 'no-cors' }).then(function () { return true; });
+      });
+    }).then(function (ok) { Rem.err = ''; return ok; }, function (e) {
+      if (!Rem.err) Rem.err = String((e && e.message) || e).slice(0, 80);
+      throw e;
+    });
   }
   function remState(l, rev) {
     return { v: 1, k: 's', rev: rev, by: Rem.me, playing: !!l.playing, type: l.type, volume: l.volume, timer: l.timer,
@@ -2838,7 +2853,7 @@ body:not(.night) .controls .btn{background:#FFFFFF; color:#1C1C1E; box-shadow:0 
   function remOpen() {
     var gen = ++Rem.gen, started = Math.floor(Date.now() / 1000) - 5;
     Rem.opening = true;
-    fetch(remTopicUrl() + '/json?poll=1&since=' + encodeURIComponent(Rem.lastId || '12h'), { cache: 'no-store' })
+    fetch(remTopicUrl() + '/json?poll=1&since=' + encodeURIComponent(Rem.lastId || '12h'))
       .then(function (r) { if (!r.ok) throw new Error('ntfy ' + r.status); return r.text(); })
       .then(function (text) {
         if (gen !== Rem.gen) return;
@@ -2891,7 +2906,7 @@ body:not(.night) .controls .btn{background:#FFFFFF; color:#1C1C1E; box-shadow:0 
     else if (m === 'echo') t = Rem.blocked ? 'Tap the screen once so it can make sound.' : Rem.up ? 'Plays here, and phones set to The Echo can start, stop and change it.' : 'Connecting so phones can reach it…';
     else {
       var waiting = Rem.sentRev && Rem.ackRev < Rem.sentRev;
-      if (!Rem.ackOk) t = 'Couldn’t send that. Check this phone has internet, then try again.';
+      if (!Rem.ackOk) t = 'Couldn’t send that' + (Rem.err ? ' (' + Rem.err + ')' : '') + '. Try again, and if it keeps happening, send a screenshot of this.';
       else if (Rem.blocked) t = 'The Echo got it but needs one tap on its screen before it can make sound.';
       else if (waiting && Date.now() - Rem.sentAt > 11000) t = 'The Echo hasn’t answered. Check its screen is on this app, with Sounds set to This is the Echo.';
       else if (waiting) t = 'Sending to the Echo…';
