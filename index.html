@@ -711,7 +711,9 @@ body.night .b-none{border-color:var(--hair)}
 .b-rows .b-tt{width:auto; min-width:4.5em; text-align:left; padding-top:0; color:var(--lav); font-weight:600}
 .b-rows .b-tb{padding-bottom:0}
 .b-rows .b-btn{min-height:2.3em; padding:.35em .8em}
-.wn-card .wn-pro{margin:.8em 0 0; box-shadow:none; border:1px solid var(--hair)} .b-rows .b-ti .b-btn + .b-btn{margin-left:.4em}
+.wn-pro{display:flex; align-items:center; gap:.5em; margin:.7em 0 0; padding:.55em .7em; border:1px solid var(--hair); border-radius:var(--r2)}
+.wn-pro-t{flex:1; min-width:0; line-height:1.35} .wn-pro-t small{display:block; color:var(--mute); font-size:.84em} .wn-pro-t small.b-low{color:var(--rose)}
+.wn-pro .b-btn{flex:none; min-height:2.1em; padding:.3em .75em} .wn-pro .b-done{flex:none; color:var(--sage); font-weight:700; font-size:1.15em; padding:0 .2em} .b-rows .b-ti .b-btn + .b-btn{margin-left:.4em}
 .b-rows .b-tb small.b-low{color:var(--rose)}
 .b-rows .b-tb small{display:block; color:var(--mute); font-size:.84em} .b-rows .b-done{flex:none; margin-left:auto; color:var(--sage); font-weight:700; font-size:1.2em; padding:0 .4em}
 .b-zv{flex:none; font-family:var(--fd); font-size:1.15em; font-weight:600; color:var(--slate); text-align:right; max-width:40%}
@@ -1476,7 +1478,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
 (function () {
   'use strict';
 
-  var VERSION = '23 Dec 2026, v45';
+  var VERSION = '23 Dec 2026, v46';
 
   // ---------- small helpers ----------
   function $(id) { return document.getElementById(id); }
@@ -5478,6 +5480,17 @@ body.night .appage .h-cal .cal-ev{background:transparent}
     daily.forEach(function (r, i) {
       if (bWithMed(r) !== !!onlyMed) return;
       var g = bDailyGiven(r), b = r.bottle, bd = '';
+      if (onlyMed) {   // compact, inside the omeprazole card: two short lines, the opened date stays in Edit
+        var cl = bBottleLeft(r), who = g && g.by ? ' by ' + (g.by === 'Nursery screen' ? 'Nursery' : g.by) : '';
+        var l2 = [g ? 'Given ' + bAt(g.start) + who : 'Not given yet'];
+        if (cl) l2.push((Math.round(cl.left * 10) / 10) + ' mL left (' + (cl.days === 1 ? '1 day' : cl.days + ' days') + ')');
+        rows += '<div class="wn-pro"><div class="wn-pro-t"><b>' + bEsc(r.name) + '</b> ' + bEsc((r.dose ? r.dose + ', ' : '') + bAt(bDay0(Date.now()) + hm(r.at) * MIN)) +
+          '<small>' + bEsc(l2.join(', ')) + '</small>' +
+          (cl && cl.days <= 3 ? '<small class="b-low">' + (cl.days ? 'Running low, get a new bottle soon' : 'Bottle about empty: Edit, New bottle today') + '</small>' : '') + '</div>' +
+          (g ? '<span class="b-done" aria-label="Given">&#10003;</span>' : '<button class="b-btn" data-b="daily-give" data-v="' + i + '">Given</button>') +
+          '<button class="b-btn g" data-b="daily-edit" data-v="' + i + '" aria-label="Edit ' + bEsc(r.name) + '">Edit</button></div>';
+        return;
+      }
       if (b && b.opened) {
         var n = Math.floor((bDay0(Date.now()) - bDay0(ymdMs(b.opened))) / DAY) + 1, bl = bBottleLeft(r);
         bd = b.ml + ' mL bottle opened ' + bShortDate(ymdMs(b.opened)) + (n >= 1 ? ', day ' + n : '');
@@ -5489,7 +5502,7 @@ body.night .appage .h-cal .cal-ev{background:transparent}
         (g ? '<span class="b-done" aria-label="Given">&#10003;</span>' : '<button class="b-btn" data-b="daily-give" data-v="' + i + '">Given</button>') +
         (onlyMed ? '<button class="b-btn g" data-b="daily-edit" data-v="' + i + '" aria-label="Edit ' + bEsc(r.name) + '">Edit</button>' : '') + '</div></li>';
     });
-    return rows ? '<ul class="b-rows' + (onlyMed ? ' wn-pro' : '') + '">' + rows + '</ul>' : '';
+    return !rows ? '' : onlyMed ? rows : '<ul class="b-rows">' + rows + '</ul>';
   }
   function bMedHtml() {
     var meds = pipList().filter(function (e) { return e.type === 'med'; }).slice(0, 4), rows = bDailyRows(false);
