@@ -1270,6 +1270,41 @@ body.night .overlay.embedded input[type=text], body.night .overlay.embedded inpu
 .overlay.embedded .pgrid{grid-template-columns:repeat(auto-fill,minmax(5.5em,1fr)); gap:.5em; margin-bottom:.8em}
 .overlay.embedded .pfig{border-color:var(--hair); border-radius:.7em}
 .overlay.embedded .pfig button{font-size:.78em; min-width:2.3em; min-height:2.3em; padding:0 .7em; border-radius:1.2em}
+/* ---------- the look (v49, his pick on 23 Dec): the phone's own grey with a soft blue wash at the top, white cards,
+   one plain font, bright filled icons, blue buttons, and the next feed on a soft blue card. Night is unchanged. ---------- */
+.baby, .b-sheet{
+  --bg:#F2F2F7; --sf:#FFFFFF; --sf2:#F2F2F7; --track:rgba(118,118,128,.12); --hair:rgba(60,60,67,.13); --ink:#1C1C1E; --mute:#6C6C70; --faint:#AEAEB2;
+  --honey:#FF9500; --honey-t:#FFF1DE; --slate:#5856D6; --slate-t:#ECECFB; --sage:#30B0C7; --sage-t:#E1F4F8; --lav:#AF52DE; --lav-t:#F5E9FB; --sky:#007AFF; --sky-t:#E1EEFF;
+  --plum:#BF5AF2; --plum-t:#F6E8FD; --rose:#FF3B30; --rose-t:#FFE7E5; --warn:#E5850A; --warn-t:#FFF1DE; --good:#28A745; --brand:#007AFF; --brand-t:#E1EEFF; --primary:#007AFF;
+  --shadow:0 1px 2px rgba(0,0,0,.03); --r1:.75em; --r2:.95em; --s-night:#5856D6; --s-day:#9ECBF5;
+  --fd:-apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif }
+body.night .baby, body.night .b-sheet{--fd:-apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif}
+body:not(.night) .baby{background:linear-gradient(180deg,#DCE6FB 0px,#EAEFFA 260px,#F2F2F7 560px) #F2F2F7}
+.b-name{font-size:1.5em; font-weight:700; letter-spacing:-.02em}
+.b-sh h2, .b-set h2, .overlay.embedded .set > h3{font-size:1.2em; font-weight:700; letter-spacing:-.01em}
+.wn-top b, .b-nx b, .b-card > b, .b-lh b, .b-sheet h3{font-weight:700; letter-spacing:-.015em}
+.b-ht, .b-count b, .b-stat b, .b-val, .b-rel{font-weight:600; letter-spacing:-.02em}
+.b-act{min-height:5em; font-weight:500}
+body:not(.night) .b-ic{background:var(--tc); color:#fff}
+body:not(.night) .b-act[data-t="more"] .b-ic{background:#8E8E93}
+.b-menu{box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.b-side{white-space:nowrap}
+.b-chip[aria-pressed="true"]{font-weight:600}
+/* the next feed: a soft blue card */
+body:not(.night) #bHero > .b-hero{padding:0}
+body:not(.night) #bHero:not(:empty){background:linear-gradient(140deg,#6A8EE6 0%,#93B2F2 100%); color:#fff; border-radius:1.1em; padding:1.05em 1.05em 1.15em; margin-bottom:1em; box-shadow:0 8px 22px rgba(80,120,220,.22)}
+body:not(.night) .b-hero .b-ring .trk{stroke:rgba(255,255,255,.28)}
+body:not(.night) .b-hero .b-ring .arc{stroke:#FFFFFF}
+body:not(.night) .b-hero .b-ring.due .arc{stroke:#FFD2CF}
+body:not(.night) .b-hero .b-hl, body:not(.night) .b-hero .b-nx span, body:not(.night) .b-hero .b-nx small, body:not(.night) .b-hero .b-hs, body:not(.night) .b-hero .b-ht small{color:rgba(255,255,255,.9)}
+body:not(.night) .b-hero .b-nx.due b, body:not(.night) .b-hero .b-nx.due small{color:#fff}
+body:not(.night) .b-hero .b-side{background:rgba(255,255,255,.22); color:#fff; box-shadow:none}
+body:not(.night) .b-hero .b-side b{background:rgba(255,255,255,.3); color:#fff}
+body:not(.night) .b-hero .b-side.next b{background:#fff; color:#4F74D4}
+@media (max-aspect-ratio: 1/1){ .b-tabs{background:rgba(249,249,251,.94)} }
+/* the Menu bar matches */
+body:not(.night) .controls{background:#F9F9FB; box-shadow:0 -6px 24px rgba(0,0,0,.08)}
+body:not(.night) .controls .btn{background:#FFFFFF; color:#1C1C1E; box-shadow:0 1px 2px rgba(0,0,0,.05); font-family:-apple-system, BlinkMacSystemFont, system-ui, sans-serif}
 </style>
 <script src="guide.js"></script>
 </head>
@@ -1562,7 +1597,7 @@ body.night .overlay.embedded input[type=text], body.night .overlay.embedded inpu
 (function () {
   'use strict';
 
-  var VERSION = '23 Dec 2026, v48';
+  var VERSION = '24 Dec 2026, v49';
 
   // ---------- small helpers ----------
   function $(id) { return document.getElementById(id); }
@@ -3883,7 +3918,7 @@ body.night .overlay.embedded input[type=text], body.night .overlay.embedded inpu
     else if (e.key === 'ArrowRight') Pager.go(Pager.at + 1);
   });
   // The phone's status bar (and Android's title bar) takes the colour of whatever is at the top of the screen.
-  var CANVAS = '#F2F1EC', themeMeta = document.querySelector('meta[name="theme-color"]');
+  var CANVAS = '#DCE6FB', themeMeta = document.querySelector('meta[name="theme-color"]');
   function themeColour() {
     if (!themeMeta) return;
     var b = document.body;
