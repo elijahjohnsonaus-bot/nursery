@@ -6,6 +6,7 @@ import room from './room.js';
 import push from './push.js';
 import ask from './ask.js';
 import glance from './glance.js';
+import { passOk } from './auth.js';
 
 // The site, as a Cloudflare Worker. The page and its files are served straight from the repo's top folder (see
 // "assets" in wrangler.jsonc); only /api/ comes here. The Durable Object in store.js keeps everything shared.
@@ -18,7 +19,15 @@ const send = (body, status) => new Response(JSON.stringify(body), { status, head
 
 export default {
   async fetch(request, env) {
-    const { pathname } = new URL(request.url);
+    const url = new URL(request.url);
+    const { pathname } = url;
+    // The Echo remote: one open connection per screen to the Durable Object below, which passes each message to
+    // the others (store.js, the Echo remote). A Worker request only when a screen connects, not per message.
+    if (pathname === '/api/remote') {
+      if (request.headers.get('Upgrade') !== 'websocket') return send({ error: 'websocket-only' }, 426);
+      if (!passOk(url.searchParams.get('pass'))) return send({ error: 'passcode' }, 401);
+      return env.STORE.getByName('nursery-remote', { locationHint: 'oc' }).fetch(request);
+    }
     const handler = routes[pathname];
     if (handler) {
       try { return await handler(request); }

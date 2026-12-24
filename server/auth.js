@@ -18,6 +18,13 @@ function samePasscode(given, expected) {
   return timingSafeEqual(a, b);
 }
 
+// True when the given passcode matches, or no passcode is set (for the Echo remote, whose browser connection can't
+// carry a header, so the passcode comes in the address instead).
+export function passOk(given) {
+  const expected = process.env.NURSERY_PASSCODE || '';
+  return !expected || samePasscode(given || '', expected);
+}
+
 // True when no passcode is set, so the site is open.
 export const isOpen = () => !process.env.NURSERY_PASSCODE;
 

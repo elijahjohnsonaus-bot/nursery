@@ -30,8 +30,6 @@ export const RULES = {
   nightTo: (v) => typeof v === 'string' && HHMM.test(v),
   offset: (v) => isNum(v, 40),
   slideSecs: (v) => SLIDE_SECS.includes(v),
-  // The private ntfy.sh topic a phone uses to run the Echo's sound machine (index.html, the Echo remote).
-  sndTopic: (v) => v === '' || (typeof v === 'string' && /^[a-z0-9]{24,48}$/.test(v)),
   bags: (v) => !!v && typeof v === 'object' && !Array.isArray(v) &&
     Object.keys(v).every((k) => BAGS.includes(k) && typeof v[k] === 'boolean') && Object.values(v).some(Boolean),
   'pip.dob': isDate,

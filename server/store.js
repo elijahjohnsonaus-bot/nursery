@@ -83,4 +83,35 @@ export class Store extends DurableObject {
   }
 
   async alarm() { await pushAlarm(this); }
+
+  // ---- the Echo remote (only the 'nursery-remote' store) ----
+  // A phone runs the sound machine on the Echo. Each screen keeps one WebSocket open here, hibernating while
+  // quiet, so an idle connection costs nothing and the screens' "ping" every so often is answered without waking
+  // this up. A message (what should play, or the Echo saying it has it) goes to every screen connected, and the
+  // latest "what should play" is kept so a screen that connects later, or the Echo after a reload, catches up.
+  // Messages go out as { id, time (server seconds), event: 'message', message: the text as sent }.
+  async fetch(request) {
+    if (request.headers.get('Upgrade') !== 'websocket') return new Response('websocket only', { status: 426 });
+    const { 0: client, 1: server } = new WebSocketPair();
+    this.ctx.acceptWebSocket(server);
+    this.ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
+    const last = await this.ctx.storage.get('remote/last');
+    if (last) server.send(JSON.stringify({ ...last, last: true }));
+    return new Response(null, { status: 101, webSocket: client });
+  }
+
+  async webSocketMessage(ws, text) {
+    if (typeof text !== 'string' || text.length > 1000) return;
+    let m;
+    try { m = JSON.parse(text); } catch { return; }
+    if (!m || m.v !== 1 || (m.k !== 's' && m.k !== 'a')) return;
+    const out = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), time: Math.floor(Date.now() / 1000), event: 'message', message: text };
+    if (m.k === 's') await this.ctx.storage.put('remote/last', out);
+    const all = JSON.stringify(out);
+    for (const s of this.ctx.getWebSockets()) { try { s.send(all); } catch { /* gone */ } }
+  }
+
+  async webSocketClose(ws, code) { try { ws.close(code === 1005 || code === 1006 || !code ? 1000 : code, 'bye'); } catch { /* already closed */ } }
+
+  async webSocketError() { /* the screen reconnects by itself */ }
 }
