@@ -1120,7 +1120,7 @@ body.night .dots .dot{background:var(--amber-dim)}
 .snd-av{background:var(--lav-t) !important; color:var(--lav) !important}
 .snd-av svg{width:1.3em; height:1.3em}
 .snd-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.7em; margin:.3em 0 .6em}
-.snd .snd-where{margin-bottom:.4em} .snd .snd-where .b-hint{margin:.5em 0 0}
+.snd .snd-where{margin-bottom:.4em} .snd .snd-where .b-hint{margin:.5em 0 0} .snd .snd-diag{font-size:.8em; opacity:.75}
 .snd .sound{width:auto; min-height:0; margin:0; padding:.95em 1em; text-align:left; border:0; border-radius:var(--r2); background:var(--sf); box-shadow:var(--shadow); color:var(--ink)}
 .snd .sound b{display:block; font-family:var(--fd); font-size:1.1em; font-weight:600; line-height:1.2}
 .snd .sound span{display:block; margin-top:.3em; font-size:.88em; line-height:1.35; color:var(--mute)}
@@ -1329,6 +1329,7 @@ body:not(.night) .controls .btn{background:#FFFFFF; color:#1C1C1E; box-shadow:0 
             <button class="chip" data-where="echo">This is the Echo</button>
           </div>
           <p class="b-hint" id="sndRemNote"></p>
+          <p class="b-hint snd-diag" id="sndRemDiag"></p>
         </div>
         <div class="snd-grid" id="soundGrid">
           <button class="sound" data-sound="white"><b>White noise</b><span>Even hiss, masks other noise</span></button>
@@ -1607,7 +1608,7 @@ body:not(.night) .controls .btn{background:#FFFFFF; color:#1C1C1E; box-shadow:0 
 (function () {
   'use strict';
 
-  var VERSION = '24 Dec 2026, v52';
+  var VERSION = '24 Dec 2026, v53';
 
   // ---------- small helpers ----------
   function $(id) { return document.getElementById(id); }
@@ -2692,7 +2693,7 @@ body:not(.night) .controls .btn{background:#FFFFFF; color:#1C1C1E; box-shadow:0 
   //   { v: 1, k: 'a', rev, playing, type, volume, blocked }           the Echo has it (blocked: it needs a tap first)
   var NTFY = 'https://ntfy.sh/';
   var Rem = { es: null, lastId: '', rev: 0, retry: 5000, retryT: null, dogT: null, heard: 0, ackRev: 0, ackAt: 0, ackOk: true,
-    sentRev: 0, sentAt: 0, err: '', waitT: null, blocked: false, up: false, me: '', gen: 0, opening: false };
+    sentRev: 0, sentAt: 0, err: '', okAt: 0, gotAt: 0, upAt: 0, fails: 0, waitT: null, blocked: false, up: false, me: '', gen: 0, opening: false };
   Rem.me = load('nursery.sndme') || (function () { var id = uid(); save('nursery.sndme', id); return id; })();
   function remMode() {
     var v = load('nursery.sndmode');
@@ -2721,7 +2722,9 @@ body:not(.night) .controls .btn{background:#FFFFFF; color:#1C1C1E; box-shadow:0 
   function remPost(msg) {
     var body = JSON.stringify(msg);
     return remTopic().then(function () {
-      return fetch(remTopicUrl(), { method: 'POST', body: body }).then(function (r) {
+      var ctrl = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (ctrl) ctrl.abort(); }, 8000);
+      return fetch(remTopicUrl(), { method: 'POST', body: body, signal: ctrl ? ctrl.signal : undefined }).then(function (r) {
+        clearTimeout(t);
         if (r.ok) return true;
         throw new Error('ntfy said ' + r.status);
       }).catch(function (e) {
@@ -2729,7 +2732,7 @@ body:not(.night) .controls .btn{background:#FFFFFF; color:#1C1C1E; box-shadow:0 
         if (/ said 4(00|13|29)/.test(Rem.err)) throw e;   // refused (too many, too big): sending again won't help
         return fetch(remTopicUrl(), { method: 'POST', body: body, mode: 'no-cors' }).then(function () { return true; });
       });
-    }).then(function (ok) { Rem.err = ''; return ok; }, function (e) {
+    }).then(function (ok) { Rem.err = ''; Rem.okAt = Date.now(); remPaint(); return ok; }, function (e) {
       if (!Rem.err) Rem.err = String((e && e.message) || e).slice(0, 80);
       throw e;
     });
@@ -2761,6 +2764,7 @@ body:not(.night) .controls .btn{background:#FFFFFF; color:#1C1C1E; box-shadow:0 
   function remTake(d, quiet) {
     if (!d || d.event !== 'message' || typeof d.message !== 'string') return;
     if (d.id) { Rem.lastId = d.id; }
+    if (!quiet) Rem.gotAt = Date.now();
     var s;
     try { s = JSON.parse(d.message); } catch (e) { return; }
     if (!s || s.v !== 1 || typeof s.rev !== 'number') return;
@@ -2843,7 +2847,8 @@ body:not(.night) .controls .btn{background:#FFFFFF; color:#1C1C1E; box-shadow:0 
     remStop();
     if (!remWanted()) return;
     Rem.retryT = setTimeout(function () { Rem.retryT = null; remOpen(); }, Rem.retry);
-    Rem.retry = Math.min(Rem.retry * 2, 120000);
+    Rem.retry = Math.min(Rem.retry * 2, 30000);   // each try also catches up on missed messages, so a broken connection still works, slower
+    Rem.fails++;
     remPaint();
   }
   function remDog() {
@@ -2869,7 +2874,7 @@ body:not(.night) .controls .btn{background:#FFFFFF; color:#1C1C1E; box-shadow:0 
         if (newest && Rem.rev !== before) remLand(false); else { syncSounds(); renderPill(new Date()); }
         var es = new EventSource(remTopicUrl() + '/sse?since=' + encodeURIComponent(Rem.lastId || String(started)));
         Rem.es = es;
-        var alive = function () { Rem.up = true; Rem.retry = 5000; remDog(); remPaint(); };
+        var alive = function () { if (!Rem.up) Rem.upAt = Date.now(); Rem.up = true; Rem.retry = 5000; Rem.fails = 0; remDog(); remPaint(); };
         es.onopen = alive;
         es.addEventListener('open', alive);
         es.addEventListener('keepalive', alive);
@@ -2914,6 +2919,20 @@ body:not(.night) .controls .btn{background:#FFFFFF; color:#1C1C1E; box-shadow:0 
       else t = 'Plays on the Echo, not this phone.';
     }
     setText(note, t);
+    // A plain line for working out where it stops: which topic (the last 4 letters, the same on the phone and the
+    // Echo when they are linked), whether this screen is listening, and when it last sent and heard something.
+    var dg = $('sndRemDiag'), hm2 = function (ms) { return ms ? clockText(new Date(ms)) : 'not yet'; }, x = [];
+    if (dg) {
+      if (m !== 'here' && settings.sndTopic) {
+        x.push('Link ' + settings.sndTopic.slice(-4));
+        x.push(Rem.up ? 'listening' : (Rem.fails ? 'can’t connect (' + Rem.fails + ' tries)' : (m === 'remote' && Pager.at !== P_SOUNDS ? 'not listening' : 'connecting')));
+        x.push('sent ' + hm2(Rem.okAt));
+        x.push('heard ' + hm2(Rem.gotAt));
+        x.push('v' + String(VERSION).split('v').pop());
+      }
+      setText(dg, x.join(' · '));
+      show(dg, x.length > 0);
+    }
   }
   setTimeout(function () {
     if (remMode() === 'echo') {
@@ -3585,6 +3604,7 @@ body:not(.night) .controls .btn{background:#FFFFFF; color:#1C1C1E; box-shadow:0 
   function syncPending() {
     return syncKeys().filter(function (k) {
       var v = skGet(k);
+      if (k === 'sndTopic' && sync.at[k]) return false;   // the server already has the Echo remote's topic: never replace it
       return SYNC_OK[k](v) && canon(v) !== (k in sync.snap ? sync.snap[k] : canon(skDef(k)));
     });
   }
@@ -3601,6 +3621,13 @@ body:not(.night) .controls .btn{background:#FFFFFF; color:#1C1C1E; box-shadow:0 
     var flags = {}, any = false;
     syncKeys().forEach(function (k) {
       var e = keys[k];
+      // The Echo remote's topic: the server's always wins, so a phone and the Echo can't end up on two topics.
+      if (k === 'sndTopic') {
+        if (!e || !e.v || !SYNC_OK[k](e.v)) return;
+        sync.at[k] = Math.max(+e.at || 1, sync.at[k] || 0); sync.snap[k] = canon(e.v);
+        if (settings.sndTopic !== e.v) { settings.sndTopic = e.v; flags[k] = true; any = true; }
+        return;
+      }
       if (!e || !(+e.at > (sync.at[k] || 0)) || !SYNC_OK[k](e.v)) return;
       var cur = canon(skGet(k)), base = k in sync.snap ? sync.snap[k] : canon(skDef(k));
       sync.at[k] = +e.at;
