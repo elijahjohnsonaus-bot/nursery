@@ -1,7 +1,7 @@
 // Works out the small summary the iPhone widget shows (see glance.js). Kept apart, with nothing imported, so it can be
 // tested on its own. It follows the app: a feed (breast or bottle) is timed from when it STARTED, so the next feed is
-// due one gap after the last one began, and "since last feed" counts from when it began too. A feed within an hour of
-// the one before it is a top-up, so both count from the first.
+// due one gap after the last one began, and "since last feed" counts from when it began too. A top-up (a breast feed or
+// a bottle of 30 mL or less) within an hour of the one before it counts from the first.
 
 const MIN = 60 * 1000;
 const HOUR = 60 * MIN;
@@ -211,7 +211,9 @@ export function buildGlance({ entries, gap, baby, stash, room, now, off, age, zp
   let anchor = lastFeed;
   if (lastFeed) {
     const feeds = all.filter(isFeed).sort((a, b) => b.start - a.start);
-    for (const e of feeds) { if (e === lastFeed) continue; if (anchor.start - e.start < HOUR) anchor = e; else break; }
+    // A top-up is a breast feed or a bottle of 30 mL or less; a bigger bottle is a feed of its own.
+    const topUp = (e) => e.type === 'breast' || !(num(e.ml) && e.ml > 30);
+    for (const e of feeds) { if (e === lastFeed) continue; if (anchor.start - e.start < HOUR && topUp(anchor)) anchor = e; else break; }
   }
   const feed = lastFeed && {
     type: lastFeed.type,
