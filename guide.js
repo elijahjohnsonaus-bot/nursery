@@ -321,7 +321,7 @@ window.NURSERY_GUIDE = (function () {
       src: [['Raising Children Network: crying', 'https://raisingchildren.net.au/babies/behaviour/crying-colic/crying']] },
     { id: 'sleep', title: 'Sleep and awake times', short: 'How long your baby can stay awake, and spotting tired signs',
       body: [
-        'Babies can only manage so long awake before they get overtired, and overtired babies find it harder to settle. The Today tab uses the usual awake times for your baby\u2019s age, and adjusts them from the sleeps you log.',
+        'Babies can only manage so long awake before they get overtired, and overtired babies find it harder to settle. The Today tab goes by your baby\u2019s own average awake time and nap length over the last 7 days (the same numbers as Stats). Until about a week is logged it uses the usual awake times for the age, below.',
         '- 0 to 4 weeks: about 35 to 60 minutes awake',
         '- 1 to 2 months: about 45 to 75 minutes',
         '- 2 to 3 months: about 1 to 1.5 hours',

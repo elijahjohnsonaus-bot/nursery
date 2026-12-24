@@ -48,7 +48,6 @@ const shifted = (ms, off) => new Date(ms + off * MIN);
 const hourOf = (ms, off) => shifted(ms, off).getUTCHours();
 const minutesOf = (ms, off) => { const d = shifted(ms, off); return d.getUTCHours() * 60 + d.getUTCMinutes(); };
 const day0 = (ms, off) => Math.floor((ms + off * MIN) / DAY) * DAY - off * MIN;   // the real time of local midnight
-const dayTime = (ms, off) => { const h = hourOf(ms, off); return h >= 6 && h < 19; };
 const sleepLen = (e, now) => Math.max(0, (e.end || now) - (e.fell || e.start));
 
 function wakeBand(days) {
@@ -57,26 +56,77 @@ function wakeBand(days) {
   return WAKE.find((b) => w < b.to) || WAKE[WAKE.length - 1];
 }
 
-// The last week of sleeps: the usual awake time between daytime sleeps, the usual nap, and the usual bedtime.
+// Bedtime learnt from the last week of nights: the usual time the first long sleep after 5 pm starts.
 function sleepLearn(all, now, off) {
   const from = now - 7 * DAY;
   const list = all.filter((e) => e.type === 'sleep' && e.end && !e.running && e.start >= from && e.start < now)
     .sort((a, b) => a.start - b.start);
-  const gaps = [], naps = [], beds = {};
-  for (let i = 0; i < list.length; i++) {
-    const e = list[i], len = sleepLen(e, now), at = e.fell || e.start;
-    if (dayTime(at, off) && len >= 10 * MIN && len <= 4 * HOUR) naps.push(len);
-    if (i > 0 && dayTime(list[i - 1].end, off)) {
-      const g = at - list[i - 1].end;
-      if (g >= 15 * MIN && g <= 6 * HOUR) gaps.push(g);
-    }
+  const beds = {};
+  for (const e of list) {
+    const len = sleepLen(e, now), at = e.fell || e.start;
     if (hourOf(at, off) >= 17 && len >= 3 * HOUR) {
       const k = day0(at, off);
       if (!(k in beds)) beds[k] = minutesOf(at, off);
     }
   }
   const b = Object.keys(beds).map((k) => beds[k]);
-  return { gap: gaps.length >= 4 ? median(gaps) : null, nap: naps.length >= 3 ? median(naps) : null, bed: b.length >= 3 ? median(b) : null };
+  return { bed: b.length >= 3 ? median(b) : null };
+}
+
+// Her own averages, worked out the way the app's Stats tab does (statDay and sleepAvg in index.html), so the widget
+// shows the same numbers as the app. A day runs from 8 am to the night's start: bedtime (Settings, else learnt, else
+// 8 pm; anything before 4 pm counts as 8 pm), or earlier if she went down in the hour before it and slept on past it.
+const NIGHT_TO = 8;
+function sleepAvg(all, now, off, bed, learntBed) {
+  let m = HHMM.test(bed) ? (+bed.slice(0, 2)) * 60 + (+bed.slice(3)) : learntBed !== null ? Math.round(learntBed / 5) * 5 : null;
+  if (m === null || m < 16 * 60) m = 20 * 60;
+  const sleeps = all.filter((e) => e.type === 'sleep' && e.end && !e.running).sort((a, b) => (a.fell || a.start) - (b.fell || b.start));
+  const nightStart = (d) => {
+    const b = d + m * MIN;
+    let f = b;
+    for (const e of all) {
+      if (e.type !== 'sleep') continue;
+      const s = e.fell || e.start;
+      if (s >= b - HOUR && s < f && (e.end || now) >= b + 30 * MIN) f = s;
+    }
+    return f;
+  };
+  const dayOf = (d) => {
+    const morning = d + NIGHT_TO * HOUR, to = nightStart(d), gaps = [];
+    let naps = 0, napSum = 0, sleep = 0, prev = null;
+    for (const e of sleeps) {
+      const st = e.fell || e.start;
+      if (st >= morning && st < to) { naps++; napSum += sleepLen(e, now); }
+      if (prev && prev.end >= morning && prev.end < to && st < to) { const g = st - prev.end; if (g >= 10 * MIN && g <= 6 * HOUR) gaps.push(g); }
+      prev = e;
+    }
+    // Any sleep at all from the night before through the day (Stats leaves out days with none).
+    const from = nightStart(d - DAY);
+    for (const e of all) if (e.type === 'sleep') { const s = Math.max(e.fell || e.start, from), en = Math.min(e.end || now, to, now); if (en > s) sleep += en - s; }
+    return { gaps, naps, napSum, sleep };
+  };
+  const t = day0(now, off), memo = {};
+  const over = (n) => {
+    const r = { days: n, gapDays: 0, gapSum: 0, gaps: [], napN: 0, napSum: 0, napDays: 0, napsSum: 0 };
+    for (let i = 1; i <= n; i++) {
+      const d = t - i * DAY, x = memo[d] || (memo[d] = dayOf(d));
+      if (x.gaps.length) { r.gapDays++; r.gapSum += x.gaps.reduce((s, v) => s + v, 0) / x.gaps.length; r.gaps.push(...x.gaps); }
+      if (x.sleep > 0) { r.napDays++; r.napsSum += x.naps; r.napN += x.naps; r.napSum += x.napSum; }
+    }
+    return r;
+  };
+  const out = { gap: null, spread: null, nap: null };
+  let w = over(7);
+  if (w.gaps.length < 4) { const w2 = over(14); if (w2.gaps.length >= 4) w = w2; }
+  if (w.gaps.length >= 4) {
+    out.gap = w.gapSum / w.gapDays;
+    const mean = w.gaps.reduce((s, v) => s + v, 0) / w.gaps.length;
+    out.spread = Math.sqrt(w.gaps.reduce((s, v) => s + (v - mean) * (v - mean), 0) / w.gaps.length);
+  }
+  let n = over(7);
+  if (n.napN < 3) { const n2 = over(14); if (n2.napN >= 3) n = n2; }
+  if (n.napN >= 3) out.nap = n.napSum / n.napN;
+  return out;
 }
 
 // state: awake, asleep, settling or unknown. Null when the baby's age isn't set (no awake times to go by).
@@ -88,9 +138,11 @@ export function sleepPlan({ all, now, off = 0, dob = '', due = '', basis = 'due'
   const days = Math.round((day0(now, off) + off * MIN - Date.UTC(y, m - 1, d)) / DAY);
   const band = wakeBand(days);
   const learn = sleepLearn(all, now, off), lo = band.lo * MIN, hi = band.hi * MIN, mid = (lo + hi) / 2;
-  const p = { learned: !!learn.gap, lo, hi };
-  p.gap = learn.gap ? clamp(learn.gap * 0.6 + mid * 0.4, lo * 0.85, hi * 1.15) : mid;
-  p.napLen = learn.nap || (days < 56 ? 45 : days < 182 ? 60 : 75) * MIN;
+  const avg = sleepAvg(all, now, off, bed, learn.bed);
+  const p = { learned: avg.gap !== null, napLearned: avg.nap !== null, lo, hi };
+  p.gap = avg.gap !== null ? avg.gap : mid;
+  p.napLen = avg.nap !== null ? avg.nap : (days < 56 ? 45 : days < 182 ? 60 : 75) * MIN;
+  const half = avg.spread !== null ? clamp(avg.spread, 10 * MIN, 30 * MIN) : (hi - lo) / 2;
   const bedMin = HHMM.test(bed) ? (+bed.slice(0, 2)) * 60 + (+bed.slice(3)) : learn.bed !== null ? Math.round(learn.bed / 5) * 5 : (days >= 84 ? 19 * 60 : null);
   p.bed = bedMin === null ? null : day0(now, off) + bedMin * MIN;
   const h = hourOf(now, off);
@@ -112,6 +164,8 @@ export function sleepPlan({ all, now, off = 0, dob = '', due = '', basis = 'due'
   p.woke = last.end;
   p.next = last.end + p.gap;
   p.wind = p.next - 10 * MIN;
+  p.from = p.next - half;
+  p.to = p.next + half;
   if (p.bed !== null && !p.night) {
     const room = p.bed - p.next - p.napLen - p.gap;
     if (room < -30 * MIN) { p.naps = 0; p.bedNext = true; }

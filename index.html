@@ -1607,7 +1607,7 @@ body:not(.night) .controls .btn{background:#FFFFFF; color:#1C1C1E; box-shadow:0 
 (function () {
   'use strict';
 
-  var VERSION = '24 Dec 2026, v51';
+  var VERSION = '24 Dec 2026, v52';
 
   // ---------- small helpers ----------
   function $(id) { return document.getElementById(id); }
@@ -4575,9 +4575,9 @@ body:not(.night) .controls .btn{background:#FFFFFF; color:#1C1C1E; box-shadow:0 
     var s = a.slice().sort(function (x, y) { return x - y; }), m = s.length >> 1;
     return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
   }
-  function dayTime(ms) { var h = new Date(ms).getHours(); return h >= 6 && h < 19; }
-  // The last week of sleeps: the usual awake time between daytime sleeps, the usual nap, and when the night starts.
-  // Worked out at most once a minute per change to the entries (the bands ask every second while a feed runs).
+  // Bedtime learnt from the last week of nights: the usual time the first long sleep after 5 pm starts.
+  // Worked out at most once a minute per change to the entries. Kept apart from her averages below, because the day
+  // and night split those use is itself built on this bedtime.
   var learnMemo = { key: '', v: null };
   function sleepLearn(now) {
     var key = pip.rev + '|' + Math.floor(now / MIN);
@@ -4588,24 +4588,60 @@ body:not(.night) .controls .btn{background:#FFFFFF; color:#1C1C1E; box-shadow:0 
   function sleepLearnNow(now) {
     var from = now - 7 * DAY, list = pipList().filter(function (e) { return e.type === 'sleep' && e.end && !e.running && e.start >= from && e.start < now; });
     list = list.slice().sort(function (a, b) { return a.start - b.start; });
-    var gaps = [], naps = [], beds = {}, i;
+    var beds = {}, i;
     for (i = 0; i < list.length; i++) {
       var e = list[i], len = sleepLen(e), at = e.fell || e.start;
-      if (dayTime(at) && len >= 10 * MIN && len <= 4 * HOUR) naps.push(len);
-      if (i > 0 && dayTime(list[i - 1].end)) { var g = at - list[i - 1].end; if (g >= 15 * MIN && g <= 6 * HOUR) gaps.push(g); }
       if (new Date(at).getHours() >= 17 && len >= 3 * HOUR) { var k = bDay0(at); if (!(k in beds)) beds[k] = minutesOf(new Date(at)); }
     }
     var b = Object.keys(beds).map(function (k) { return beds[k]; });
-    return { gap: gaps.length >= 4 ? median(gaps) : null, nap: naps.length >= 3 ? median(naps) : null, bed: b.length >= 3 ? median(b) : null };
+    return { bed: b.length >= 3 ? median(b) : null };
+  }
+  // Her own averages for the sleep plan, from the same days and the same rules as the Stats tab (statDay): the last
+  // 7 whole days, not counting today, so "Awake between sleeps" here is the number Stats shows for the last 7 days.
+  // Awake time is the average of each day's average (as Stats does); a nap is the average length of every daytime
+  // sleep in those days. Too few logged in 7 days (under 4 awake times or 3 naps) looks back 14; still too few and
+  // the plan goes by her age and says so.
+  var avgMemo = { key: '', v: null };
+  function sleepAvg(now) {
+    if (!statMemo) return { gap: null, gapN: 0, gapDays: 7, spread: null, nap: null, napN: 0, napDays: 7, naps: null };   // before the Stats code has loaded
+    var key = pip.rev + '|' + (settings.pip.bed || '') + '|' + bDay0(now);
+    if (avgMemo.key === key) return avgMemo.v;
+    avgMemo.key = key; avgMemo.v = sleepAvgNow(now);
+    return avgMemo.v;
+  }
+  function sleepAvgOver(now, n) {
+    var t = bDay0(now), r = { days: n, gapDays: 0, gapN: 0, gapSum: 0, gaps: [], napN: 0, napSum: 0, napDays: 0, napsSum: 0 }, i;
+    for (i = 1; i <= n; i++) {
+      var d = statDay(addDays(t, -i));
+      if (d.awake !== null) { r.gapDays++; r.gapSum += d.awake; r.gapN += d.gapList.length; r.gaps = r.gaps.concat(d.gapList); }
+      if (d.sleep > 0) { r.napDays++; r.napsSum += d.naps; r.napN += d.napN; r.napSum += d.napSum; }
+    }
+    return r;
+  }
+  function sleepAvgNow(now) {
+    var w = sleepAvgOver(now, 7), out = { gap: null, gapN: 0, gapDays: 7, spread: null, nap: null, napN: 0, napDays: 7, naps: null };
+    if (w.gapN < 4) { var w2 = sleepAvgOver(now, 14); if (w2.gapN >= 4) w = w2; }
+    if (w.gapN >= 4) {
+      out.gap = w.gapSum / w.gapDays; out.gapN = w.gapN; out.gapDays = w.days;
+      var m = w.gaps.reduce(function (s, v) { return s + v; }, 0) / w.gaps.length;
+      out.spread = Math.sqrt(w.gaps.reduce(function (s, v) { return s + (v - m) * (v - m); }, 0) / w.gaps.length);
+    }
+    var n = sleepAvgOver(now, 7);
+    if (n.napN < 3) { var n2 = sleepAvgOver(now, 14); if (n2.napN >= 3) n = n2; }
+    if (n.napN >= 3) { out.nap = n.napSum / n.napN; out.napN = n.napN; out.napDays = n.days; out.naps = n.napsSum / n.napDays; }
+    return out;
   }
   // What the sleep strip shows and the reminders use. state: awake, asleep, settling or unknown.
+  // The awake time and nap length are her own averages (sleepAvg). Her age only fills in while too little is logged.
   function sleepPlan(ms) {
     var now = ms || Date.now(), a = ageNow(now), band = wakeBand(a.days);
     if (!band) return null;
-    var learn = sleepLearn(now), lo = band.lo * MIN, hi = band.hi * MIN, mid = (lo + hi) / 2;
-    var p = { band: band, lo: lo, hi: hi, learned: !!learn.gap };
-    p.gap = learn.gap ? clamp(learn.gap * 0.6 + mid * 0.4, lo * 0.85, hi * 1.15) : mid;
-    p.napLen = learn.nap || (a.days < 56 ? 45 : a.days < 182 ? 60 : 75) * MIN;
+    var learn = sleepLearn(now), avg = sleepAvg(now), lo = band.lo * MIN, hi = band.hi * MIN, mid = (lo + hi) / 2;
+    var p = { band: band, lo: lo, hi: hi, learned: avg.gap !== null, napLearned: avg.nap !== null, avg: avg };
+    p.gap = avg.gap !== null ? avg.gap : mid;
+    p.napLen = avg.nap !== null ? avg.nap : (a.days < 56 ? 45 : a.days < 182 ? 60 : 75) * MIN;
+    // How wide "asleep between" is: how much her own awake times vary (10 to 30 minutes each side), else the age range.
+    var half = avg.spread !== null ? clamp(avg.spread, 10 * MIN, 30 * MIN) : (hi - lo) / 2;
     var bedMin = timeOk(settings.pip.bed) ? hm(settings.pip.bed) : learn.bed !== null ? Math.round(learn.bed / 5) * 5 : (a.days >= 84 ? 19 * 60 : null);
     p.bed = null;
     if (bedMin !== null) { var bd = new Date(now); bd.setHours(Math.floor(bedMin / 60), bedMin % 60, 0, 0); p.bed = bd.getTime(); }
@@ -4620,7 +4656,7 @@ body:not(.night) .controls .btn{background:#FFFFFF; color:#1C1C1E; box-shadow:0 
     if (!last || now - last.end > 12 * HOUR) { p.state = 'unknown'; return p; }
     p.state = 'awake'; p.woke = last.end; p.awake = now - last.end;
     p.next = last.end + p.gap; p.wind = p.next - 10 * MIN; p.over = now > p.next;
-    p.from = p.next - (hi - lo) / 2; p.to = p.next + (hi - lo) / 2;
+    p.from = p.next - half; p.to = p.next + half;
     if (p.bed !== null && !p.night) {
       var room = p.bed - p.next - p.napLen - p.gap;
       if (room < -30 * MIN) { p.naps = 0; p.bedNext = true; }
@@ -5169,7 +5205,7 @@ body:not(.night) .controls .btn{background:#FFFFFF; color:#1C1C1E; box-shadow:0 
     var ic = '<span class="b-zi">' + bIcon('sleep') + '</span>', b, sm, cls = '';
     if (p.state === 'asleep' || p.state === 'settling') {
       b = (p.state === 'settling' ? 'Settling ' + pdur(now - p.began) : 'Asleep ' + pdur(now - p.since));
-      sm = p.state === 'settling' ? 'Tap Asleep when ' + say('{she}') + ' drops off' : p.night ? 'Night sleep since ' + bAt(p.since) : 'Since ' + bAt(p.since) + ', naps usually last about ' + pdur(p.napLen);
+      sm = p.state === 'settling' ? 'Tap Asleep when ' + say('{she}') + ' drops off' : p.night ? 'Night sleep since ' + bAt(p.since) : 'Since ' + bAt(p.since) + (p.napLearned ? ', ' + say('{her}') + ' naps average ' : ', naps at this age last about ') + pdur(p.napLen);
       if (p.state === 'asleep' && stageNow(p.since, now)) sm += '. ' + stageNow(p.since, now);
       cls = ' on';
       return '<div class="b-zz' + cls + '">' + ic + '<div><b>' + b + '</b><small>' + bEsc(sm) + '</small></div>' +
@@ -5188,7 +5224,7 @@ body:not(.night) .controls .btn{background:#FFFFFF; color:#1C1C1E; box-shadow:0 
       var span = bAt(p.from) + ' and ' + bAt(p.to), aim = 'Aim for asleep between ' + span;
       if (now < p.wind) {
         b = 'Start settling at ' + bAt(p.wind);
-        sm = 'Awake ' + pdur(p.awake) + '. ' + aim + (p.bedNext ? '. Next is bedtime' : p.naps !== undefined ? '. ' + (p.naps === 1 ? '1 nap left' : p.naps + ' naps left') + ', bedtime around ' + bAt(p.bed) : '') + (p.learned ? '' : ' (by age)');
+        sm = 'Awake ' + pdur(p.awake) + '. ' + aim + (p.bedNext ? '. Next is bedtime' : p.naps !== undefined ? '. ' + (p.naps === 1 ? '1 nap left' : p.naps + ' naps left') + ', bedtime around ' + bAt(p.bed) : '') + (p.learned ? '' : ' (by age, not enough logged yet)');
       } else {
         var late = now > p.to;
         b = late ? 'Settle ' + say('{her}') + ' now' : 'Start settling now';
@@ -6118,14 +6154,14 @@ body:not(.night) .controls .btn{background:#FFFFFF; color:#1C1C1E; box-shadow:0 
       '<div class="b-stat"><b>' + (last24.ms ? pdur(last24.ms) : '–') + '</b><span>Last 24 hours</span></div></div>';
     if (p) {
       var rows = [
-        ['Awake between sleeps', pdur(p.gap), p.learned ? 'From ' + say('{her}') + ' last week. Usual ' + pdur(p.lo) + ' to ' + pdur(p.hi) : 'Usual for ' + say('{her}') + ' age, ' + pdur(p.lo) + ' to ' + pdur(p.hi)],
-        ['A nap lasts about', pdur(p.napLen), 'From the last week’s naps'],
+        ['Awake between sleeps', pdur(p.gap), p.learned ? say('{Her}') + ' average over the last ' + p.avg.gapDays + ' days (' + p.avg.gapN + ' awake times), the same as Stats. Usual at this age ' + pdur(p.lo) + ' to ' + pdur(p.hi) : 'Not enough logged yet, so this is the middle of the usual ' + pdur(p.lo) + ' to ' + pdur(p.hi) + ' for ' + say('{her}') + ' age'],
+        ['A nap lasts about', pdur(p.napLen), p.napLearned ? say('{Her}') + ' average nap over the last ' + p.avg.napDays + ' days (' + p.avg.napN + ' naps)' : 'Not enough naps logged yet, so this is usual for ' + say('{her}') + ' age'],
         ['Bedtime', p.bed ? bAt(p.bed) : 'Not set', settings.pip.bed ? 'Set in Settings' : p.bed ? 'Worked out from the sleeps logged' : 'Set it in Settings, or log a few nights'],
-        ['Naps a day', p.band.naps, 'About ' + p.band.day + ' of sleep a day at this age']
+        ['Naps a day', p.avg.naps !== null ? String(Math.round(p.avg.naps * 10) / 10) : p.band.naps, p.avg.naps !== null ? say('{Her}') + ' average over the last ' + p.avg.napDays + ' days. Usual at this age ' + p.band.naps : 'Usual at this age, about ' + p.band.day + ' of sleep a day']
       ];
       if (p.state === 'awake' && !p.night) rows.splice(1, 0,
         ['Start settling', now >= p.wind ? 'Now' : bAt(p.wind), now > p.to ? 'Past ' + say('{her}') + ' wake window, so look for tired signs' : p.bedNext ? 'Next is bedtime' : p.naps !== undefined ? (p.naps === 1 ? '1 nap left today' : p.naps + ' naps left today') : 'About 10 minutes before the next sleep'],
-        ['Asleep between', bAt(p.from) + ' – ' + bAt(p.to), 'The estimated end of this wake window']);
+        ['Asleep between', bAt(p.from) + ' – ' + bAt(p.to), p.learned ? 'When this awake time ends, give or take how much ' + say('{her}') + ' awake times usually vary' : 'The estimated end of this wake window']);
       h += '<div class="b-sh"><h2>' + bEsc(say('{Her} sleep plan')) + '</h2></div><ul class="b-rows">' + rows.map(function (r) {
         return '<li><div class="b-ti"><span class="b-tb"><b>' + bEsc(r[0]) + '</b><small>' + bEsc(r[2]) + '</small></span><span class="b-zv">' + bEsc(r[1]) + '</span></div></li>';
       }).join('') + '</ul>';
@@ -6745,10 +6781,10 @@ body:not(.night) .controls .btn{background:#FFFFFF; color:#1C1C1E; box-shadow:0 
   function statDay(ts) {
     var now = Date.now(), today = ts === bDay0(now), sl = statSleeps();
     if (!today && statMemo.days[ts]) return statMemo.days[ts];
-    var x = bSleepSplit(ts, now), list = bOn(ts + 12 * HOUR), c = bCounts(list), naps = 0, longest = 0, gaps = [], prev = null, i;
+    var x = bSleepSplit(ts, now), list = bOn(ts + 12 * HOUR), c = bCounts(list), naps = 0, napSum = 0, longest = 0, gaps = [], prev = null, i;
     for (i = 0; i < sl.length; i++) {
       var e = sl[i], st = e.fell || e.start;
-      if (st >= x.morning && st < x.to) naps++;
+      if (st >= x.morning && st < x.to) { naps++; napSum += sleepLen(e); }
       if (e.end > x.from && e.end <= x.to) longest = Math.max(longest, sleepLen(e));
       if (prev && prev.end >= x.morning && prev.end < x.to && st < x.to) { var g = st - prev.end; if (g >= 10 * MIN && g <= 6 * HOUR) gaps.push(g); }
       prev = e;
@@ -6759,7 +6795,7 @@ body:not(.night) .controls .btn{background:#FFFFFF; color:#1C1C1E; box-shadow:0 
     });
     var nb = list.filter(function (e) { return e.type === 'bottle' && e.ml > 0; }).length;
     var r = { ts: ts, today: today, any: list.length > 0, sleep: x.total, night: x.night.ms, day: x.day.ms, naps: naps, longest: longest,
-      awake: gaps.length ? statMean(gaps) : null, feeds: c.feeds, fgap: fg.length ? statMean(fg) : null, ml: c.bottleMl, mlPer: nb ? c.bottleMl / nb : null,
+      awake: gaps.length ? statMean(gaps) : null, gapList: gaps, napN: naps, napSum: napSum, feeds: c.feeds, fgap: fg.length ? statMean(fg) : null, ml: c.bottleMl, mlPer: nb ? c.bottleMl / nb : null,
       wet: c.wet, dirty: c.dirty, fuss: c.fuss };
     if (!today) statMemo.days[ts] = r;
     return r;
@@ -7713,7 +7749,7 @@ body:not(.night) .controls .btn{background:#FFFFFF; color:#1C1C1E; box-shadow:0 
       L.push('Baby: ' + babyName() + (sex === 'girl' || sex === 'boy' ? ', a ' + sex : '') + (a.dob ? ', born ' + a.dob : '') + (a.due ? ', due ' + a.due : '') + '.');
       if (al) L.push('Age: ' + al + '.');
       L.push('Settings: time between feeds ' + pdur(feedGap() * MIN) + '; nappy guide ' + settings.pip.wet + ' wet and ' + settings.pip.dirty + ' dirty a day' + (timeOk(settings.pip.bed) ? '; bedtime to aim for ' + settings.pip.bed : '') + '.');
-      if (pl && pl.gap) L.push('Sleep plan from her age and her logged sleeps: awake about ' + pdur(pl.gap) + ' between sleeps, naps about ' + pdur(pl.napLen) + (pl.bed ? ', bedtime about ' + clockText(new Date(pl.bed)) : '') + '.');
+      if (pl && pl.gap) L.push('Sleep plan: awake about ' + pdur(pl.gap) + ' between sleeps (' + (pl.learned ? 'her ' + pl.avg.gapDays + ' day average' : 'by age, not enough logged') + '), naps about ' + pdur(pl.napLen) + ' (' + (pl.napLearned ? 'her ' + pl.avg.napDays + ' day average' : 'by age') + ')' + (pl.bed ? ', bedtime about ' + clockText(new Date(pl.bed)) : '') + '.');
       if (room && isFinite(room.temp) && now - room.at <= 30 * 60000) L.push('Nursery temperature now: ' + (+room.temp).toFixed(1) + '°C' + (isFinite(room.hum) ? ', ' + Math.round(room.hum) + '% humidity' : '') + '.');
       L.push('');
       L.push('Right now:');
