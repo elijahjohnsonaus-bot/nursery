@@ -1608,7 +1608,7 @@ body:not(.night) .controls .btn{background:#FFFFFF; color:#1C1C1E; box-shadow:0 
 (function () {
   'use strict';
 
-  var VERSION = '24 Dec 2026, v55';
+  var VERSION = '24 Dec 2026, v56';
 
   // ---------- small helpers ----------
   function $(id) { return document.getElementById(id); }
@@ -3186,8 +3186,14 @@ body:not(.night) .controls .btn{background:#FFFFFF; color:#1C1C1E; box-shadow:0 
     }
     return e.end || e.start;
   }
-  // "Since last feed" counts from when the last feed STARTED, like the next feed does (his ask, 24 Dec 2026).
-  function feedSince(e) { return e.start; }
+  // "Since last feed" counts from when the feed STARTED, from the same feed the next feed is timed from: a feed that
+  // starts within an hour of the one before it is a top-up, so both count from the first. Takes pipStats' result.
+  function feedSince(st) { return (st.anchor || st.feed).start; }
+  // The line under it: the feed it counts from, and the top-up after it if there was one.
+  function feedLine(st) {
+    var a = st.anchor || st.feed, f = st.feed;
+    return feedWord(a) + (a !== f ? ' · then ' + (f.type === 'bottle' ? 'bottle' : 'breast') + ' ' + clockText(new Date(f.start)) : '');
+  }
   function feedWord(e) {
     var at = clockText(new Date(e.start));
     if (e.type === 'bottle') return 'Bottle at ' + at + (e.ml ? ' · ' + e.ml + ' mL' : '');
@@ -3243,7 +3249,7 @@ body:not(.night) .controls .btn{background:#FFFFFF; color:#1C1C1E; box-shadow:0 
         v.pills = [{ t: 'Left ' + pclock(l), on: f.side !== 'right' }, { t: 'Right ' + pclock(r), on: f.side === 'right' }];
       }
     } else if (s.feed) {
-      v.main = { k: 'Since last feed' + tail, v: pdur(ms - feedSince(s.feed)), s: feedWord(s.feed) };
+      v.main = { k: 'Since last feed' + tail, v: pdur(ms - feedSince(s)), s: feedLine(s) };
       if (s.next) {
         v.side = { k: 'Next side', v: s.next === 'left' ? 'Left' : 'Right', s: 'Last was ' + (s.next === 'left' ? 'right' : 'left') };
         v.pills = [{ t: s.next === 'left' ? 'Left next' : 'Left last', on: s.next === 'left' },
@@ -4772,7 +4778,7 @@ body:not(.night) .controls .btn{background:#FFFFFF; color:#1C1C1E; box-shadow:0 
   function cryChecks(now) {
     var st = pipStats(now), sp = sleepPlan(now), a = ageNow(now), out = [], t;
     if (st.feed) {
-      var since = now - feedSince(st.feed), due = st.anchor ? feedDue(st.anchor) : null;
+      var since = now - feedSince(st), due = st.anchor ? feedDue(st.anchor) : null;
       out.push({ k: 'hungry', title: 'Hungry?', score: st.runFeed ? 0 : (due !== null && due - now < 30 * MIN) ? 3 : since > 2 * HOUR ? 2 : since > HOUR ? 1 : 0,
         why: st.runFeed ? 'A feed is going now.' : 'Last feed started ' + pdur(since) + ' ago' + (due !== null ? (due > now ? ', next due ' + bAt(due) : ', next was due ' + bAt(due)) : '') + '.',
         tip: 'Look for rooting, sucking on hands, or turning toward the breast. Offer a feed.' });
@@ -5188,11 +5194,12 @@ body:not(.night) .controls .btn{background:#FFFFFF; color:#1C1C1E; box-shadow:0 
       side = '<div class="b-nx"><span>' + (f.paused ? 'Paused' : 'Feeding now') + '</span><b>' + bEsc(d.t) + '</b><small>Started ' + bAt(f.start) + '</small></div>';
       ring = bRing(1, ' run', inner);
     } else {
-      var since = now - feedSince(f), h = Math.floor(since / HOUR), m = Math.floor((since % HOUR) / MIN);
+      var a = s.anchor || f, since = now - a.start, h = Math.floor(since / HOUR), m = Math.floor((since % HOUR) / MIN);
       inner = '<p class="b-ht">' + (h ? h + '<small>h</small> ' + bPad(m) + '<small>m</small>' : m + '<small>m</small>') + '</p><p class="b-hl">since last feed</p>';
       var nx = s.anchor ? feedNextView(s.anchor, now) : null, due = s.anchor ? feedDue(s.anchor) : 0;
       side = nx ? '<div class="b-nx' + (nx.due ? ' due' : '') + '"><span>Next feed</span><b>' + nx.v + '</b><small>' + nx.s + '</small></div>' : '';
-      side += '<p class="b-hs">' + bEsc(d.t + ' at ' + bAt(f.start)) + (d.d ? '<br>' + bEsc(d.d) : '') + '</p>';
+      if (a !== f) { var da = bDesc(a); side += '<p class="b-hs">' + bEsc(da.t + ' at ' + bAt(a.start)) + (da.d ? '<br>' + bEsc(da.d) : '') + '<br>' + bEsc('Then ' + d.t.toLowerCase() + ' at ' + bAt(f.start) + (d.d ? ', ' + d.d : '')) + '</p>'; }
+      else side += '<p class="b-hs">' + bEsc(d.t + ' at ' + bAt(f.start)) + (d.d ? '<br>' + bEsc(d.d) : '') + '</p>';
       if (s.next) side += '<div class="b-sides"><span class="b-side next"><b>' + (s.next === 'left' ? 'L' : 'R') + '</b>' + (s.next === 'left' ? 'Left' : 'Right') + ' side next</span></div>';
       ring = bRing(nx ? (now - s.anchor.start) / Math.max(MIN, due - s.anchor.start) : null, nx && nx.due ? ' due' : '', inner);
     }

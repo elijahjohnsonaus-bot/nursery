@@ -1,6 +1,7 @@
 // Works out the small summary the iPhone widget shows (see glance.js). Kept apart, with nothing imported, so it can be
 // tested on its own. It follows the app: a feed (breast or bottle) is timed from when it STARTED, so the next feed is
-// due one gap after the last one began, and "since last feed" counts from when the last feed began too.
+// due one gap after the last one began, and "since last feed" counts from when it began too. A feed within an hour of
+// the one before it is a top-up, so both count from the first.
 
 const MIN = 60 * 1000;
 const HOUR = 60 * MIN;
@@ -205,13 +206,20 @@ export function buildGlance({ entries, gap, baby, stash, room, now, off, age, zp
   const gapMin = num(gap) && gap >= 30 && gap <= 720 ? Math.round(gap) : 180;
 
   const lastFeed = newest(all, isFeed);
+  // The feed the timing counts from, the same as the app: a feed that starts within an hour of the one before it is a
+  // top-up, so the next feed and "since last feed" both count from the first of them.
+  let anchor = lastFeed;
+  if (lastFeed) {
+    const feeds = all.filter(isFeed).sort((a, b) => b.start - a.start);
+    for (const e of feeds) { if (e === lastFeed) continue; if (anchor.start - e.start < HOUR) anchor = e; else break; }
+  }
   const feed = lastFeed && {
     type: lastFeed.type,
     start: lastFeed.start,
     // What "since last feed" counts from: when the feed started. Widgets pasted before v55 read endedAt for that,
     // so it carries the start too, and stoppedAt has when the baby actually stopped.
-    since: lastFeed.start,
-    endedAt: lastFeed.start,
+    since: anchor.start,
+    endedAt: anchor.start,
     stoppedAt: feedEnded(lastFeed, now),
     running: !!lastFeed.running,
     ml: lastFeed.type === 'bottle' && num(lastFeed.ml) && lastFeed.ml > 0 ? lastFeed.ml : null,
@@ -250,7 +258,7 @@ export function buildGlance({ entries, gap, baby, stash, room, now, off, age, zp
     now,
     baby: typeof baby === 'string' && baby.trim() ? baby.trim().slice(0, 40) : '',
     feed,
-    nextFeed: feed ? { due: feed.start + gapMin * MIN, gapMin } : null,
+    nextFeed: feed ? { due: anchor.start + gapMin * MIN, gapMin } : null,
     sleep,
     plan: sleepPlan({ all, now, off: num(off) && Math.abs(off) <= 840 ? off : 0, ...(age || {}) }),
     settle: settleNow(all, zplan),
