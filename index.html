@@ -1578,7 +1578,7 @@ body:not(.night) .controls .btn{background:#FFFFFF; color:#1C1C1E; box-shadow:0 
 
     <div class="set" id="feedSet">
       <h3>Next feed</h3>
-      <p class="hint">Feeds, breast or bottle, are timed from when they start, so a feed that starts at 3:00 pm and runs until 3:30 pm still means the next one at 6:00 pm with a 3 hour gap. A feed that starts within an hour of the one before it counts as part of it. The same gap day and night.</p>
+      <p class="hint">Feeds, breast or bottle, are timed from when they start, so a feed that starts at 3:00 pm and runs until 3:30 pm still means the next one at 6:00 pm with a 3 hour gap. A top-up (a breast feed, or a bottle of 30 mL or less) that starts within an hour of the feed before it counts as part of it. A bigger bottle is a new feed. The same gap day and night.</p>
       <div class="row"><span class="lbl">Between feeds</span><button class="btn" data-gap="gapDay" data-d="-15" aria-label="Shorter">&minus;</button><span class="gapval" id="gapDayV"></span><button class="btn" data-gap="gapDay" data-d="15" aria-label="Longer">+</button></div>
     </div>
 
@@ -5062,11 +5062,11 @@ body:not(.night) .controls .btn{background:#FFFFFF; color:#1C1C1E; box-shadow:0 
   function bFeedsSince(ms) {
     return pipList().filter(function (e) { return (e.type === 'breast' || e.type === 'bottle') && e.start > ms; }).sort(function (a, b) { return a.start - b.start; });
   }
-  // The usual time from the start of one feed to the start of the next (feeds starting within an hour of each other count as one).
+  // The usual time from the start of one feed to the start of the next (a top-up within an hour of the feed before it counts as part of it).
   function bFeedGaps(days) {
     var f = bFeedsSince(Date.now() - days * DAY), gaps = [], i, prev = null;
     for (i = 0; i < f.length; i++) {
-      if (prev && f[i].start - prev.start >= ANCHOR_WINDOW) { gaps.push(f[i].start - prev.start); prev = f[i]; }
+      if (prev && (f[i].start - prev.start >= ANCHOR_WINDOW || !isTopUp(f[i]))) { gaps.push(f[i].start - prev.start); prev = f[i]; }
       else if (!prev) prev = f[i];
     }
     return gaps;
@@ -6802,7 +6802,7 @@ body:not(.night) .controls .btn{background:#FFFFFF; color:#1C1C1E; box-shadow:0 
     }
     var feeds = list.filter(function (e) { return e.type === 'breast' || e.type === 'bottle'; }).sort(function (p, q) { return p.start - q.start; }), fg = [], pv = null;
     feeds.forEach(function (e) {
-      if (pv && e.start - pv.start >= ANCHOR_WINDOW) { fg.push(e.start - pv.start); pv = e; } else if (!pv) pv = e;
+      if (pv && (e.start - pv.start >= ANCHOR_WINDOW || !isTopUp(e))) { fg.push(e.start - pv.start); pv = e; } else if (!pv) pv = e;
     });
     var nb = list.filter(function (e) { return e.type === 'bottle' && e.ml > 0; }).length;
     var r = { ts: ts, today: today, any: list.length > 0, sleep: x.total, night: x.night.ms, day: x.day.ms, naps: naps, longest: longest,
@@ -7287,7 +7287,7 @@ body:not(.night) .controls .btn{background:#FFFFFF; color:#1C1C1E; box-shadow:0 
         '<p class="b-hint">Leave it empty and the app works it out from the sleeps you log.</p>' +
         (settings.pip.bed ? '<button class="b-btn g" data-b="bed-clear">Work it out for me</button>' : '') + '</div>') +
       bGrp('Next feed', bGapField('gapDay', 'Time between feeds') +
-        '<p class="b-hint">Counted from the start of each feed, day and night. A feed within an hour of the last counts as the same feed.</p>') +
+        '<p class="b-hint">Counted from the start of each feed, day and night. A top-up within an hour of the last feed (a breast feed or a bottle of 30 mL or less) counts as the same feed.</p>') +
       bDailyHtml() +
       bGrp('Nappy guide', '<div class="b-chips"><button class="b-chip" data-b="guide-toggle" aria-pressed="' + guide + '">Show the 24 hour guide</button></div>' +
         '<div class="b-r2"><div class="b-field"><label for="bWet">Wet nappies a day</label><input class="b-in" id="bWet" type="number" min="0" max="20" inputmode="numeric" value="' + settings.pip.wet + '"></div>' +
