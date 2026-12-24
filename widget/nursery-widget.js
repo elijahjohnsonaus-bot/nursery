@@ -85,7 +85,7 @@ function feedColumn(d, now) {
   if (!f) return { label: 'FEEDS', big: 'None yet', line: ' ' };
   const c = {
     label: f.running ? 'FEEDING NOW' : 'SINCE LAST FEED',
-    big: dur(now - (f.running ? f.start : f.endedAt)),
+    big: dur(now - (f.running ? f.start : (f.since || f.endedAt))),
     line: f.type === 'bottle' ? 'Bottle' + (f.ml ? ' ' + f.ml + ' mL' : '') : 'Breast feed',
   };
   if (d.nextFeed && !f.running) {

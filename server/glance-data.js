@@ -1,6 +1,6 @@
 // Works out the small summary the iPhone widget shows (see glance.js). Kept apart, with nothing imported, so it can be
 // tested on its own. It follows the app: a feed (breast or bottle) is timed from when it STARTED, so the next feed is
-// due one gap after the last one began, and "since last feed" counts from when the baby last stopped feeding.
+// due one gap after the last one began, and "since last feed" counts from when the last feed began too.
 
 const MIN = 60 * 1000;
 const HOUR = 60 * MIN;
@@ -208,7 +208,11 @@ export function buildGlance({ entries, gap, baby, stash, room, now, off, age, zp
   const feed = lastFeed && {
     type: lastFeed.type,
     start: lastFeed.start,
-    endedAt: feedEnded(lastFeed, now),
+    // What "since last feed" counts from: when the feed started. Widgets pasted before v55 read endedAt for that,
+    // so it carries the start too, and stoppedAt has when the baby actually stopped.
+    since: lastFeed.start,
+    endedAt: lastFeed.start,
+    stoppedAt: feedEnded(lastFeed, now),
     running: !!lastFeed.running,
     ml: lastFeed.type === 'bottle' && num(lastFeed.ml) && lastFeed.ml > 0 ? lastFeed.ml : null,
   };
