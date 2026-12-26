@@ -1423,6 +1423,123 @@ body.night .controls .btn.here{box-shadow:inset 0 0 0 .3vmin currentColor}
   .controls .btn svg{width:6.2vmin; height:6.2vmin}
 }
 @media (prefers-reduced-motion: reduce){ .b-act.is-busy .b-ic, .b-sech .b-chev{animation:none; transition:none} }
+/* ---------- pictures that say something (v59) ---------- */
+/* a sky: hers on Today (stars while she's asleep), the weather outside on Home */
+.sky{position:absolute; top:0; right:0; bottom:0; left:0; overflow:hidden; border-radius:inherit; pointer-events:none}
+.sky > *{position:absolute}
+.sky-st{top:0; left:0; fill:#fff; opacity:.85}
+.sky-h{left:0; right:0; bottom:0; width:100%; height:40%}
+.sky-o{right:4%; top:9%; width:3.6em; height:3.6em}
+.sky-s{border-radius:50%; background:#FFE3A1; box-shadow:0 0 0 .8em rgba(255,227,161,.16), 0 0 0 1.9em rgba(255,227,161,.09)}
+.sky-m{fill:#F6EFD6}
+.sky-c{fill:#fff; opacity:.34; width:5.5em}
+.sky-c.c1{right:14%; top:24%} .sky-c.c2{right:34%; top:8%; width:4em; opacity:.24} .sky-c.c3{right:2%; top:6%; width:6.5em; opacity:.26} .sky-c.c4{right:52%; top:20%; width:4.6em; opacity:.2}
+.sky-r{top:0; left:0; stroke:#fff; stroke-width:1.4; stroke-linecap:round; opacity:.4}
+body:not(.night) [data-sky="day"]{--s1:#2C62CB; --s2:#4A83E2; --s3:#7DAAF0; --h1:#3A6FD0; --h2:#2B57B0}
+body:not(.night) [data-sky="dawn"]{--s1:#3F55B5; --s2:#7C74C6; --s3:#F2A98E; --h1:#5C5BB0; --h2:#444795}
+body:not(.night) [data-sky="gold"]{--s1:#34509F; --s2:#7A6BB4; --s3:#F0A468; --h1:#574F9C; --h2:#3E3D82}
+body:not(.night) [data-sky="dusk"]{--s1:#33306F; --s2:#6D4C97; --s3:#D97F86; --h1:#4A3A80; --h2:#332C66}
+body:not(.night) [data-sky="night"]{--s1:#14143C; --s2:#282A66; --s3:#474A94; --h1:#20215A; --h2:#141541}
+body:not(.night) [data-wx="cloud"]:not([data-sky="night"]){--s1:#46607F; --s2:#6480A0; --s3:#93A9C1; --h1:#56718F; --h2:#425A78}
+body:not(.night) [data-wx="rain"]:not([data-sky="night"]){--s1:#33495F; --s2:#506A85; --s3:#7D94AB; --h1:#455D77; --h2:#33485F}
+.sky-h .a{fill:var(--h1)} .sky-h .b{fill:var(--h2)}
+body.night .sky{display:none}
+/* the next feed, on her sky */
+.b-sky{position:relative}
+body:not(.night) .b-sky{border-radius:1.25em; margin-bottom:1em; background:linear-gradient(180deg,var(--s1) 0%,var(--s2) 58%,var(--s3) 100%); color:#fff}
+body:not(.night) .b-sky #bHero:not(:empty){position:relative; background:none; box-shadow:none; border-radius:0; margin:0; padding:1.25em 1.1em 1.35em}
+body:not(.night) .b-hero .b-ring .trk{stroke:rgba(255,255,255,.24)}
+body:not(.night) .b-hero .b-ring.run .arc{stroke:#FFC95E}
+body:not(.night) .b-hero .b-ring.due .arc{stroke:#FFB3A8}
+body:not(.night) .b-hero .b-hs, body:not(.night) .b-hero .b-nx span, body:not(.night) .b-hero .b-nx small, body:not(.night) .b-hero .b-hl{color:#fff}
+body:not(.night) .b-hero .b-nx.due small{display:inline-block; margin-top:.25em; padding:.12em .7em; border-radius:999px; background:#fff; color:#B3261E; font-weight:600}
+body:not(.night) .b-hero .b-side{background:rgba(255,255,255,.2)}
+body:not(.night) .b-hero .b-side.next b{color:var(--h2)}
+/* awake time: the shaded part is when to have her asleep */
+.b-zz .b-zbar{position:relative; height:.55em}
+.b-zbar i{position:relative}
+.b-zbar u{position:absolute; z-index:1; top:0; bottom:0; border-radius:999px; background:rgba(255,255,255,.4); box-shadow:inset 0 0 0 1.5px var(--slate); text-decoration:none}
+.b-zz.due .b-zbar u{box-shadow:inset 0 0 0 1.5px #8F4E00}
+body.night .b-zbar u{background:rgba(0,0,0,.35)}
+body.night .b-zz.due .b-zbar u{box-shadow:inset 0 0 0 1.5px var(--ink)}
+/* the last 24 hours */
+.b-24{background:var(--sf); box-shadow:var(--shadow); border-radius:var(--r2); overflow:hidden}
+body.night .b-24{box-shadow:inset 0 0 0 1px var(--hair)}
+.baby .b-24 .b-counts{background:none; box-shadow:none; border-radius:0}
+.b-rib{display:block; width:100%; padding:1.05em 1.05em .3em; border:0; background:none; text-align:left}
+.b-rib > span{display:block; position:relative}
+.r-s{height:2.5em; border-radius:.5em; background:var(--sf2); overflow:hidden}
+.r-s i{position:absolute; top:0; bottom:0; border-radius:.3em}
+.r-s i.sn{background:var(--s-night)} .r-s i.sd{background:var(--s-day)}
+.r-s b{position:absolute; top:0; bottom:0; width:1px; background:rgba(120,120,140,.28)}
+.r-d{height:.72em; margin-top:.42em}
+.r-d i{position:absolute; top:0; width:.72em; height:.72em; margin-left:-.36em; border-radius:50%; background:var(--honey)}
+.r-d i.bottle{background:var(--sky)} .r-d i.wet{background:none; box-shadow:inset 0 0 0 .17em var(--sage)} .r-d i.dirty{background:var(--sage)}
+.r-x{height:1.5em; margin-top:.4em; font-size:.74em; color:var(--mute)}
+.r-x em{position:absolute; font-style:normal; transform:translateX(-50%); white-space:nowrap}
+.r-x em.now{left:auto; right:0; transform:none; color:var(--ink); font-weight:600}
+.b-count span i{display:inline-block; width:.62em; height:.62em; margin-right:.35em; border-radius:50%; vertical-align:.02em}
+.k-f{background:var(--honey)} .k-b{background:var(--sky)} .b-count span i.k-f{margin-right:.15em} .k-n{box-shadow:inset 0 0 0 .16em var(--sage)} .k-d{background:var(--sage)} .b-count span i.k-s{background:var(--s-night); border-radius:.2em}
+/* Home: the clock on the sky outside */
+.h-top{position:relative}
+.h-top > p{position:relative}
+body:not(.night) .appage .h-top{border-radius:var(--r2); padding:2.6vmin 3vmin 2.8vmin; background:linear-gradient(180deg,var(--s1,#2C62CB) 0%,var(--s2,#4A83E2) 55%,var(--s3,#7DAAF0) 100%); color:#fff}
+body:not(.night) .appage .h-top .h-wx, body:not(.night) .appage .h-top .h-wx b, body:not(.night) .appage .h-top .h-leap{color:#fff}
+.h-top .sky{font-size:3.2vmin}
+.h-top .sky-o{right:auto; left:38%; top:14%}
+.h-top .sky-c.c1{right:auto; left:42%; top:42%} .h-top .sky-c.c2{right:auto; left:31%; top:12%} .h-top .sky-c.c3{right:6%; top:8%} .h-top .sky-c.c4{right:58%; top:34%}
+@media (max-aspect-ratio: 1/1){
+  body:not(.night) .appage .h-top{padding:5vmin 5vmin 9vmin; row-gap:1.4vmin}
+  .h-top .sky{font-size:4.6vmin}
+  .appage .h-clock{font-size:15vmin}
+  .h-top .sky-o{left:auto; right:5%; top:10%; width:3em; height:3em}
+  .h-top .sky-c.c1{left:auto; right:3%; top:25%; width:4.4em} .h-top .sky-c.c2{left:auto; right:12%; top:4%; width:3em} .h-top .sky-c.c3{right:1%; top:3%; width:4.6em} .h-top .sky-c.c4{right:5%; top:40%; width:3.6em}
+  .b-sky .sky-o{right:-.5em; top:-.5em; width:3.4em; height:3.4em}
+  .b-sky svg.sky-o{right:.5em; top:.5em; width:2.7em; height:2.7em}
+}
+/* the nursery screen: which bag at which temperature */
+.bag-scale{margin-top:2.4vmin; max-width:62vmin}
+.bs-l{position:relative; display:flex; gap:.4vmin; padding-top:2.2vmin}
+.bs-l span{height:5vmin; display:flex; align-items:center; justify-content:center; font-size:2.5vmin; font-weight:600; color:rgba(28,28,30,.62)}
+.bs-l span.on{color:#1C1C1E; font-weight:700}
+.bs-l span:first-child{border-radius:1.4vmin 0 0 1.4vmin} .bs-l span:nth-last-child(2){border-radius:0 1.4vmin 1.4vmin 0}
+.bs-l .t35{background:#BDB2EA} .bs-l .t25{background:#A2C6E8} .bs-l .t10{background:#A9D5B5} .bs-l .t02{background:#F2C28F}
+body:not(.night) .bs-l span{box-shadow:inset 0 0 0 .2vmin rgba(255,255,255,.55)}
+.bs-l i{position:absolute; top:0; bottom:-.6vmin; width:.7vmin; margin-left:-.35vmin; border-radius:1vmin; background:#1C1C1E}
+.bs-l i::before{content:""; position:absolute; left:50%; top:-.2vmin; width:2.2vmin; height:2.2vmin; margin-left:-1.1vmin; border-radius:50%; background:#1C1C1E}
+.bs-x{position:relative; height:3.4vmin; margin-top:.9vmin; font-size:2.3vmin; color:var(--ink-soft)}
+.bs-x em{position:absolute; font-style:normal; transform:translateX(-50%)}
+body.night .bs-l span{background:none; box-shadow:inset 0 0 0 .25vmin var(--amber-dim); color:var(--amber-dim)}
+body.night .bs-l span.on{color:var(--amber); opacity:1; box-shadow:inset 0 0 0 .35vmin var(--amber)}
+body.night .bs-l i, body.night .bs-l i::before{background:var(--amber)}
+body.night .bs-x{color:var(--amber-dim)}
+@media (max-aspect-ratio: 1/1){ .bag-scale{max-width:none; margin-top:4vmin} .bs-l{padding-top:3.2vmin} .bs-l span{height:8.5vmin; font-size:3.6vmin} .bs-l i{width:1vmin; margin-left:-.5vmin} .bs-l i::before{width:3.2vmin; height:3.2vmin; margin-left:-1.6vmin} .bs-x{height:5vmin; font-size:3.4vmin; margin-top:1.4vmin} }
+@media (min-aspect-ratio: 1/1){
+  .appage .reading{display:grid; grid-template-columns:auto minmax(0,1fr); grid-template-rows:auto auto auto auto; align-content:center; column-gap:3vmin}
+  .appage .reading .kicker, .appage .reading .temp, .appage .reading .trend{grid-column:1}
+  .appage .reading .trend{grid-column:1 / -1; font-size:3.2vmin; margin-top:1.8vmin} .appage .reading .trend:empty{display:none}
+  .appage .reading .bag-scale{grid-column:1 / -1; max-width:none; margin-top:1.6vmin}
+  .appage .reading .temp, body.has-pip .appage .reading .temp{font-size:15.5vmin}
+  .appage .reading .facts{grid-column:2; grid-row:1 / 3; align-self:center; justify-self:end; text-align:right; margin:0; font-size:2.6vmin}
+  /* the dots sit in the corner, clear of the tip along the bottom */
+  .dots{left:auto; right:1.6vmin; transform:none}
+}
+/* Sounds: each one drawn as what it sounds like, sliding while it plays */
+.snd .sound{position:relative; overflow:hidden; min-height:6.6em; padding:.8em .95em 2.6em}
+.snd-w{position:absolute; left:0; bottom:.35em; width:200%; height:2.3em; fill:none; stroke:rgba(255,255,255,.5); stroke-linecap:round}
+.snd-w .fill{fill:rgba(255,255,255,.26); stroke:none}
+[data-sound="ocean"] .snd-w{bottom:0; height:3em}
+body:not(.night) .snd .sound, body:not(.night) .snd .sound.on{background:var(--sc); box-shadow:none}
+body:not(.night) .snd .sound b, body:not(.night) .snd .sound.on b, body:not(.night) .snd .sound span{color:#fff}
+[data-sound="white"]{--sc:#5E6B80} [data-sound="pink"]{--sc:#B8456D} [data-sound="brown"]{--sc:#7E5437} [data-sound="shush"]{--sc:#6B5BB5} [data-sound="ocean"]{--sc:#157A90} [data-sound="heart"]{--sc:#BE3B33}
+body:not(.night) .snd .sound.on{box-shadow:0 0 0 .18em #F2F2F7, 0 0 0 .38em var(--sc)}
+body.night .snd-w{stroke:#66401A} body.night .snd-w .fill{fill:#3A2109}
+body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
+.snd .sound.playing .snd-w{animation:sndslide 9s linear infinite}
+[data-sound="white"].playing .snd-w, [data-sound="heart"].playing .snd-w{animation-duration:5s}
+[data-sound="ocean"].playing .snd-w, [data-sound="brown"].playing .snd-w{animation-duration:14s}
+@keyframes sndslide{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion: reduce){ .snd .sound.playing .snd-w{animation:none} }
 </style>
 <script src="guide.js"></script>
 </head>
@@ -1500,6 +1617,7 @@ body.night .controls .btn.here{box-shadow:inset 0 0 0 .3vmin currentColor}
   <div class="b-body pg-body">
   <div class="home" id="home">
     <header class="h-top">
+      <div class="sky" id="hSky" aria-hidden="true"></div>
       <p class="h-when"><span class="h-clock" id="hClock"></span></p>
       <p class="h-wx" id="hWx"></p>
       <p class="h-leap" id="hLeap" hidden></p>
@@ -1540,6 +1658,7 @@ body.night .controls .btn.here{box-shadow:inset 0 0 0 .3vmin currentColor}
     <p class="kicker" id="kicker">Outside now</p>
     <div class="temp"><span id="tnum"></span><span class="deg">&deg;</span></div>
     <p class="trend" id="trend"></p>
+    <div class="bag-scale" id="bagScale" hidden></div>
     <div class="facts">
       <p id="room" hidden></p>
       <p id="hum" hidden></p>
@@ -1731,7 +1850,7 @@ body.night .controls .btn.here{box-shadow:inset 0 0 0 .3vmin currentColor}
 (function () {
   'use strict';
 
-  var VERSION = '26 Dec 2026, v58';
+  var VERSION = '26 Dec 2026, v59';
 
   // ---------- small helpers ----------
   function $(id) { return document.getElementById(id); }
@@ -2040,6 +2159,23 @@ body.night .controls .btn.here{box-shadow:inset 0 0 0 .3vmin currentColor}
     if (swap) alts.push('Or ' + blanketText(swap));
     return { zone: state.zone, tog: main.bag, wear: main.wear, under: underText(main.wear), note: note, alts: alts };
   }
+  // The bags along a line from cold to hot, for the bags ticked in Settings, with a marker at the temperature now. It shows
+  // how close the next change is.
+  var SCALE = [12, 28], scaleKey = '';
+  function bagScale(t) {
+    var key = Math.round(t * 10) + JSON.stringify(settings.bags), segs = [], box = $('bagScale'), i, st, tog, lo, hi;
+    if (key === scaleKey) return;
+    scaleKey = key;
+    for (i = STATES.length - 1; i >= 0; i--) {
+      st = STATES[i]; tog = outfitFor(st).tog; lo = Math.max(SCALE[0], st.min); hi = Math.min(SCALE[1], st.max);
+      if (segs.length && segs[segs.length - 1].tog === tog) segs[segs.length - 1].hi = hi; else segs.push({ tog: tog, lo: lo, hi: hi });
+    }
+    function x(v) { return ((Math.max(SCALE[0], Math.min(SCALE[1], v)) - SCALE[0]) / (SCALE[1] - SCALE[0]) * 100).toFixed(1); }
+    box.innerHTML = '<div class="bs-l">' + segs.map(function (g) { return '<span class="t' + g.tog.replace('.', '') + (t >= g.lo && t < g.hi ? ' on' : '') + '" style="width:' + (x(g.hi) - x(g.lo)).toFixed(1) + '%">' + g.tog + '</span>'; }).join('') + '<i style="left:' + x(t) + '%"></i></div>' +
+      '<div class="bs-x">' + segs.slice(1).map(function (g) { return '<em style="left:' + x(g.lo) + '%">' + g.lo + '°</em>'; }).join('') + '</div>';
+    box.setAttribute('role', 'img'); box.setAttribute('aria-label', 'Which bag at which temperature: ' + segs.map(function (g, k) { return g.tog + ' TOG ' + (k ? 'from ' + g.lo + '°' : 'under ' + g.hi + '°'); }).join(', '));
+    show(box, true);
+  }
   function adviceTemp(r) { return r.temp; }
 
   // ---------- drawings ----------
@@ -2168,7 +2304,7 @@ body.night .controls .btn.here{box-shadow:inset 0 0 0 .3vmin currentColor}
     var today = between(list, dayStart, dayEnd), rest = between(list, ms - 3600000, dayEnd);
 
     if (today.length) {
-      setText($('d-range'), deg(maxOf(today).temp) + ' top, ' + deg(minOf(today).temp) + ' low');
+      setText($('d-range'), deg(minOf(today).temp) + ' to ' + deg(maxOf(today).temp));
     } else setText($('d-range'), 'No forecast');
     var r = reading(now);
     setText($('d-cond'), r && r.code !== null && r.code !== undefined && WEATHER_WORDS[r.code] ? WEATHER_WORDS[r.code] + ' now' : '');
@@ -2318,6 +2454,7 @@ body.night .controls .btn.here{box-shadow:inset 0 0 0 .3vmin currentColor}
     if (!r.live && weather) setText(el.updated, 'Forecast figure, last updated ' + clockText(new Date(weather.at)));
     show(el.updated, !r.live);
 
+    bagScale(t);
     var key = o.tog + '|' + o.wear.join('+');
     if (key !== drawnKey) {
       el.garments.className = 'garments' + (o.wear.length > 1 ? ' two' : '');
@@ -2787,9 +2924,28 @@ body.night .controls .btn.here{box-shadow:inset 0 0 0 .3vmin currentColor}
     sndApply(); syncSounds(); renderPill(new Date());
     remSend(l);
   }
+  // Each sound drawn as what it sounds like. Every shape repeats halfway along, so it can slide without a join while it plays.
+  (function () {
+    var seed = 7;
+    function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+    function bars(n, w, f) { var h = [], i, d = ''; for (i = 0; i < n; i++) h.push(f(i / n)); for (i = 0; i < n * 2; i++) { var x = (i + .5) * 160 / n, y = Math.max(.8, h[i % n] * 19); d += 'M' + x.toFixed(1) + ' ' + (20 - y).toFixed(1) + 'V' + (20 + y).toFixed(1); } return '<path d="' + d + '" stroke-width="' + w + '"/>'; }
+    function wave(y, a, k, o) { var d = 'M0 40', i; for (i = 0; i <= 160; i++) d += 'L' + i * 2 + ' ' + (y + a * Math.sin(i / 80 * 2 * Math.PI * k + o)).toFixed(1); return '<path class="fill" d="' + d + 'L320 40z"/>'; }
+    var beat = '', b; for (b = 0; b < 4; b++) beat += (b ? 'L' : 'M') + b * 80 + ' 20h22l4-5 4 5h5l5-16 6 30 5-14h6l4-7 5 7h14';
+    var ART = {
+      white: bars(54, 1.6, function () { return .35 + rnd() * .65; }),
+      pink: bars(32, 2.6, function (t) { return .3 + rnd() * .3 + .25 * Math.sin(t * 6.283 * 2); }),
+      brown: bars(16, 5.5, function (t) { return .45 + rnd() * .15 + .35 * Math.sin(t * 6.283); }),
+      shush: bars(40, 2, function (t) { var u = (t * 2) % 1; return u < .7 ? Math.sin(u / .7 * Math.PI) * (.7 + rnd() * .3) : .03; }),
+      ocean: wave(16, 7, 1, 0) + wave(23, 6, 2, 1.4) + wave(30, 3.5, 1, 3),
+      heart: '<path d="' + beat + '" stroke-width="2.4" stroke-linejoin="round"/>'
+    };
+    Array.prototype.forEach.call(el.sounds.querySelectorAll('[data-sound]'), function (n) {
+      n.insertAdjacentHTML('beforeend', '<svg class="snd-w" viewBox="0 0 320 40" preserveAspectRatio="none" aria-hidden="true">' + ART[n.getAttribute('data-sound')] + '</svg>');
+    });
+  })();
   function syncSounds() {
     var v = sndView(), i, bs = el.sounds.querySelectorAll('[data-sound]'), ts = el.sounds.querySelectorAll('[data-timer]');
-    for (i = 0; i < bs.length; i++) bs[i].classList.toggle('on', bs[i].getAttribute('data-sound') === v.type);
+    for (i = 0; i < bs.length; i++) { var isOn = bs[i].getAttribute('data-sound') === v.type; bs[i].classList.toggle('on', isOn); bs[i].classList.toggle('playing', isOn && v.playing); }
     for (i = 0; i < ts.length; i++) ts[i].classList.toggle('on', ts[i].getAttribute('data-timer') === v.timer);
     el.vol.value = v.volume;
     setText(el.playBtn, v.playing ? 'Stop' : 'Play ' + String(SOUND_NAMES[v.type] || '').toLowerCase());
@@ -4373,6 +4529,36 @@ body.night .controls .btn.here{box-shadow:inset 0 0 0 .3vmin currentColor}
     if (Date.now() - frameTouch.at >= HOME_RETURN) Pager.go(m);
   }
 
+  // ---------- skies ----------
+  // Two places show a sky. On Today it is hers: stars and a moon while she's asleep, dusk while she's settling, and the
+  // real time of day while she's awake, so a look from the doorway says which. On Home it is the weather outside.
+  // The hills are the Illawarra escarpment running down to the water. They are still pictures, so the Echo has nothing to
+  // redraw, and the night look hides them.
+  // Sunrise and sunset are near enough for Sydney through the year, daylight saving included.
+  function skyClock(d) {
+    var h = d.getHours() + d.getMinutes() / 60, c = Math.cos(((d - new Date(d.getFullYear(), 0, 0)) / DAY + 10) / 365 * 2 * Math.PI);
+    var rise = 6.3 - 0.6 * c, set = 18.6 + 1.6 * c;
+    return h < rise - 0.8 || h > set + 0.5 ? 'night' : h < rise + 1.3 ? 'dawn' : h > set - 2 ? 'gold' : 'day';
+  }
+  // Kept to the top edge and the right, so none of them sits next to a word and reads as a full stop.
+  var SKY_STARS = [[5, 8, 1], [14, 5, .8], [24, 8, 1.2], [33, 4, .7], [43, 7, 1], [53, 4, .8], [62, 7, 1.1], [71, 4, .7], [81, 34, .9], [85, 9, 1], [88, 47, 1.2], [92, 30, .7], [95, 58, 1], [97, 8, .8], [84, 62, .7], [3, 38, .9], [2, 60, .7]];
+  var SKY_CLOUD = '<path d="M14 28a9 9 0 0 1-1-17.9A13 13 0 0 1 38 7a10 10 0 0 1 13 9.2A6 6 0 0 1 50 28z"/>';
+  function skyHtml(kind, wx) {
+    var h = '', dark = kind === 'night', n = wx === 'part' ? 2 : wx === 'cloud' || wx === 'rain' ? 4 : 0, i;
+    if (dark && !(n > 2)) h += '<svg class="sky-st" width="100%" height="100%">' + SKY_STARS.map(function (p) { return '<circle cx="' + p[0] + '%" cy="' + p[1] + '%" r="' + p[2] + '"/>'; }).join('') + '</svg>';
+    if (!(n > 2)) h += dark || kind === 'dusk' ? '<svg class="sky-o" viewBox="0 0 60 60"><path class="sky-m" d="M41 7A25 25 0 1 0 54 39 21 21 0 0 1 41 7z"/></svg>' : '<i class="sky-o sky-s"></i>';
+    for (i = 1; i <= n; i++) h += '<svg class="sky-c c' + i + '" viewBox="0 0 60 30">' + SKY_CLOUD + '</svg>';
+    if (wx === 'rain') { h += '<svg class="sky-r" width="100%" height="100%">'; for (i = 0; i < 26; i++) { var x = (i * 37) % 100, y = 24 + (i * 23) % 44; h += '<line x1="' + x + '%" y1="' + y + '%" x2="' + (x - .7) + '%" y2="' + (y + 9) + '%"/>'; } h += '</svg>'; }
+    return h + '<svg class="sky-h" viewBox="0 0 400 70" preserveAspectRatio="none"><path class="a" d="M0 21C30 19 60 20 84 18 93 17 97 9 107 8 117 8 121 16 132 18 160 21 186 19 206 21 224 23 234 36 258 42 300 50 350 51 400 52V70H0z"/><path class="b" d="M0 50C46 40 92 45 140 51S240 61 290 60 360 57 400 60V70H0z"/></svg>';
+  }
+  function skyPaint(box, kind, wx) {
+    var key = kind + '|' + (wx || '');
+    if (!box || box.getAttribute('data-k') === key) return;
+    box.setAttribute('data-k', key); box.innerHTML = skyHtml(kind, wx);
+    box.parentNode.setAttribute('data-sky', kind); box.parentNode.setAttribute('data-wx', wx || '');
+  }
+  function skyWeather(code) { return code === null || code === undefined ? '' : code < 2 ? 'clear' : code === 2 ? 'part' : (code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95 ? 'rain' : 'cloud'; }
+
   // ---- the top of Home: clock, date and the weather now
   function homeWeather(now) {
     var r = reading(now);
@@ -4523,6 +4709,8 @@ body.night .controls .btn.here{box-shadow:inset 0 0 0 .3vmin currentColor}
     setText(el.hDate, dateText(now) + pipAge());
     homeLeapRender(now);
     homeWeatherRender(now);
+    var rd = reading(now);
+    skyPaint($('hSky'), skyClock(now), rd ? skyWeather(rd.code) : '');
     homePipRender(now);
     if (homeCalKey() !== Home.calKey) calRender();
     tileCheck();
@@ -5372,7 +5560,7 @@ body.night .controls .btn.here{box-shadow:inset 0 0 0 .3vmin currentColor}
       side = '<div class="b-nx"><span>' + (f.paused ? 'Paused' : 'Feeding now') + '</span><b>' + bEsc(d.t) + '</b><small>Started ' + bAt(f.start) + '</small></div>';
       ring = bRing(1, ' run', inner);
     } else {
-      var a = s.anchor || f, since = now - a.start, h = Math.floor(since / HOUR), m = Math.floor((since % HOUR) / MIN);
+      var a = s.anchor || f, since = Math.max(0, now - a.start), h = Math.floor(since / HOUR), m = Math.floor((since % HOUR) / MIN);
       inner = '<p class="b-ht">' + (h ? h + '<small>h</small> ' + bPad(m) + '<small>m</small>' : m + '<small>m</small>') + '</p><p class="b-hl">since last feed</p>';
       var nx = s.anchor ? feedNextView(s.anchor, now) : null, due = s.anchor ? feedDue(s.anchor) : 0;
       side = nx ? '<div class="b-nx' + (nx.due ? ' due' : '') + '"><span>Next feed</span><b>' + nx.v + '</b><small>' + nx.s + '</small></div>' : '';
@@ -5419,11 +5607,17 @@ body.night .controls .btn.here{box-shadow:inset 0 0 0 .3vmin currentColor}
       }
     }
     return '<div class="b-zz' + cls + '">' + ic + '<div><b>' + bEsc(b) + '</b><small>' + bEsc(sm) + '</small></div>' + act +
-      (p.night ? '' : bZbar(p.awake / p.gap)) + '</div>';
+      (p.night ? '' : bZbar(p.awake / bZspan(p), (p.from - p.woke) / bZspan(p), (p.to - p.woke) / bZspan(p))) + '</div>';
   }
-  function bZbar(f) { return '<span class="b-zbar"><i style="width:' + Math.round(Math.max(0.02, Math.min(1, f)) * 100) + '%"></i></span>'; }
+  // How far along the awake time (or the nap) is. While awake the shaded part is when to aim to have her asleep.
+  function bZspan(p) { return Math.max(p.to - p.woke, p.awake) * 1.06; }
+  function bZbar(f, lo, hi) {
+    function pc(x) { return Math.round(Math.max(0, Math.min(1, x)) * 1000) / 10; }
+    return '<span class="b-zbar' + (hi ? ' win' : '') + '">' + (hi ? '<u style="left:' + pc(lo) + '%;width:' + pc(hi - lo) + '%"></u>' : '') + '<i style="width:' + Math.max(2, pc(f)) + '%"></i></span>';
+  }
   function bPaintHero() {
-    var n = $('bHero'), z = $('bSleep'), now = Date.now();
+    var n = $('bHero'), z = $('bSleep'), now = Date.now(), nap = pipLive('sleep');
+    skyPaint($('bSky'), nap ? (nap.settling ? 'dusk' : 'night') : skyClock(new Date(now)));
     if (n) { var h = bHeroHtml(now); if (h !== Baby.hero || !n.firstChild) { n.innerHTML = h; Baby.hero = h; } }
     if (z) { var s = bSleepHtml(now); if (s !== Baby.sleepHtml || !z.firstChild) { z.innerHTML = s; Baby.sleepHtml = s; } }
   }
@@ -5495,6 +5689,25 @@ body.night .controls .btn.here{box-shadow:inset 0 0 0 .3vmin currentColor}
     return '<div class="b-acts">' + A.map(function (a) {
       return '<button class="b-act' + (live[a[0]] ? ' on' : '') + '" data-t="' + a[0] + '" data-b="' + a[0] + '"><span class="b-ic">' + bIcon(a[0]) + '</span><span>' + a[1] + '</span></button>';
     }).join('') + '</div>';
+  }
+  // Sleeps along the top, feeds and nappies under them, ending now. Tap it for the whole day.
+  function bRibbonHtml(now) {
+    var from = now - DAY, d0 = bDay0(now), sl = '', fd = '', np = '', ax = '', nights = [-2, -1, 0].map(function (k) { return [bNightStart(addDays(d0, k)), addDays(d0, k + 1) + NIGHT_TO * HOUR]; });
+    function x(ms) { return ((ms - from) / DAY * 100).toFixed(2); }
+    function bar(a, b, c) { a = Math.max(a, from); b = Math.min(b, now); if (b > a) sl += '<i class="' + c + '" style="left:' + x(a) + '%;width:' + Math.max(0.5, (b - a) / DAY * 100).toFixed(2) + '%"></i>'; }
+    pipList().forEach(function (e) {
+      if (e.type === 'sleep' && !e.settling) {
+        var a = e.fell || e.start, b = e.end || now;
+        if (b < from) return;
+        bar(a, b, 'sd'); nights.forEach(function (n) { bar(Math.max(a, n[0]), Math.min(b, n[1]), 'sn'); });
+      } else if (e.start >= from && e.start <= now) {
+        if (e.type === 'breast' || e.type === 'bottle') fd += '<i class="' + e.type + '" style="left:' + x(e.start) + '%"></i>';
+        if (e.type === 'nappy') np += '<i class="' + (e.dirty ? 'dirty' : 'wet') + '" style="left:' + x(e.start) + '%"></i>';
+      }
+    });
+    var t = new Date(from); t.setMinutes(0, 0, 0); t.setHours(Math.ceil((t.getHours() + 1) / 6) * 6);
+    for (; t.getTime() < now - 1.4 * HOUR; t.setHours(t.getHours() + 6)) if (t.getTime() - from > HOUR) { var hh = t.getHours(); ax += '<em style="left:' + x(t.getTime()) + '%">' + (hh === 0 ? 'midnight' : hh === 12 ? 'midday' : hh < 12 ? hh + ' am' : hh - 12 + ' pm') + '</em>'; sl += '<b style="left:' + x(t.getTime()) + '%"></b>'; }
+    return '<button class="b-rib" data-b="tab" data-v="history" aria-label="The last 24 hours. Open History."><span class="r-s">' + sl + '</span><span class="r-d">' + fd + '</span><span class="r-d">' + np + '</span><span class="r-x">' + ax + '<em class="now">now</em></span></button>';
   }
   function bMoodHtml() {
     var last = pipLast('mood'), recent = last && Date.now() - last.start < 3 * HOUR ? last.mood : '';
@@ -5971,14 +6184,14 @@ body.night .controls .btn.here{box-shadow:inset 0 0 0 .3vmin currentColor}
     var today = bOn(now).filter(function (e) { return e.type !== 'play'; }), shown = Baby.allDay ? today : today.slice(0, 6);
     var pl = playToday(a.days), pd = pl.filter(function (p) { return playDone(p[0]); }).length;
     var play = pl.length ? '<button class="b-cry b-playrow" data-b="tab" data-v="leaps">' + bIcon('play') + '<span>Play today<small>' + pd + ' of ' + pl.length + ' done</small></span>' + bChev() + '</button>' : '';
-    return bAskHtml() + bSetupHtml() + '<div class="b-today"><div class="b-l">' + wnDueHtml() + '<div id="bHero"></div>' + bRunHtml() + '<div id="bSleep"></div>' + bActsHtml() +
+    return bAskHtml() + bSetupHtml() + '<div class="b-today"><div class="b-l">' + wnDueHtml() + '<div class="b-sky"><div class="sky" id="bSky" aria-hidden="true"></div><div id="bHero"></div></div>' + bRunHtml() + '<div id="bSleep"></div>' + bActsHtml() +
       '<button class="b-cry" data-b="cry">' + bIcon('cry') + '<span>' + bEsc(say('Crying? See what to check')) + '</span>' + bChev() + '</button></div>' +
       '<div class="b-r">' + wnCardHtml() + bVaxCard() +
       '<div class="b-sh"><h2>Last 24 hours</h2></div>' +
-      '<div class="b-counts"><div class="b-count"><b>' + c.feeds + '</b><span>feeds</span></div>' +
-      '<div class="b-count' + cls(c.wet, wt) + '"><b>' + c.wet + '</b><span>wet</span></div>' +
-      '<div class="b-count' + cls(c.dirty, dt) + '"><b>' + c.dirty + '</b><span>dirty</span></div>' +
-      '<div class="b-count"><b>' + (c.sleepMs / HOUR).toFixed(1) + '</b><span>hrs sleep</span></div></div>' +
+      '<div class="b-24">' + bRibbonHtml(now) + '<div class="b-counts"><div class="b-count"><b>' + c.feeds + '</b><span><i class="k-f"></i><i class="k-b"></i>feeds</span></div>' +
+      '<div class="b-count' + cls(c.wet, wt) + '"><b>' + c.wet + '</b><span><i class="k-n"></i>wet</span></div>' +
+      '<div class="b-count' + cls(c.dirty, dt) + '"><b>' + c.dirty + '</b><span><i class="k-d"></i>dirty</span></div>' +
+      '<div class="b-count"><b>' + (c.sleepMs / HOUR).toFixed(1) + '</b><span><i class="k-s"></i>hrs sleep</span></div></div></div>' +
       (guide || extra.length ? '<p class="b-note">' + bEsc((extra.length ? extra.join(', ') + '. ' : '') + (guide ? 'Guide: ' + wt + ' wet and ' + dt + ' dirty a day.' : '')) + '</p>' : '') +
       '<div class="b-sh"><h2>Today</h2>' + (today.length ? '<span>' + today.length + (today.length === 1 ? ' entry' : ' entries') + '</span>' : '') + '</div><ul class="b-list">' +
       (today.length ? shown.map(bRow).join('') : '<li><div class="b-none">Nothing logged today yet.</div></li>') + '</ul>' +

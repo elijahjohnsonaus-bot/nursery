@@ -19,13 +19,15 @@ An always-on screen for the nursery, built for an Amazon Echo Show 8 running Lin
 
 Swipe to it on the Echo, or open `/#baby` on a phone and add it to the home screen. On a phone the tabs sit along the bottom like an app; on the Echo they are in the bar along the top. The day look is a linen canvas with white cards and one colour for each kind of entry (honey for feeds, slate for sleep, sage for nappies, lavender for leaps); the night look is the same layout in dim amber on black. The phone's status bar takes the colour of the top of the page.
 
+Pictures that say something (v59, day look only): the next feed sits on **her sky**, stars and a moon while she is asleep, dusk while she is settling, and the real time of day while she is awake, so the Echo can be read from the doorway. The clock on **Home** sits on the weather outside (sun, cloud, rain, sunrise, sunset, night). The skies are still pictures (`skyHtml`), so there is nothing for the Echo to redraw. Each sound is drawn as what it sounds like and slides while it plays.
+
 ### Today
 
 Everything that matters right now, with the log buttons on the first screen without scrolling (one row of six on the Echo):
 
 - **A dose that is due** (from half an hour before its time until it is logged) sits on one line at the very top with a Given button, then turns into the pre-feed countdown with **Feed started**. The rest of the omeprazole card (the other dose, probiotics, check-in, schedule and bottle) is under the log buttons.
 - **Since the last feed** inside a ring that fills up toward the **next feed** (see Next feed) and turns rose once it's due, and which side to offer. While a feed is running the ring shows its timer.
-- **Sleep**: how long the baby has been awake, when to start settling and the estimated wake window to be asleep in, how many naps are left and roughly when bedtime is, or how long the current sleep has been going. Tap **Sleep** to start one, or to **start settling** first and tap **Asleep** when the baby drops off (so the app learns how long settling takes). At night it just says to keep things dark and quiet. Awake times start from the usual range for the age and adjust to the sleeps you log over the last week.
+- **Sleep**: how long the baby has been awake, when to start settling and the estimated wake window to be asleep in, how many naps are left and roughly when bedtime is, or how long the current sleep has been going. Tap **Sleep** to start one, or to **start settling** first and tap **Asleep** when the baby drops off (so the app learns how long settling takes). At night it just says to keep things dark and quiet. Awake times start from the usual range for the age and adjust to the sleeps you log over the last week. The bar fills with the awake time, and the outlined part of it is when to aim to have her asleep.
 - **Sleep type**: each finished sleep shows an estimate of active and quiet sleep (40 minute cycles, active first, half each), up to 3 months from the due date. It is on the history rows and the spreadsheet, tapping a sleep lists its stages, and while she is asleep the sleep card says which one she is likely in. It is an estimate, not a measurement.
 - **Quick log**: Breast, Bottle, Nappy, Sleep, Pump and More (mood, temperature, measurement, medicine, a first, a vaccination, a note). Breast and bottle run a timer; finishing a bottle asks how many mL.
 - **How's she going?**: one tap logs a mood (happy, calm, fussy, crying).
@@ -34,7 +36,7 @@ Everything that matters right now, with the log buttons on the first screen with
 - **Vaccines** when some are due, with **Mark as given**.
 - **Play today**: three ideas for the age, fresh each day, ticked off as you do them.
 - **Freezer stash**: a card showing how much milk is in the freezer. Tap it to add bags and see what is there (see Freezer stash).
-- The last 24 hours with the nappy guide, today's list (the figure beside the name, the detail under it), then play and a line of encouragement. Tap any entry to change or delete it. **More**, **Something earlier today** adds one that has already happened.
+- The last 24 hours as a picture (sleeps along the top, feeds and nappies under them, ending now; tap it for History) with the counts and the nappy guide, today's list (the figure beside the name, the detail under it), then play and a line of encouragement. Tap any entry to change or delete it. **More**, **Something earlier today** adds one that has already happened.
 - The first time, it asks who is logging on that phone, the birthday and due date (and girl or boy, for the growth charts), and whether to turn on reminders.
 
 ### Sleep
@@ -157,7 +159,7 @@ The bag and layers follow the ergoPouch Room Thermometer and What To Wear Guide,
 | 16 | 2.5 bag, 1.0 growsuit, singlet | 3.5 bag, 0.2 growsuit, singlet |
 | 14 and under | 3.5 bag, 1.0 growsuit, singlet | |
 
-Blankets are not on the card. The rule used is that one light cotton or muslin blanket stands in for a 0.2 TOG layer, so a 0.2 TOG growsuit (or a long-sleeve bodysuit) can be a short-sleeve bodysuit plus a light blanket, tucked in firmly. Red Nose says blankets over a sleeping bag are not generally needed and can add to overheating or cover the face, so the bag and layers are the first choice. Only the bags ticked in Settings are used, and the rows and rules are in `STATES` in `index.html`.
+Blankets are not on the card. The rule used is that one light cotton or muslin blanket stands in for a 0.2 TOG layer, so a 0.2 TOG growsuit (or a long-sleeve bodysuit) can be a short-sleeve bodysuit plus a light blanket, tucked in firmly. Red Nose says blankets over a sleeping bag are not generally needed and can add to overheating or cover the face, so the bag and layers are the first choice. Only the bags ticked in Settings are used, and the rows and rules are in `STATES` in `index.html`. The bar under the temperature (`bagScale`) shows those bags from cold to hot with a marker at the temperature now, so you can see how close the next change is.
 
 ## Camera
 
