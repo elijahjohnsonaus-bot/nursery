@@ -242,6 +242,19 @@ export function buildGlance({ entries, gap, baby, stash, room, now, off, age, zp
     else if (e.type === 'nappy') { if (e.wet) day.wet++; if (e.dirty) day.dirty++; }
   }
 
+  // The last 24 hours as marks along one line (the app's ribbon), for the widget's bigger sizes: sleeps as [from, to],
+  // feeds and nappies by when they started, all real times. Settling isn't sleep, the same as on the ribbon.
+  const last24 = { sleepMs: 0, sleeps: [], feeds: [], wet: [], dirty: [] };
+  for (const e of all.slice().sort((a, b) => a.start - b.start)) {
+    if (e.type === 'sleep' && !e.settling && (e.running || num(e.end))) {
+      const a = Math.max(e.fell || e.start, now - DAY), b = Math.min(e.running ? now : e.end, now);
+      if (b > a) { last24.sleeps.push([a, e.running ? null : b]); last24.sleepMs += b - a; }   // null: still asleep
+    } else if (e.start >= now - DAY) {
+      if (isFeed(e)) last24.feeds.push(e.start);
+      else if (e.type === 'nappy') { if (e.wet) last24.wet.push(e.start); if (e.dirty) last24.dirty.push(e.start); }
+    }
+  }
+
   let stashOut = null;
   if (Array.isArray(stash)) {
     let ml = 0;
@@ -266,6 +279,7 @@ export function buildGlance({ entries, gap, baby, stash, room, now, off, age, zp
     settle: settleNow(all, zplan),
     nappy,
     day,
+    last24,
     room: roomOut,
     stash: stashOut,
   };

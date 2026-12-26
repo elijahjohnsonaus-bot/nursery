@@ -9,9 +9,10 @@ import { buildGlance } from './glance-data.js';
 //   x-nursery-pass header (it is one line at the top of the widget script).
 // - It only reads. It never changes anything.
 //
-//   GET /api/glance?off=660  ->  { now, baby, feed, nextFeed, sleep, plan, settle, nappy, day, room, stash }   (see glance-data.js)
+//   GET /api/glance?off=660  ->  { now, baby, feed, nextFeed, sleep, plan, settle, nappy, day, last24, room, stash }   (see glance-data.js)
 //   off is the phone's minutes east of UTC; plan is the sleep plan the app's sleep strip shows; settle is the settling
-//   timer from the Sleep plan while she is being settled (null otherwise).
+//   timer from the Sleep plan while she is being settled (null otherwise); last24 is her sleeps, feeds and nappies as
+//   times, for the 24 hour strip on the bigger widget sizes.
 
 const held = async (s, k) => {
   const e = await s.get('k/' + k, { type: 'json' });
