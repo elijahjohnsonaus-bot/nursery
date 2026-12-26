@@ -1,5 +1,5 @@
-import { getStore } from './blobs.js';
-import { refuse, reply } from './auth.js';
+import { env } from 'cloudflare:workers';
+import { refuse, reply, jsonHeaders } from './auth.js';
 
 // The baby tracker's data (feeds, bottles, nappies, sleep, pumping, growth, medicine, moods, temperatures,
 // vaccinations, firsts, play, notes), shared by the Echo, a laptop and every phone.
@@ -15,20 +15,12 @@ import { refuse, reply } from './auth.js';
 //   GET  /api/sync?health       { ok: true }
 //   POST /api/sync              body { since, entries: [...] }  ->  { seq, entries, ack: [ids held] }
 
-const KEY = 'state.json';
-const MAX_ATTEMPTS = 4;
 const MAX_BODY = 2_000_000;
 const MAX_ENTRIES = 500;
 
-const store = () => getStore({ name: 'baby-entries', consistency: 'strong' });
-
-async function load(s) {
-  const raw = await s.get(KEY, { type: 'json' });
-  if (!raw || typeof raw !== 'object') return { entries: {}, seq: 0 };
-  return { entries: raw.entries || {}, seq: raw.seq || 0 };
-}
-
-const newer = (incoming, existing) => !existing || (incoming.updated || 0) > (existing.updated || 0);
+// The list lives in the 'baby-entries' Durable Object (store.js), which does the merging and the answer itself.
+const store = () => env.STORE.getByName('baby-entries', { locationHint: 'oc' });
+const answer = (text) => new Response(text, { status: 200, headers: jsonHeaders });
 
 function sanitise(e) {
   if (!e || typeof e !== 'object' || Array.isArray(e)) return null;
@@ -47,15 +39,10 @@ export default async (req) => {
   const no = await refuse(req);
   if (no) return no;
 
-  const s = store();
-
   if (req.method === 'GET') {
     const url = new URL(req.url);
     if (url.searchParams.get('health') !== null) return reply({ ok: true });
-    const since = Number(url.searchParams.get('since') || 0) || 0;
-    const state = await load(s);
-    const entries = Object.values(state.entries).filter((e) => (e.srv || 0) > since);
-    return reply({ seq: state.seq, entries, ack: [] });
+    return answer(await store().syncEntries(Number(url.searchParams.get('since') || 0) || 0, []));
   }
 
   if (req.method !== 'POST') return reply({ error: 'method' }, 405);
@@ -72,44 +59,5 @@ export default async (req) => {
   const since = Number(body && body.since) || 0;
   const incoming = body && Array.isArray(body.entries) ? body.entries.map(sanitise).filter(Boolean).slice(0, MAX_ENTRIES) : [];
 
-  let state;
-  let ack = [];
-
-  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-    state = await load(s);
-    let seq = state.seq;
-    let changed = false;
-
-    for (const entry of incoming) {
-      if (newer(entry, state.entries[entry.id])) {
-        state.entries[entry.id] = { ...entry, srv: ++seq };
-        changed = true;
-      }
-    }
-
-    if (changed) {
-      state.seq = seq;
-      await s.setJSON(KEY, state);
-      // Read back: if a concurrent write clobbered this one, go round again. The device keeps anything
-      // that isn't acknowledged in its outbox, so nothing is lost either way.
-      const check = await load(s);
-      const landed = incoming.every((e) => {
-        const held = check.entries[e.id];
-        return held && (held.updated || 0) >= (e.updated || 0);
-      });
-      if (!landed && attempt < MAX_ATTEMPTS) continue;
-      state = check;
-    }
-
-    ack = incoming
-      .filter((e) => {
-        const held = state.entries[e.id];
-        return held && (held.updated || 0) >= (e.updated || 0);
-      })
-      .map((e) => e.id);
-    break;
-  }
-
-  const entries = Object.values(state.entries).filter((e) => (e.srv || 0) > since);
-  return reply({ seq: state.seq, entries, ack });
+  return answer(await store().syncEntries(since, incoming));
 };

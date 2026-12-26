@@ -21,8 +21,9 @@ Swipe to it on the Echo, or open `/#baby` on a phone and add it to the home scre
 
 ### Today
 
-Everything that matters right now, in order:
+Everything that matters right now, with the log buttons on the first screen without scrolling (one row of six on the Echo):
 
+- **A dose that is due** (from half an hour before its time until it is logged) sits on one line at the very top with a Given button, then turns into the pre-feed countdown with **Feed started**. The rest of the omeprazole card (the other dose, probiotics, check-in, schedule and bottle) is under the log buttons.
 - **Since the last feed** inside a ring that fills up toward the **next feed** (see Next feed) and turns rose once it's due, and which side to offer. While a feed is running the ring shows its timer.
 - **Sleep**: how long the baby has been awake, when to start settling and the estimated wake window to be asleep in, how many naps are left and roughly when bedtime is, or how long the current sleep has been going. Tap **Sleep** to start one, or to **start settling** first and tap **Asleep** when the baby drops off (so the app learns how long settling takes). At night it just says to keep things dark and quiet. Awake times start from the usual range for the age and adjust to the sleeps you log over the last week.
 - **Sleep type**: each finished sleep shows an estimate of active and quiet sleep (40 minute cycles, active first, half each), up to 3 months from the due date. It is on the history rows and the spreadsheet, tapping a sleep lists its stages, and while she is asleep the sleep card says which one she is likely in. It is an estimate, not a measurement.
@@ -33,7 +34,7 @@ Everything that matters right now, in order:
 - **Vaccines** when some are due, with **Mark as given**.
 - **Play today**: three ideas for the age, fresh each day, ticked off as you do them.
 - **Freezer stash**: a card showing how much milk is in the freezer. Tap it to add bags and see what is there (see Freezer stash).
-- A line of encouragement, the last 24 hours with the nappy guide, and today's list. Tap any entry to change or delete it.
+- The last 24 hours with the nappy guide, today's list (the figure beside the name, the detail under it), then play and a line of encouragement. Tap any entry to change or delete it. **More**, **Something earlier today** adds one that has already happened.
 - The first time, it asks who is logging on that phone, the birthday and due date (and girl or boy, for the growth charts), and whether to turn on reminders.
 
 ### Sleep
@@ -100,7 +101,7 @@ Kept short on purpose (simplified in v41). A **Corrected age / Actual age** tick
 
 ### Settings
 
-Every setting is in this one tab. The baby, sleep, feed gap, reminders and data settings come first, then the screen settings that used to be a separate Settings screen (shared settings and passcode, this screen's logging and main page, location, sleeping bags, night look, photos). The Menu's Settings button opens this tab.
+Every setting is in this one tab, as a short list that shows how each one is set now. Tap a row and it opens in place, one at a time (`bSec` and `Baby.sec`): who's logging, reminders, daily reminders, the baby, next feed, bedtime, the nappy guide, screen, location and bags (shared settings and passcode, this screen's logging and main page, location, sleeping bags, night look), photos, and your data. The Menu's Settings button opens this tab, on the passcode if the site is locked.
 
 Who is logging on this device, reminders on this device, the baby's name, birthday, due date, what leaps count from, girl or boy, a bedtime to aim for (or leave it to work out from the sleeps logged), next feed gaps, daily reminders, the nappy guide, and your data (sync now, download a backup, download a spreadsheet, restore from a backup, reload this device's copy).
 
@@ -114,9 +115,9 @@ Limits: 60 questions a day (it starts again overnight), so a leaked address can'
 
 ### Sounds
 
-Sounds is its own page, one swipe right from the Baby page (or Menu, Sounds on any screen). It starts and stops a sound, picks it, sets the volume and sets the timer (30 minutes, 1 or 2 hours, in the morning, or keep going). An iPhone may stop a sound when it locks.
+Sounds is its own page, one swipe right from the Baby page (or Menu, Sounds on any screen). It starts and stops a sound, picks it, sets the volume and sets the timer (30 minutes, 1 or 2 hours, in the morning, or never). The Play and Stop button stays at the bottom of the screen. An iPhone may stop a sound when it locks.
 
-**Plays on**, at the top of Sounds, is set on each screen:
+**Plays on**, under the sounds, is set on each screen:
 
 - **This screen** (the default): the sound plays here and nothing is sent anywhere.
 - **The Echo**: this phone is a remote. Every tap goes to the Echo and the sound plays there, not on the phone. The note under the choice says when the Echo has it ("Playing on the Echo"), or that it hasn't answered.
@@ -184,7 +185,7 @@ Set it up once: install Scriptable, make a new script called Nursery, paste in `
 
 ## Pages
 
-The screen has five pages, in this order: **Sounds** (first, one swipe right from Baby), **Baby** (the main page, where you log), **Home** (the clock and date, the week and the leap, the weather, the family calendar, a slideshow of the family photos and the baby at a glance) and the **nursery screen** (the temperature, TOG bag and layers, the baby band and tonight's temperatures) and **Camera** (last). Swipe between them. The dots at the bottom show which page you are on and can be tapped, and on a laptop the arrow keys work too.
+The screen has five pages, in this order: **Sounds** (first, one swipe right from Baby), **Baby** (the main page, where you log), **Home** (the clock and date, the week and the leap, the weather, the family calendar, a slideshow of the family photos and the baby at a glance) and the **nursery screen** (the temperature, TOG bag and layers, the baby band and tonight's temperatures) and **Camera** (last). Swipe between them. The dots at the bottom show which page you are on and can be tapped, and on a laptop the arrow keys work too. **Menu** (top right on every page) goes straight to any page, Ask, Settings, or the night or day look.
 
 - **The main page** is where the app opens in the day look and where a screen left alone goes back to. It's the Baby page unless that device is set to Home in Settings, This screen, Main page (each device chooses for itself, so the Echo can stay on Home if you'd like).
 - The night look opens on the nursery screen, and the day look moves back to the main page when it starts. If someone is in the middle of using the screen when the look changes, the page is left where it is, and a phone never moves by itself.
@@ -199,7 +200,7 @@ The screen has five pages, in this order: **Sounds** (first, one swipe right fro
 
 The site runs as a Cloudflare Worker. `wrangler.jsonc` and the `server/` folder do it: `server/worker.js` answers `/api/`, the page and its files are served from the top folder, and `server/store.js` (a Durable Object with SQLite storage) keeps the baby's entries, the shared settings, the photos, the room reading and the reminders. The free plan has no monthly credits. It allows 100,000 requests a day, and if a daily limit is ever reached it clears the next day instead of taking the site offline.
 
-Every push to `main` on GitHub redeploys it. The Echo picks up a new version by itself (it checks every 5 minutes, and only reloads in the day look with nothing playing or open), and phones get it the next time the app opens, with no need to add it to the home screen again.
+Every push to `main` on GitHub redeploys it. The Echo picks up a new version by itself (it checks every 5 minutes, and only reloads in the day look with nothing playing or open), and phones get it the next time the app opens, with no need to add it to the home screen again. If the signal is slow, `sw.js` waits a second and a half, then opens the copy kept on the phone, and the page swaps itself to the newer version once that has arrived and nobody is using it.
 
 To set it up from scratch:
 
@@ -280,7 +281,8 @@ Everything is logged on the Baby page (tap the baby band on Home or the nursery 
 - A time field left alone means "now" at the moment you save. Change it to log something that has already happened.
 - Every log shows a message with **Undo** for 8 seconds, and every entry shows who logged it. Each phone sets its own name once (a banner asks the first time). The Echo logs under the name set in Settings, This screen (default "Nursery screen"), and logging can be switched off there.
 - Entries are saved on the device first and sent to the server straight away. With no signal they wait on the device and are sent, once each, when it is back, so a flat spot in the Wi-Fi or a lift loses nothing. Before changing a feed that is already running, the screen checks the server first, so a change made on a phone a moment ago is not overwritten.
-- Everything shown on the Echo and on every phone is the same list, and a change on one appears on the others within about 15 seconds (straight away when a screen is opened).
+- Everything shown on the Echo and on every phone is the same list, and a change on one appears on the others within about 15 seconds (straight away when a screen is opened). A tab nobody is looking at asks every 5 minutes instead.
+- The list lives in one Durable Object (`syncEntries` in `server/store.js`), which keeps it in memory while awake and merges each save in one step. "Anything new?" costs next to nothing however long the history gets, and two phones saving at the same moment can't lose each other's entry.
 
 **Since last feed** counts from when the last feed started, from the same feed the next feed is timed from (so with a top-up within the hour, both count from the first feed and add up to the gap), on Today, the nursery and Home screens, the crying checklist and the widget. While a feed is running the ring shows its timer instead. The finish time (when the baby stopped, not when Stop was tapped) is still kept for the last 24 hours and the wind check. A feed saved before Pause existed whose side timers add up to far less than its start to finish (for example 16 minutes on the breast but closed an hour later) finishes at the end of the timers. Open the feed on the Baby page and save it to set the finish time yourself.
 

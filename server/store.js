@@ -11,8 +11,49 @@ import { pushOp, pushAlarm } from './push.js';
 
 const INLINE = 1_000_000;
 const BATCH = 100;
+const ENTRIES = 'state.json';   // where the 'baby-entries' store keeps every entry
 
 export class Store extends DurableObject {
+  // ---- the baby's entries (only the 'baby-entries' store) ----
+  // The whole list is read from storage once and then kept in memory while this is awake, so a screen asking
+  // "anything new?" every 15 seconds costs next to nothing however long the history gets. What is stored is exactly
+  // what it always was (one JSON value, { entries, seq }), so everything else that reads it still can.
+  #state = null;
+  #loading = null;
+
+  async #entries() {
+    if (this.#state) return this.#state;
+    this.#loading ||= (async () => {
+      const [buf] = await this.getMany([ENTRIES]);
+      const raw = buf ? JSON.parse(new TextDecoder().decode(buf)) : null;
+      this.#state = { entries: (raw && raw.entries) || {}, seq: (raw && raw.seq) || 0 };
+    })();
+    try { await this.#loading; } finally { this.#loading = null; }
+    return this.#state;
+  }
+
+  // One round trip for a screen: take in what it sent (an entry wins only if it is strictly newer than the copy held),
+  // and answer with everything after the last number it saw. The merge happens in one go, with nothing awaited in
+  // the middle, so two phones saving at the same moment can't lose each other's entry. Returns the answer as text.
+  async syncEntries(since, incoming) {
+    const state = await this.#entries();
+    let changed = false;
+    for (const e of incoming) {
+      const held = state.entries[e.id];
+      if (held && (e.updated || 0) <= (held.updated || 0)) continue;
+      state.entries[e.id] = { ...e, srv: ++state.seq };
+      changed = true;
+    }
+    if (changed) {
+      // Only answer once it is saved. If saving fails, forget the copy in memory so it is read fresh next time.
+      try { await this.put(ENTRIES, new TextEncoder().encode(JSON.stringify(state)).buffer, true); }
+      catch (err) { this.#state = null; throw err; }
+    }
+    const ack = incoming.filter((e) => (state.entries[e.id].updated || 0) >= (e.updated || 0)).map((e) => e.id);
+    const entries = since >= state.seq && since > 0 ? [] : Object.values(state.entries).filter((e) => (e.srv || 0) > since);
+    return JSON.stringify({ seq: state.seq, entries, ack });
+  }
+
   // Several values at once, in the order asked for. Missing ones come back as null.
   async getMany(keys) {
     const st = this.ctx.storage;
@@ -38,8 +79,9 @@ export class Store extends DurableObject {
     return out;
   }
 
-  async put(key, bytes) {
+  async put(key, bytes, own) {
     const st = this.ctx.storage;
+    if (key === ENTRIES && !own) this.#state = null;   // written some other way: read it again next time
     const data = new Uint8Array(bytes);
     const old = await st.get('m/' + key);
     const rows = {};
@@ -62,6 +104,7 @@ export class Store extends DurableObject {
 
   async remove(key) {
     const st = this.ctx.storage;
+    if (key === ENTRIES) this.#state = null;
     const old = await st.get('m/' + key);
     if (!old) return;
     const names = ['m/' + key];
