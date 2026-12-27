@@ -67,14 +67,14 @@ self.addEventListener('push', (e) => {
   }));
 });
 
-// Tapping a reminder opens the app on the Baby page (or brings it to the front if it is already open).
+// Tapping a reminder opens the app on the Baby page, or a chat message on the chat (or brings it to the front if it is already open).
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
   const target = new URL((e.notification.data && e.notification.data.url) || './#baby', self.location.origin).href;
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
     for (const c of list) {
       if (c.url.startsWith(self.location.origin)) {
-        c.postMessage({ go: 'baby' });   // the open app switches to the Baby page without reloading
+        c.postMessage({ go: /#chat/.test(target) ? 'chat' : 'baby' });   // the open app switches to the Baby page (or opens the chat) without reloading
         return c.focus();
       }
     }

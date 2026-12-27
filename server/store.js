@@ -1,5 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
 import { pushOp, pushAlarm } from './push.js';
+import { chatConnect, chatMessage } from './chat.js';
 
 // One of these holds one store's worth of data (the baby's entries, the shared settings, the photos, the room
 // reading, or the reminders): a small key-value store with strong consistency. A Durable Object handles one thing
@@ -135,6 +136,7 @@ export class Store extends DurableObject {
   // Messages go out as { id, time (server seconds), event: 'message', message: the text as sent }.
   async fetch(request) {
     if (request.headers.get('Upgrade') !== 'websocket') return new Response('websocket only', { status: 426 });
+    if (new URL(request.url).pathname === '/api/chat') return chatConnect(this);
     const { 0: client, 1: server } = new WebSocketPair();
     this.ctx.acceptWebSocket(server);
     this.ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
@@ -144,6 +146,7 @@ export class Store extends DurableObject {
   }
 
   async webSocketMessage(ws, text) {
+    if (this.ctx.getTags(ws).includes('chat')) return chatMessage(this, ws, text);
     if (typeof text !== 'string' || text.length > 1000) return;
     let m;
     try { m = JSON.parse(text); } catch { return; }

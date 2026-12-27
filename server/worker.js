@@ -23,10 +23,11 @@ export default {
     const { pathname } = url;
     // The Echo remote: one open connection per screen to the Durable Object below, which passes each message to
     // the others (store.js, the Echo remote). A Worker request only when a screen connects, not per message.
-    if (pathname === '/api/remote') {
+    // The family chat works the same way, in a Durable Object of its own (store.js, the family chat).
+    if (pathname === '/api/remote' || pathname === '/api/chat') {
       if (request.headers.get('Upgrade') !== 'websocket') return send({ error: 'websocket-only' }, 426);
       if (!passOk(url.searchParams.get('pass'))) return send({ error: 'passcode' }, 401);
-      return env.STORE.getByName('nursery-remote', { locationHint: 'oc' }).fetch(request);
+      return env.STORE.getByName(pathname === '/api/chat' ? 'nursery-chat' : 'nursery-remote', { locationHint: 'oc' }).fetch(request);
     }
     const handler = routes[pathname];
     if (handler) {

@@ -994,6 +994,29 @@ body.night .b-sheet .b-chip, body.night .b-sheet .b-sq{box-shadow:inset 0 0 0 1p
 .b-qrow{display:flex; gap:.5em; align-items:stretch; margin-bottom:.4em}
 .b-qrow .b-in{flex:1 1 auto}
 .b-qrow .b-btn{flex:none; min-width:4.5em}
+/* Chat: the family chat sheet, the unread count on the chat buttons and the banner for a new message */
+.ch-m{display:flex; flex-direction:column; align-items:flex-start}
+.ch-m.mine{align-items:flex-end}
+.ch-m .b-q, .ch-m .b-a{max-width:86%; white-space:pre-wrap; overflow-wrap:anywhere}
+.ch-who{margin:0 .5em .2em; font-size:.78em; color:var(--mute)}
+.ch-wait{opacity:.6}
+.ch-lab{margin:0 0 .35em}
+.ch-quick{margin-bottom:.6em}
+.chat-btn{position:relative}
+.chat-n{position:absolute; top:-.25em; right:-.25em; min-width:1.35em; height:1.35em; padding:0 .3em; border-radius:999px; background:#D0482C; color:#fff;
+  font-size:.68em; font-weight:700; font-style:normal; line-height:1.35em; text-align:center; box-sizing:border-box}
+.chat-n[hidden]{display:none}
+body.night .chat-n{background:#C27024; color:#000}
+.chat-pop{position:fixed; top:calc(env(safe-area-inset-top, 0px) + 2vmin); left:50%; transform:translateX(-50%); z-index:70; display:flex; align-items:center; gap:.7em;
+  width:max-content; max-width:min(92vw, 36em); padding:.75em .6em .75em 1em; border-radius:1.1em; background:#fff; color:#22302B; box-shadow:0 8px 28px rgba(0,0,0,.2);
+  font-size:clamp(15px, 3vmin, 30px); cursor:pointer}
+.chat-pop[hidden]{display:none}
+.chat-pop svg{flex:none; width:1.3em; height:1.3em; color:#2F5E50}
+.chat-pop p{margin:0; line-height:1.35; min-width:0}
+.chat-pop b{display:block; font-weight:700}
+.chat-pop button{flex:none; width:2em; height:2em; border:0; border-radius:50%; background:transparent; color:inherit; font-size:1.2em; line-height:1}
+body.night .chat-pop{background:#110A04; color:#C27024; box-shadow:inset 0 0 0 1px rgba(194,112,36,.35)}
+body.night .chat-pop svg{color:#C27024}
 body.night .b-q{background:var(--sf2); color:var(--ink); box-shadow:inset 0 0 0 1px var(--hair)}
 body.night .b-a{box-shadow:inset 0 0 0 1px var(--hair)}
 .b-grid{display:grid; grid-template-columns:1fr 1fr; gap:.55em; margin-bottom:.8em}
@@ -1601,6 +1624,7 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
       <nav class="b-tabs" id="bTabs" aria-label="Baby"></nav>
       <span class="b-clock" data-clock></span>
       <button class="b-pill" id="bPill" data-b="pill" aria-label="Sync now"><i></i><span id="bPillT">Connecting</span></button>
+      <button class="b-menu chat-btn" data-chat aria-label="Chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8l-4.5 3.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg><b class="chat-n" hidden></b></button>
       <button class="b-menu b-askb" data-b="ask" aria-label="Ask a question"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4l1.9 5.1L17 11l-5.1 1.9L10 18l-1.9-5.1L3 11l5.1-1.9z"/><path d="M18 3v4M16 5h4"/></svg></button>
       <button class="b-menu" data-b="menu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </header>
@@ -1612,6 +1636,7 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
   <header class="b-head">
     <span class="b-av pg-av" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-6.5 8 6.5"/><path d="M6 9.5V19h12V9.5"/><path d="M10 19v-5h4v5"/></svg></span>
     <div class="b-who"><p class="b-name">Home</p><p class="b-age" id="hDate"></p></div>
+    <button class="b-menu chat-btn" data-chat aria-label="Chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8l-4.5 3.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg><b class="chat-n" hidden></b></button>
     <button class="b-menu" data-menu aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </header>
   <div class="b-body pg-body">
@@ -1649,6 +1674,7 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
     <div class="b-who"><p class="b-name">Nursery</p><p class="b-age" id="date"></p></div>
     <button class="pill" id="pill" hidden></button>
     <span class="b-clock" id="clock"></span>
+    <button class="b-menu chat-btn" data-chat aria-label="Chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8l-4.5 3.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg><b class="chat-n" hidden></b></button>
     <button class="b-menu" data-menu aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </header>
   <div class="b-body pg-body">
@@ -1750,12 +1776,14 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
   <button class="btn" data-act="nursery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/><path d="M12 11v6"/></svg><span>Nursery</span></button>
   <button class="btn" data-act="camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="13" height="10" rx="2.5"/><path d="M16 11l5-3v8l-5-3"/></svg><span>Camera</span></button>
   <button class="btn" data-act="sounds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><span>Sounds</span></button>
+  <button class="btn chat-btn" data-chat><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8l-4.5 3.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg><span>Chat</span><b class="chat-n" hidden></b></button>
   <button class="btn" data-act="ask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4l1.9 5.1L17 11l-5.1 1.9L10 18l-1.9-5.1L3 11l5.1-1.9z"/><path d="M18 3v4M16 5h4"/></svg><span>Ask</span></button>
   <button class="btn" data-act="look"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg><span id="lookBtn">Night look</span></button>
   <button class="btn" data-act="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Settings</span></button>
 </nav>
 
 
+<div class="chat-pop" id="chatPop" role="status" aria-live="polite" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8l-4.5 3.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg><p><b id="chatPopWho"></b><span id="chatPopText"></span></p><button id="chatPopX" aria-label="Dismiss">×</button></div>
 <div class="logtoast" id="logToast" role="status" aria-live="polite"><span id="lt-msg"></span><button id="lt-undo" hidden>Undo</button></div>
 
 <section class="frame" id="frame" aria-label="Photo frame">
@@ -1850,7 +1878,7 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
 (function () {
   'use strict';
 
-  var VERSION = '27 Dec 2026, v60';
+  var VERSION = '27 Dec 2026, v61';
 
   // ---------- small helpers ----------
   function $(id) { return document.getElementById(id); }
@@ -5222,9 +5250,9 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
   // the server sends each reminder at its time (see server/push.js). On an iPhone this works once the app has been
   // added to the Home Screen and opened from there.
   var Remind = { key: '', subs: 0, names: [], mine: null, checked: 0, busy: false, msg: '', posted: '', postedAt: 0, timer: null, endpoint: '' };
-  var REMIND_KINDS = [['feed', 'Next feed'], ['sleep', 'Naps and bedtime'], ['leap', 'Weekly update and leaps'], ['care', 'Vaccines and daily reminders'], ['med', 'Medicine doses'], ['night', 'Overnight too (10 pm to 6 am)']];
+  var REMIND_KINDS = [['feed', 'Next feed'], ['sleep', 'Naps and bedtime'], ['leap', 'Weekly update and leaps'], ['care', 'Vaccines and daily reminders'], ['med', 'Medicine doses'], ['chat', 'Chat messages'], ['night', 'Overnight too (10 pm to 6 am)']];
   function remindPrefs() {
-    var p = load('nursery.remind') || {}, out = { feed: true, sleep: true, leap: true, care: true, med: true, night: false }, k;
+    var p = load('nursery.remind') || {}, out = { feed: true, sleep: true, leap: true, care: true, med: true, chat: true, night: false }, k;
     for (k in out) if (typeof p[k] === 'boolean') out[k] = p[k];
     return out;
   }
@@ -8315,7 +8343,214 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
     if (e.key !== 'Enter' || e.isComposing || !e.target) return;
     if (e.target.id === 'bqIn') { e.preventDefault(); bQaSend(); }
     else if (e.target.id === 'bqKey') { e.preventDefault(); bQaKey(); }
+    else if (e.target.id === 'chIn') { e.preventDefault(); chatSend(); }
   });
+
+  // ---- the family chat
+  // One shared conversation for everyone's screens: phones, the Echo, a laptop. Open it from the chat button at the
+  // top of the Baby, Home and Nursery pages, or Menu, Chat. Each screen picks who is sending (kept on that screen).
+  // Like the Echo remote, each screen keeps one WebSocket open to the site (/api/chat, server/chat.js) while the app
+  // is on screen, so a Worker request is counted only when a screen connects, never per message, and nothing is
+  // asked every few seconds. The site keeps the last 300 messages and sends the latest 150 when a screen connects.
+  // A phone with reminders on gets a notification when someone else writes and the app isn't open. A screen with the
+  // app open shows a banner at the top instead.
+  var CHAT_NAMES = ['Elijah', 'Molly', 'Echo'];
+  var CHAT_QUICK = ['Can you come here?', 'On my way', 'All good', 'Feed time', 'Thank you'];
+  var Chat = { ws: null, up: false, retry: 3000, retryT: null, pingT: null, dogT: null, popT: null,
+    msgs: load('nursery.chatlog') || [], pend: [], seen: +load('nursery.chatseen') || 0, me: load('nursery.chatme') || '', got: false };
+  if (!Array.isArray(Chat.msgs)) Chat.msgs = [];
+  if (CHAT_NAMES.indexOf(Chat.me) < 0) {
+    var chBy = String((settings.pip && settings.pip.by) || '').trim();
+    Chat.me = CHAT_NAMES.indexOf(chBy) >= 0 ? chBy : (load('nursery.speaker') === true || load('nursery.sndmode') === 'echo') ? 'Echo' : '';
+  }
+  function chatOk() { return /^https?:$/.test(location.protocol) && !podMode && !!window.WebSocket; }
+  function chatIsOpen() { return Baby.sheet && !!$('chRoot'); }
+  function chatUrl() { return (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/api/chat' + (sync && sync.pass ? '?pass=' + encodeURIComponent(sync.pass) : ''); }
+  function chatEndpoint() {
+    try {
+      if (!('serviceWorker' in navigator) || !('PushManager' in window)) return Promise.resolve('');
+      return navigator.serviceWorker.getRegistration().then(function (reg) { return reg && reg.pushManager ? reg.pushManager.getSubscription() : null; })
+        .then(function (s) { return s ? s.endpoint : ''; }, function () { return ''; });
+    } catch (e) { return Promise.resolve(''); }
+  }
+  function chatUnread() {
+    var n = 0;
+    Chat.msgs.forEach(function (m) { if (m.at > Chat.seen && m.who !== Chat.me) n++; });
+    return n;
+  }
+  function chatBadges() {
+    var n = chatUnread();
+    Array.prototype.forEach.call(document.querySelectorAll('.chat-n'), function (b) { b.textContent = n > 9 ? '9+' : String(n); b.hidden = !n; });
+  }
+  function chatKeep() {
+    if (Chat.msgs.length > 150) Chat.msgs = Chat.msgs.slice(-150);
+    save('nursery.chatlog', Chat.msgs);
+  }
+  // Messages from the site, in with what this screen already has (by id), oldest first.
+  function chatMerge(list) {
+    var byId = {}, added = [];
+    Chat.msgs.forEach(function (m) { byId[m.id] = m; });
+    list.forEach(function (m) {
+      if (!m || typeof m.id !== 'string' || typeof m.text !== 'string') return;
+      if (!byId[m.id]) { byId[m.id] = m; Chat.msgs.push(m); added.push(m); }
+      Chat.pend = Chat.pend.filter(function (p) { return p.id !== m.id; });
+    });
+    Chat.msgs.sort(function (a, b) { return a.at - b.at; });
+    chatKeep();
+    return added;
+  }
+  function chatSeen() {
+    var last = Chat.msgs.length ? Chat.msgs[Chat.msgs.length - 1].at : 0;
+    if (last > Chat.seen) { Chat.seen = last; save('nursery.chatseen', last); }
+    chatBadges();
+  }
+
+  // The connection: kept open while the app is on screen (all the time on the Echo), closed when it's put away.
+  function chatWanted() { return chatOk() && !document.hidden; }
+  function chatStop() {
+    clearTimeout(Chat.retryT); clearInterval(Chat.pingT); clearTimeout(Chat.dogT); Chat.retryT = null;
+    if (Chat.ws) { var w = Chat.ws; Chat.ws = null; w.onclose = w.onerror = w.onmessage = w.onopen = null; try { w.close(); } catch (e) { /* ignore */ } }
+    if (Chat.up) { Chat.up = false; chatPaint(); }
+  }
+  function chatWatch() {
+    if (!chatWanted()) { chatStop(); return; }
+    if (Chat.ws || Chat.retryT) return;
+    chatConnect();
+  }
+  function chatAgain() {
+    chatStop();
+    if (!chatWanted()) return;
+    Chat.retryT = setTimeout(function () { Chat.retryT = null; chatWatch(); }, Chat.retry);
+    Chat.retry = Math.min(Chat.retry * 2, 60000);
+  }
+  function chatConnect() {
+    var w;
+    try { w = new WebSocket(chatUrl()); } catch (e) { chatAgain(); return; }
+    Chat.ws = w;
+    w.onopen = function () {
+      Chat.up = true; Chat.retry = 3000;
+      chatEndpoint().then(function (ep) {
+        if (Chat.ws !== w || w.readyState !== 1) return;
+        try { w.send(JSON.stringify({ v: 1, k: 'hi', ep: ep })); } catch (e) { /* reconnects */ }
+        Chat.pend.forEach(function (p) { try { w.send(JSON.stringify({ v: 1, k: 'm', id: p.id, who: p.who, text: p.text, ep: ep })); } catch (e) { /* sent again later */ } });
+      });
+      clearInterval(Chat.pingT);
+      Chat.pingT = setInterval(function () {
+        if (Chat.ws !== w || w.readyState !== 1) return;
+        try { w.send('ping'); } catch (e) { chatAgain(); return; }
+        clearTimeout(Chat.dogT);
+        Chat.dogT = setTimeout(function () { if (Chat.ws === w) chatAgain(); }, 15000);   // no answer: the connection is dead
+      }, 45000);
+      chatPaint();
+    };
+    w.onmessage = function (e) {
+      if (e.data === 'pong') { clearTimeout(Chat.dogT); return; }
+      var d;
+      try { d = JSON.parse(e.data); } catch (err) { return; }
+      if (!d) return;
+      if (d.t === 'hist' && Array.isArray(d.msgs)) {
+        Chat.got = true;
+        chatMerge(d.msgs);
+        if (chatIsOpen()) chatSeen(); else chatBadges();
+        chatPaint(true);
+      } else if (d.t === 'msg' && d.m) {
+        var added = chatMerge([d.m]);
+        if (chatIsOpen()) chatSeen(); else chatBadges();
+        chatPaint(true);
+        if (added.length && d.m.who !== Chat.me && !chatIsOpen()) chatPop(d.m);
+      }
+    };
+    w.onclose = function () { if (Chat.ws === w) chatAgain(); };
+    w.onerror = function () { /* onclose follows */ };
+  }
+  document.addEventListener('visibilitychange', chatWatch);
+  window.addEventListener('online', function () { Chat.retry = 3000; chatWatch(); });
+
+  function chatSend(text) {
+    var box = $('chIn'), typed = !text;
+    text = String(text || (box && box.value) || '').trim().slice(0, 1000);
+    if (!text) return;
+    if (CHAT_NAMES.indexOf(Chat.me) < 0) { toast('Pick who’s sending first.', false); return; }
+    var p = { id: uid(), who: Chat.me, text: text, at: Date.now() };
+    Chat.pend.push(p);
+    if (typed && box) box.value = '';
+    if (Chat.ws && Chat.up && Chat.ws.readyState === 1) {
+      var w = Chat.ws;
+      chatEndpoint().then(function (ep) { try { w.send(JSON.stringify({ v: 1, k: 'm', id: p.id, who: p.who, text: p.text, ep: ep })); } catch (e) { chatAgain(); } });
+    } else { Chat.retry = 3000; chatStop(); chatWatch(); }
+    chatPaint(true);
+  }
+
+  // A message from someone else while the chat is closed: a banner at the top of any page.
+  function chatPop(m) {
+    var b = $('chatPop');
+    if (!b) return;
+    setText($('chatPopWho'), m.who);
+    setText($('chatPopText'), m.text.length > 140 ? m.text.slice(0, 140) + '…' : m.text);
+    b.hidden = false;
+    clearTimeout(Chat.popT);
+    Chat.popT = setTimeout(function () { b.hidden = true; }, 3 * 60000);
+  }
+  function chatPopHide() { clearTimeout(Chat.popT); if ($('chatPop')) $('chatPop').hidden = true; }
+
+  function chatTime(t) {
+    var d = new Date(t), now = new Date();
+    return (bDay0(t) === bDay0(now.getTime()) ? '' : dateText(d) + ', ') + clockText(d);
+  }
+  function chatLogHtml() {
+    var list = Chat.msgs.slice(-80), h = '';
+    if (!list.length && !Chat.pend.length) return '<p class="b-hint">' + (Chat.got || !chatOk() ? 'No messages yet.' : 'Loading…') + '</p>';
+    list.forEach(function (m) {
+      var mine = m.who === Chat.me;
+      h += '<div class="ch-m' + (mine ? ' mine' : '') + '"><p class="ch-who">' + bEsc(m.who) + ' · ' + bEsc(chatTime(m.at)) + '</p><div class="' + (mine ? 'b-q' : 'b-a') + '">' + bEsc(m.text) + '</div></div>';
+    });
+    Chat.pend.forEach(function (p) {
+      h += '<div class="ch-m mine"><p class="ch-who">' + bEsc(p.who) + ' · Sending…</p><div class="b-q ch-wait">' + bEsc(p.text) + '</div></div>';
+    });
+    return h;
+  }
+  function chatWhoHtml() {
+    return CHAT_NAMES.map(function (n) { return '<button class="b-chip" data-b="chat-who" data-v="' + bEsc(n) + '" aria-pressed="' + (n === Chat.me) + '">' + bEsc(n) + '</button>'; }).join('');
+  }
+  function chatStat() {
+    if (!chatOk()) return 'The chat needs the site’s own address.';
+    if (Chat.up) return CHAT_NAMES.indexOf(Chat.me) < 0 ? 'Pick who’s sending.' : 'Connected. Phones with reminders on get a notification.';
+    return 'Connecting…';
+  }
+  // Only the parts that change are redrawn, so a message arriving doesn't close the keyboard or lose what's typed.
+  function chatPaint(scroll) {
+    if (!chatIsOpen()) return;
+    var log = $('chLog'), near = bEl.sheet.scrollHeight - bEl.sheet.scrollTop - bEl.sheet.clientHeight < 160;
+    if (log) log.innerHTML = chatLogHtml();
+    if ($('chWho')) $('chWho').innerHTML = chatWhoHtml();
+    setText($('chStat'), chatStat());
+    if (scroll && near) bEl.sheet.scrollTop = bEl.sheet.scrollHeight;
+  }
+  function chatOpen() {
+    chatPopHide();
+    bOpenSheet('<div id="chRoot"><h3>Chat</h3>' +
+      '<div class="b-qa ch-log" id="chLog"></div>' +
+      '<p class="b-hint ch-lab">Sending as</p><div class="b-chips" id="chWho"></div>' +
+      '<div class="b-chips ch-quick">' + CHAT_QUICK.map(function (q) { return '<button class="b-chip" data-b="chat-quick" data-v="' + bEsc(q) + '">' + bEsc(q) + '</button>'; }).join('') + '</div>' +
+      '<div class="b-qrow"><input class="b-in" id="chIn" type="text" autocomplete="off" enterkeyhint="send" maxlength="1000" placeholder="Write a message"><button class="b-btn p" data-b="chat-send">Send</button></div>' +
+      '<p class="b-hint" id="chStat"></p>' +
+      '<div class="b-row"><button class="b-btn g" data-b="cancel">Close</button></div></div>');
+    chatPaint();
+    bEl.sheet.scrollTop = bEl.sheet.scrollHeight;
+    chatSeen();
+    Chat.retry = 3000; chatWatch();
+  }
+  function chatGo() { if (Pager.at !== P_BABY) Pager.go(P_BABY); chatOpen(); }
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target : null;
+    if (!t) return;
+    if (t.closest('[data-chat]')) { e.preventDefault(); e.stopPropagation(); showControls(false); chatGo(); return; }
+    if (t.closest('#chatPopX')) { e.stopPropagation(); chatPopHide(); return; }
+    if (t.closest('#chatPop')) { e.stopPropagation(); chatGo(); }
+  }, true);
+  chatBadges();
+  setTimeout(chatWatch, 1500);
+  if (/^#chat\b/.test(START_HASH)) setTimeout(chatGo, 900);
 
   // ---- firsts: save one (with a photo if you like), and the keepsake card
   function bFirstSheet(key) {
@@ -8639,6 +8874,9 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
       case 'earlier': Baby.day = Date.now(); if (bReady()) bPastSheet(); break;
       case 'summary': bSummarySheet(); break;
       case 'ask': bQaOpen(); break;
+      case 'chat-send': chatSend(); break;
+      case 'chat-quick': chatSend(v); break;
+      case 'chat-who': if (CHAT_NAMES.indexOf(v) >= 0) { Chat.me = v; save('nursery.chatme', v); chatPaint(); chatBadges(); } break;
       case 'ask-send': bQaSend(); break;
       case 'ask-chip': bQaSend(v); break;
       case 'ask-key': bQaKey(); break;
@@ -8988,7 +9226,7 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
   if ('serviceWorker' in navigator && syncShown()) {
     try { navigator.serviceWorker.register('sw.js').catch(function () { /* works without it */ }); } catch (e) { /* ignore */ }
     // A tapped reminder brings the app to the front on the Baby page.
-    navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.newer) { newTag = newTag || String(e.data.tag || Date.now()); updateNow(!lastTouchAt); } if (e.data && e.data.go === 'baby') { Pager.go(P_BABY); Baby.tab = 'today'; Baby.html = ''; Baby.paint(true); } });
+    navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.newer) { newTag = newTag || String(e.data.tag || Date.now()); updateNow(!lastTouchAt); } if (e.data && e.data.go === 'chat') { chatGo(); return; } if (e.data && e.data.go === 'baby') { Pager.go(P_BABY); Baby.tab = 'today'; Baby.html = ''; Baby.paint(true); } });
   }
   setInterval(render, 5000);
   function appClocks() {

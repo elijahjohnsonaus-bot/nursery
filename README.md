@@ -115,6 +115,17 @@ Setting it up: the Gemini key is never kept in this repo or in the page. Either 
 
 Limits: 60 questions a day (it starts again overnight), so a leaked address can't run up a bill. Entries are sent to Google when you ask, and on a free key Google may use them to improve its products. Keep the address to yourselves, or lock the site with a passcode (below).
 
+### Chat
+
+One shared family chat for every screen: phones, the Echo and a laptop. It's handy when someone's phone isn't working.
+
+- Open it with the speech-bubble button at the top of the Baby, Home and Nursery pages, or Menu, Chat. A red number on the button counts messages you haven't seen.
+- Tap **Elijah**, **Molly** or **Echo** under Sending as. Each screen remembers its own choice, so on the Echo just tap the name of whoever's writing.
+- Type and tap Send (or Enter), or tap a quick message (Can you come here?, On my way, All good, Feed time, Thank you), which saves typing on the Echo.
+- A screen with the app open shows a banner at the top when someone else writes. Tap it to open the chat.
+- Phones with reminders on (Settings, Reminders) get a notification for each new message from someone else while the app isn't open, day or night. Untick **Chat messages** there to stop them.
+- The site keeps the last 300 messages. Like the Echo remote, each screen keeps one connection open while the app is on screen (`/api/chat`, `server/chat.js`), so it counts one Worker request when a screen connects, not one per message.
+
 ### Sounds
 
 Sounds is its own page, one swipe right from the Baby page (or Menu, Sounds on any screen). It starts and stops a sound, picks it, sets the volume and sets the timer (30 minutes, 1 or 2 hours, in the morning, or never). The Play and Stop button stays at the bottom of the screen. An iPhone may stop a sound when it locks.
@@ -325,6 +336,7 @@ A pod that does not ask for requests still works. Check now then shows its next 
 - `server/room.js`: the sensor pod's reading (`/api/room`).
 - `server/glance.js` and `server/glance-data.js`: the read-only summary the iPhone widget shows (`/api/glance`).
 - `widget/nursery-widget.js`: the Scriptable widget script for the iPhone Home Screen.
+- `server/chat.js`: the family chat (`/api/chat`).
 - `server/ask.js`: Ask, which sends a question and the entries snapshot to Gemini (`/api/ask`).
 - `server/push.js` and `server/webpush.js`: the reminders (`/api/push`), and sending them with Web Push.
 - `server/store.js` and `server/blobs.js`: the Durable Object storage everything above uses, and its alarm for reminders.
