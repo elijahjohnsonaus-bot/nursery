@@ -1,6 +1,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { pushOp, pushAlarm } from './push.js';
 import { chatConnect, chatMessage } from './chat.js';
+import { sleepEvent, sendSleepAlert } from './zz.js';
 
 // One of these holds one store's worth of data (the baby's entries, the shared settings, the photos, the room
 // reading, or the reminders): a small key-value store with strong consistency. A Durable Object handles one thing
@@ -36,12 +37,15 @@ export class Store extends DurableObject {
   // One round trip for a screen: take in what it sent (an entry wins only if it is strictly newer than the copy held),
   // and answer with everything after the last number it saw. The merge happens in one go, with nothing awaited in
   // the middle, so two phones saving at the same moment can't lose each other's entry. Returns the answer as text.
-  async syncEntries(since, incoming) {
+  // meta (from a phone's own changes): { ep, who, off }, for the asleep and woke-up notifications (zz.js).
+  async syncEntries(since, incoming, meta) {
     const state = await this.#entries();
-    let changed = false;
+    let changed = false, ev = null;
+    const now = Date.now();
     for (const e of incoming) {
       const held = state.entries[e.id];
       if (held && (e.updated || 0) <= (held.updated || 0)) continue;
+      if (meta) { const x = sleepEvent(held, e, now); if (x && (!ev || x.at >= ev.at)) ev = x; }
       state.entries[e.id] = { ...e, srv: ++state.seq };
       changed = true;
     }
@@ -49,6 +53,11 @@ export class Store extends DurableObject {
       // Only answer once it is saved. If saving fails, forget the copy in memory so it is read fresh next time.
       try { await this.put(ENTRIES, new TextEncoder().encode(JSON.stringify(state)).buffer, true); }
       catch (err) { this.#state = null; throw err; }
+    }
+    // Sent while the phone gets its answer, not before.
+    if (ev) {
+      const p = sendSleepAlert(ev, meta).catch((err) => console.error('sleep alert failed', err && err.stack || err));
+      if (this.ctx.waitUntil) this.ctx.waitUntil(p);
     }
     const ack = incoming.filter((e) => (state.entries[e.id].updated || 0) >= (e.updated || 0)).map((e) => e.id);
     const entries = since >= state.seq && since > 0 ? [] : Object.values(state.entries).filter((e) => (e.srv || 0) > since);

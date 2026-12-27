@@ -30,8 +30,8 @@ const MAX_SUBS = 20;
 const LATE = 10 * 60000;          // a reminder more than 10 minutes late is skipped, not sent
 const EARLY = 20000;              // sent up to 20 seconds early, so an alarm a moment early still counts
 const KEEP_SENT = 3 * 86400000;
-const TTL = { feed: 1800, sleep: 1200, leap: 86400, care: 43200, med: 3600, chat: 86400 };
-const DEFAULT_PREFS = { feed: true, sleep: true, leap: true, care: true, med: true, chat: true, night: false };
+const TTL = { feed: 1800, sleep: 1200, leap: 86400, care: 43200, med: 3600, chat: 86400, zz: 1800 };
+const DEFAULT_PREFS = { feed: true, sleep: true, leap: true, care: true, med: true, chat: true, zz: true, night: false };
 
 const stub = () => env.STORE.getByName('nursery-push', { locationHint: 'oc' });
 const isStr = (v, max) => typeof v === 'string' && v.length > 0 && v.length <= max;
@@ -150,7 +150,7 @@ async function deliver(vapid, sub, item) {
   try {
     const chat = item.kind === 'chat';
     return await sendPush(sub, { title: item.title, body: item.body, tag: item.kind, url: chat ? '/#chat' : '/#baby' }, vapid, vapid.subject,
-      { ttl: TTL[item.kind] || 3600, urgency: chat || item.kind === 'feed' || item.kind === 'sleep' || item.kind === 'med' ? 'high' : 'normal', topic: chat ? '' : item.kind });
+      { ttl: TTL[item.kind] || 3600, urgency: chat || item.kind === 'zz' || item.kind === 'feed' || item.kind === 'sleep' || item.kind === 'med' ? 'high' : 'normal', topic: chat ? '' : item.kind });
   } catch {
     return 0;
   }
@@ -214,6 +214,27 @@ export async function pushOp(store, op, a) {
     for (const [id, sub] of Object.entries(subs)) {
       if (skip.has(id) || (sub.prefs && sub.prefs.chat === false)) continue;
       const status = await deliver(vapid, sub, { kind: 'chat', title: a.who, body: a.text.slice(0, 240) });
+      if (status === 404 || status === 410) gone.push(id); else if (status >= 200 && status < 300) sent++;
+    }
+    if (gone.length) {
+      const all = (await read(store, ['subs'])).subs || {};
+      for (const id of gone) delete all[id];
+      await write(store, 'subs', all);
+    }
+    return { ok: true, sent };
+  }
+
+  // She fell asleep or woke up (zz.js): to every phone with reminders on except the one that logged it. Overnight
+  // (10 pm to 6 am) only to phones that ticked "Overnight too", like the reminders.
+  if (op === 'zz') {
+    const { subs, vapid } = await read(store, ['subs', 'vapid']);
+    if (!subs || !vapid) return { ok: true, sent: 0 };
+    const gone = [];
+    let sent = 0;
+    for (const [id, sub] of Object.entries(subs)) {
+      const p = sub.prefs || DEFAULT_PREFS;
+      if (id === a.skip || p.zz === false || (a.night && p.night !== true)) continue;
+      const status = await deliver(vapid, sub, { kind: 'zz', title: a.title, body: a.body });
       if (status === 404 || status === 410) gone.push(id); else if (status >= 200 && status < 300) sent++;
     }
     if (gone.length) {

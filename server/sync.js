@@ -59,5 +59,14 @@ export default async (req) => {
   const since = Number(body && body.since) || 0;
   const incoming = body && Array.isArray(body.entries) ? body.entries.map(sanitise).filter(Boolean).slice(0, MAX_ENTRIES) : [];
 
-  return answer(await store().syncEntries(since, incoming));
+  // Who sent this, for the asleep and woke-up notifications (zz.js): the phone's push address (so it is skipped),
+  // its "Logged as" name and its minutes east of UTC.
+  const b = body || {};
+  const meta = {
+    ep: typeof b.ep === 'string' && /^https:\/\//.test(b.ep) && b.ep.length <= 1000 ? b.ep : '',
+    who: typeof b.by === 'string' ? b.by.replace(/\s+/g, ' ').trim().slice(0, 40) : '',
+    off: Number.isInteger(b.off) && Math.abs(b.off) <= 840 ? b.off : null,
+  };
+
+  return answer(await store().syncEntries(since, incoming, incoming.length ? meta : null));
 };

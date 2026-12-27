@@ -1923,7 +1923,7 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
 (function () {
   'use strict';
 
-  var VERSION = '27 Dec 2026, v62';
+  var VERSION = '27 Dec 2026, v63';
 
   // ---------- small helpers ----------
   function $(id) { return document.getElementById(id); }
@@ -3368,6 +3368,11 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
     at: +pipCache.at || 0, status: 'idle', busy: false, again: false, inflight: null, soon: null, seenRun: undefined, fast: false, dirty: false,
     rev: 1, saved: 0, dirtyStore: false, list: [], listRev: 0 };   // rev counts changes to the entries, so lists are worked out once per change
 
+  // This phone's push address, if it has reminders on (kept from the last check, so it is known straight after opening).
+  function pipEp() {
+    var ep = typeof Remind === 'object' && Remind && Remind.endpoint;
+    return typeof ep === 'string' && ep ? ep : String(load('nursery.myep') || '');
+  }
   function pipOrigin() { return syncShown() ? location.origin : null; }
   function pipOn() { return !!pipOrigin(); }
   // Written when something changed, or at most once a minute otherwise (the time of the last update), so a long
@@ -3419,7 +3424,8 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
     if (out.length) {
       opts.method = 'POST';
       hdrs['content-type'] = 'application/json';
-      opts.body = JSON.stringify({ since: pip.cursor, entries: out });
+      // Which phone this is, so the asleep and woke-up notifications skip it (server/zz.js).
+      opts.body = JSON.stringify({ since: pip.cursor, entries: out, ep: pipEp(), by: logBy(), off: -new Date().getTimezoneOffset() });
     }
     pip.inflight = fetch(origin + '/api/sync' + (out.length ? '' : '?since=' + pip.cursor), opts).then(function (r) {
       clearTimeout(timer);
@@ -5295,9 +5301,9 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
   // the server sends each reminder at its time (see server/push.js). On an iPhone this works once the app has been
   // added to the Home Screen and opened from there.
   var Remind = { key: '', subs: 0, names: [], mine: null, checked: 0, busy: false, msg: '', posted: '', postedAt: 0, timer: null, endpoint: '' };
-  var REMIND_KINDS = [['feed', 'Next feed'], ['sleep', 'Naps and bedtime'], ['leap', 'Weekly update and leaps'], ['care', 'Vaccines and daily reminders'], ['med', 'Medicine doses'], ['chat', 'Chat messages'], ['night', 'Overnight too (10 pm to 6 am)']];
+  var REMIND_KINDS = [['feed', 'Next feed'], ['sleep', 'Naps and bedtime'], ['leap', 'Weekly update and leaps'], ['care', 'Vaccines and daily reminders'], ['med', 'Medicine doses'], ['chat', 'Chat messages'], ['zz', 'Asleep and woke up'], ['night', 'Overnight too (10 pm to 6 am)']];
   function remindPrefs() {
-    var p = load('nursery.remind') || {}, out = { feed: true, sleep: true, leap: true, care: true, med: true, chat: true, night: false }, k;
+    var p = load('nursery.remind') || {}, out = { feed: true, sleep: true, leap: true, care: true, med: true, chat: true, zz: true, night: false }, k;
     for (k in out) if (typeof p[k] === 'boolean') out[k] = p[k];
     return out;
   }
@@ -5330,6 +5336,7 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
     }).then(function (d) {
       Remind.key = d.key || ''; Remind.subs = d.subs || 0; Remind.names = d.names || []; Remind.mine = Remind.endpoint && d.sub ? d.sub : null; Remind.checked = Date.now();
       if (Remind.endpoint && !d.sub) Remind.endpoint = '';   // the server dropped it (the push service said it was gone)
+      save('nursery.myep', Remind.endpoint);
       Baby.html = ''; Baby.paint();
       Remind.soon();
     }).catch(function () { /* try again later */ });
@@ -5351,7 +5358,7 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
         });
       });
     }).then(function (sub) {
-      Remind.endpoint = sub.endpoint;
+      Remind.endpoint = sub.endpoint; save('nursery.myep', sub.endpoint);
       return pushApi({ op: 'subscribe', sub: sub.toJSON ? sub.toJSON() : JSON.parse(JSON.stringify(sub)), prefs: remindPrefs(), name: logBy() });
     }).then(function () {
       Remind.msg = 'On. A test is on its way.';
@@ -5371,7 +5378,7 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
       .catch(function () { /* already gone */ })
       .then(function () { return ep ? pushApi({ op: 'unsubscribe', endpoint: ep }) : null; })
       .catch(function () { /* the server forgets it when the push service says it's gone */ })
-      .then(function () { Remind.endpoint = ''; Remind.mine = null; Remind.msg = 'Reminders are off on this phone.'; Remind.busy = false; return Remind.check(); });
+      .then(function () { Remind.endpoint = ''; save('nursery.myep', ''); Remind.mine = null; Remind.msg = 'Reminders are off on this phone.'; Remind.busy = false; return Remind.check(); });
   };
   Remind.pref = function (k) {
     var p = remindPrefs(); p[k] = !p[k]; save('nursery.remind', p);
@@ -7724,7 +7731,7 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
     if (!remindCan()) return '<p class="b-hint">This browser can’t get reminders.' + (iosDevice() ? ' On an iPhone, add this app to the Home Screen (Share, Add to Home Screen), open it from there, and come back here.' : '') + '</p>';
     if (iosDevice() && !homeScreenApp()) return '<p class="b-hint">On an iPhone, reminders work once the app is on the Home Screen: tap Share, Add to Home Screen, then open it from the icon and come back here.</p>';
     if (!Remind.endpoint) {
-      h += '<p class="b-hint">' + bEsc(say('Notifications on this phone for the next feed, nap and bedtime wind-downs, a weekly update with {her} leaps, and vaccines and daily reminders. Each phone turns them on for itself.')) + '</p>' +
+      h += '<p class="b-hint">' + bEsc(say('Notifications on this phone for the next feed, nap and bedtime wind-downs, a weekly update with {her} leaps, vaccines and daily reminders, and when {she} falls asleep or wakes up (logged on another phone). Each phone turns them on for itself.')) + '</p>' +
         '<div class="b-stack"><button class="b-btn p" data-b="remind-on"' + (Remind.busy ? ' disabled' : '') + '>Turn on reminders</button></div>';
     } else {
       h += '<div class="b-chips">' + REMIND_KINDS.map(function (k) { return '<button class="b-chip" data-b="remind-pref" data-v="' + k[0] + '" aria-pressed="' + !!p[k[0]] + '">' + k[1] + '</button>'; }).join('') + '</div>' +

@@ -126,6 +126,10 @@ One shared family chat for every screen: phones, the Echo and a laptop. It's han
 - Phones with reminders on (Settings, Reminders) get a notification for each new message from someone else while the app isn't open, day or night. Untick **Chat messages** there to stop them.
 - The site keeps the last 300 messages. Like the Echo remote, each screen keeps one connection open while the app is on screen (`/api/chat`, `server/chat.js`), so it counts one Worker request when a screen connects, not one per message.
 
+
+### Asleep and woke up
+
+When someone logs her falling asleep (or a settle turning into sleep) or waking up, every other phone with reminders on gets a notification, for example "Vienna is asleep. Logged by Molly at 7:42 pm." or "Vienna woke up. Slept 1h 05m. Logged by Elijah at 8:47 pm." The phone that logged it gets nothing. It works however it was logged (Sleep button, Today, the settling timer, the Echo), rides on the sync the phone makes anyway, and only goes out for something logged in the last 15 minutes. Between 10 pm and 6 am it only goes to phones with **Overnight too** ticked. Untick **Asleep and woke up** in Settings, Reminders to stop them on a phone.
 ### Sounds
 
 Sounds is its own page, one swipe right from the Baby page (or Menu, Sounds on any screen). It starts and stops a sound, picks it, sets the volume and sets the timer (30 minutes, 1 or 2 hours, in the morning, or never). The Play and Stop button stays at the bottom of the screen. An iPhone may stop a sound when it locks.
