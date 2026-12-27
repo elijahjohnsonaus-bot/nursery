@@ -994,19 +994,59 @@ body.night .b-sheet .b-chip, body.night .b-sheet .b-sq{box-shadow:inset 0 0 0 1p
 .b-qrow{display:flex; gap:.5em; align-items:stretch; margin-bottom:.4em}
 .b-qrow .b-in{flex:1 1 auto}
 .b-qrow .b-btn{flex:none; min-width:4.5em}
-/* Chat: the family chat sheet, the unread count on the chat buttons and the banner for a new message */
-.ch-m{display:flex; flex-direction:column; align-items:flex-start}
-.ch-m.mine{align-items:flex-end}
-.ch-m .b-q, .ch-m .b-a{max-width:86%; white-space:pre-wrap; overflow-wrap:anywhere}
-.ch-who{margin:0 .5em .2em; font-size:.78em; color:var(--mute)}
-.ch-wait{opacity:.6}
-.ch-lab{margin:0 0 .35em}
-.ch-quick{margin-bottom:.6em}
+/* Chat: the unread count on the chat buttons, the banner for a new message, and the chat page */
 .chat-btn{position:relative}
 .chat-n{position:absolute; top:-.25em; right:-.25em; min-width:1.35em; height:1.35em; padding:0 .3em; border-radius:999px; background:#D0482C; color:#fff;
   font-size:.68em; font-weight:700; font-style:normal; line-height:1.35em; text-align:center; box-sizing:border-box}
 .chat-n[hidden]{display:none}
 body.night .chat-n{background:#C27024; color:#000}
+body.chat-on{overflow:hidden}
+.chat-page{position:fixed; top:0; left:0; right:0; bottom:var(--kb,0px); z-index:65; display:flex; flex-direction:column;
+  --cp-bg:#EFEAE2; --cp-bar:#F0F2F5; --cp-me:#D9FDD3; --cp-them:#FFFFFF; --cp-ink:#111B21; --cp-mute:#667781; --cp-go:#00A884;
+  background:var(--cp-bg); color:var(--cp-ink); font-size:clamp(15px, 2.4vmin, 24px)}
+.chat-page[hidden]{display:none}
+body.night .chat-page{--cp-bg:#000; --cp-bar:#110A04; --cp-me:#2A1A0A; --cp-them:#110A04; --cp-ink:#C27024; --cp-mute:#8E5820; --cp-go:#C27024}
+.cp-head{flex:none; display:flex; align-items:center; gap:.6em; padding:calc(env(safe-area-inset-top, 0px) + .55em) 1em .55em .4em; background:var(--cp-bar); box-shadow:0 1px 0 rgba(0,0,0,.08)}
+.cp-back{flex:none; width:2.6em; height:2.6em; border:0; border-radius:50%; background:transparent; color:inherit; display:flex; align-items:center; justify-content:center}
+.cp-back svg{width:1.5em; height:1.5em}
+.cp-av{flex:none; width:2.4em; height:2.4em; border-radius:50%; background:var(--cp-go); color:#fff; display:flex; align-items:center; justify-content:center}
+body.night .cp-av{color:#000}
+.cp-av svg{width:1.3em; height:1.3em}
+.cp-name{margin:0; font-weight:600; font-size:1.08em}
+.cp-sub{margin:0; font-size:.82em; color:var(--cp-mute)}
+.cp-log{flex:1 1 auto; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; padding:.8em max(.8em, calc(50% - 26em)) 1em}
+.cp-note{text-align:center; color:var(--cp-mute); margin:2em 0}
+.cp-day{text-align:center; margin:.9em 0 .5em}
+.cp-day span{display:inline-block; padding:.3em .8em; border-radius:.6em; background:var(--cp-them); color:var(--cp-mute); font-size:.8em; box-shadow:0 1px .5px rgba(0,0,0,.13)}
+.cp-m{display:flex; margin-top:.18em}
+.cp-m.first{margin-top:.6em}
+.cp-m.mine{justify-content:flex-end}
+.cp-b{position:relative; max-width:min(78%, 34em); padding:.4em .6em .35em .65em; border-radius:.55em; background:var(--cp-them); box-shadow:0 1px .5px rgba(0,0,0,.13); line-height:1.35; overflow-wrap:anywhere}
+.mine .cp-b{background:var(--cp-me)}
+.cp-m.first:not(.mine) .cp-b{border-top-left-radius:0}
+.cp-m.first.mine .cp-b{border-top-right-radius:0}
+.cp-b.wait{opacity:.65}
+body.night .cp-b, body.night .cp-day span{box-shadow:inset 0 0 0 1px rgba(194,112,36,.25)}
+.cp-who{margin:0 0 .1em; font-size:.85em; font-weight:600; color:#7B5CD6}
+.cp-who[data-who="Elijah"]{color:#1E7BD8}
+.cp-who[data-who="Molly"]{color:#D3336B}
+body.night .cp-who{color:var(--cp-ink)}
+.cp-t{white-space:pre-wrap}
+.cp-time{float:right; margin:.45em 0 -.1em .8em; font-size:.7em; color:var(--cp-mute); white-space:nowrap}
+.cp-foot{flex:none; background:var(--cp-bar); padding:.45em max(.6em, calc(50% - 26em)) calc(env(safe-area-inset-bottom, 0px) + .55em)}
+.cp-quick{display:flex; gap:.4em; overflow-x:auto; padding-bottom:.45em; scrollbar-width:none}
+.cp-quick::-webkit-scrollbar{display:none}
+.cp-quick button, .cp-as button{flex:none; border:0; border-radius:999px; padding:.4em .85em; background:var(--cp-them); color:inherit; font:inherit; font-size:.88em; box-shadow:0 1px .5px rgba(0,0,0,.13)}
+.cp-as{display:flex; align-items:center; gap:.4em; flex-wrap:wrap; padding-bottom:.45em; font-size:.88em; color:var(--cp-mute)}
+.cp-as button{font-size:1em; padding:.3em .8em}
+.cp-as button[aria-pressed="true"]{background:var(--cp-go); color:#fff; font-weight:600}
+body.night .cp-as button[aria-pressed="true"]{color:#000}
+.cp-as.need span{color:#D0482C; font-weight:600}
+.cp-bar{display:flex; gap:.5em; align-items:center}
+.cp-bar input{flex:1 1 auto; min-width:0; height:2.6em; padding:0 1em; border:0; border-radius:1.3em; background:var(--cp-them); color:inherit; font:inherit; outline:none}
+.cp-send{flex:none; width:2.6em; height:2.6em; border:0; border-radius:50%; background:var(--cp-go); color:#fff; display:flex; align-items:center; justify-content:center}
+body.night .cp-send{color:#000}
+.cp-send svg{width:1.2em; height:1.2em}
 .chat-pop{position:fixed; top:calc(env(safe-area-inset-top, 0px) + 2vmin); left:50%; transform:translateX(-50%); z-index:70; display:flex; align-items:center; gap:.7em;
   width:max-content; max-width:min(92vw, 36em); padding:.75em .6em .75em 1em; border-radius:1.1em; background:#fff; color:#22302B; box-shadow:0 8px 28px rgba(0,0,0,.2);
   font-size:clamp(15px, 3vmin, 30px); cursor:pointer}
@@ -1783,6 +1823,11 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
 </nav>
 
 
+<section class="chat-page" id="chatPage" aria-label="Family chat" hidden>
+  <header class="cp-head"><button class="cp-back" data-cp="back" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="cp-av" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8l-4.5 3.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg></span><div><p class="cp-name">Family chat</p><p class="cp-sub" id="cpSub"></p></div></header>
+  <div class="cp-log" id="cpLog"></div>
+  <div class="cp-foot"><div class="cp-quick" id="cpQuick"></div><div class="cp-as" id="cpAs"></div><div class="cp-bar"><input id="cpIn" type="text" autocomplete="off" enterkeyhint="send" maxlength="1000" placeholder="Message" aria-label="Message"><button class="cp-send" data-cp="send" aria-label="Send"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4l17.4-7.5a1 1 0 0 0 0-1.8L3.4 3.6a.9.9 0 0 0-1.3 1L4 11l9 1-9 1-1.9 6.4a.9.9 0 0 0 1.3 1z"/></svg></button></div></div>
+</section>
 <div class="chat-pop" id="chatPop" role="status" aria-live="polite" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8l-4.5 3.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg><p><b id="chatPopWho"></b><span id="chatPopText"></span></p><button id="chatPopX" aria-label="Dismiss">×</button></div>
 <div class="logtoast" id="logToast" role="status" aria-live="polite"><span id="lt-msg"></span><button id="lt-undo" hidden>Undo</button></div>
 
@@ -1878,7 +1923,7 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
 (function () {
   'use strict';
 
-  var VERSION = '27 Dec 2026, v61';
+  var VERSION = '27 Dec 2026, v62';
 
   // ---------- small helpers ----------
   function $(id) { return document.getElementById(id); }
@@ -8343,7 +8388,6 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
     if (e.key !== 'Enter' || e.isComposing || !e.target) return;
     if (e.target.id === 'bqIn') { e.preventDefault(); bQaSend(); }
     else if (e.target.id === 'bqKey') { e.preventDefault(); bQaKey(); }
-    else if (e.target.id === 'chIn') { e.preventDefault(); chatSend(); }
   });
 
   // ---- the family chat
@@ -8356,7 +8400,7 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
   // app open shows a banner at the top instead.
   var CHAT_NAMES = ['Elijah', 'Molly', 'Echo'];
   var CHAT_QUICK = ['Can you come here?', 'On my way', 'All good', 'Feed time', 'Thank you'];
-  var Chat = { ws: null, up: false, retry: 3000, retryT: null, pingT: null, dogT: null, popT: null,
+  var Chat = { page: false, ws: null, up: false, retry: 3000, retryT: null, pingT: null, dogT: null, popT: null,
     msgs: load('nursery.chatlog') || [], pend: [], seen: +load('nursery.chatseen') || 0, me: load('nursery.chatme') || '', got: false };
   if (!Array.isArray(Chat.msgs)) Chat.msgs = [];
   if (CHAT_NAMES.indexOf(Chat.me) < 0) {
@@ -8364,7 +8408,7 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
     Chat.me = CHAT_NAMES.indexOf(chBy) >= 0 ? chBy : (load('nursery.speaker') === true || load('nursery.sndmode') === 'echo') ? 'Echo' : '';
   }
   function chatOk() { return /^https?:$/.test(location.protocol) && !podMode && !!window.WebSocket; }
-  function chatIsOpen() { return Baby.sheet && !!$('chRoot'); }
+  function chatIsOpen() { return !!Chat.page; }
   function chatUrl() { return (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/api/chat' + (sync && sync.pass ? '?pass=' + encodeURIComponent(sync.pass) : ''); }
   function chatEndpoint() {
     try {
@@ -8467,7 +8511,7 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
   window.addEventListener('online', function () { Chat.retry = 3000; chatWatch(); });
 
   function chatSend(text) {
-    var box = $('chIn'), typed = !text;
+    var box = $('cpIn'), typed = !text;
     text = String(text || (box && box.value) || '').trim().slice(0, 1000);
     if (!text) return;
     if (CHAT_NAMES.indexOf(Chat.me) < 0) { toast('Pick who’s sending first.', false); return; }
@@ -8493,58 +8537,86 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
   }
   function chatPopHide() { clearTimeout(Chat.popT); if ($('chatPop')) $('chatPop').hidden = true; }
 
-  function chatTime(t) {
-    var d = new Date(t), now = new Date();
-    return (bDay0(t) === bDay0(now.getTime()) ? '' : dateText(d) + ', ') + clockText(d);
+  function chatDay(t) {
+    var d0 = bDay0(t), today = bDay0(Date.now());
+    if (d0 === today) return 'Today';
+    if (d0 === addDays(today, -1)) return 'Yesterday';
+    return dateText(new Date(t));
   }
+  // The conversation, laid out like a group chat: a date line when the day changes, the sender's name on the first
+  // of a run of their messages, your own on the right.
   function chatLogHtml() {
-    var list = Chat.msgs.slice(-80), h = '';
-    if (!list.length && !Chat.pend.length) return '<p class="b-hint">' + (Chat.got || !chatOk() ? 'No messages yet.' : 'Loading…') + '</p>';
-    list.forEach(function (m) {
-      var mine = m.who === Chat.me;
-      h += '<div class="ch-m' + (mine ? ' mine' : '') + '"><p class="ch-who">' + bEsc(m.who) + ' · ' + bEsc(chatTime(m.at)) + '</p><div class="' + (mine ? 'b-q' : 'b-a') + '">' + bEsc(m.text) + '</div></div>';
-    });
-    Chat.pend.forEach(function (p) {
-      h += '<div class="ch-m mine"><p class="ch-who">' + bEsc(p.who) + ' · Sending…</p><div class="b-q ch-wait">' + bEsc(p.text) + '</div></div>';
-    });
+    var list = Chat.msgs.slice(-150), h = '', lastDay = null, lastWho = null;
+    if (!list.length && !Chat.pend.length) return '<p class="cp-note">' + (Chat.got || !chatOk() ? 'No messages yet. Say hi.' : 'Loading…') + '</p>';
+    function one(m, wait) {
+      var day = bDay0(m.at), mine = m.who === Chat.me, out = '';
+      if (day !== lastDay) { out += '<p class="cp-day"><span>' + bEsc(chatDay(m.at)) + '</span></p>'; lastDay = day; lastWho = null; }
+      var first = m.who !== lastWho;
+      lastWho = m.who;
+      out += '<div class="cp-m' + (mine ? ' mine' : '') + (first ? ' first' : '') + '"><div class="cp-b' + (wait ? ' wait' : '') + '">' +
+        (first && !mine ? '<p class="cp-who" data-who="' + bEsc(m.who) + '">' + bEsc(m.who) + '</p>' : '') +
+        '<span class="cp-t">' + bEsc(m.text) + '</span><span class="cp-time">' + (wait ? 'Sending…' : bEsc(clockText(new Date(m.at)))) + '</span></div></div>';
+      return out;
+    }
+    list.forEach(function (m) { h += one(m, false); });
+    Chat.pend.forEach(function (p) { h += one(p, true); });
     return h;
   }
   function chatWhoHtml() {
-    return CHAT_NAMES.map(function (n) { return '<button class="b-chip" data-b="chat-who" data-v="' + bEsc(n) + '" aria-pressed="' + (n === Chat.me) + '">' + bEsc(n) + '</button>'; }).join('');
+    return '<span>Sending as</span>' + CHAT_NAMES.map(function (n) { return '<button data-cp="who" data-v="' + bEsc(n) + '" aria-pressed="' + (n === Chat.me) + '">' + bEsc(n) + '</button>'; }).join('');
   }
   function chatStat() {
-    if (!chatOk()) return 'The chat needs the site’s own address.';
-    if (Chat.up) return CHAT_NAMES.indexOf(Chat.me) < 0 ? 'Pick who’s sending.' : 'Connected. Phones with reminders on get a notification.';
-    return 'Connecting…';
+    if (!chatOk()) return 'Needs the site’s own address';
+    return Chat.up ? CHAT_NAMES.join(', ') : 'Connecting…';
   }
   // Only the parts that change are redrawn, so a message arriving doesn't close the keyboard or lose what's typed.
   function chatPaint(scroll) {
     if (!chatIsOpen()) return;
-    var log = $('chLog'), near = bEl.sheet.scrollHeight - bEl.sheet.scrollTop - bEl.sheet.clientHeight < 160;
-    if (log) log.innerHTML = chatLogHtml();
-    if ($('chWho')) $('chWho').innerHTML = chatWhoHtml();
-    setText($('chStat'), chatStat());
-    if (scroll && near) bEl.sheet.scrollTop = bEl.sheet.scrollHeight;
+    var log = $('cpLog'), near = log.scrollHeight - log.scrollTop - log.clientHeight < 200;
+    log.innerHTML = chatLogHtml();
+    $('cpAs').innerHTML = chatWhoHtml();
+    $('cpAs').classList.toggle('need', CHAT_NAMES.indexOf(Chat.me) < 0);
+    setText($('cpSub'), chatStat());
+    if (scroll === 'end' || (scroll && near)) log.scrollTop = log.scrollHeight;
   }
+  // The chat is a page of its own, over everything else, until Back.
   function chatOpen() {
     chatPopHide();
-    bOpenSheet('<div id="chRoot"><h3>Chat</h3>' +
-      '<div class="b-qa ch-log" id="chLog"></div>' +
-      '<p class="b-hint ch-lab">Sending as</p><div class="b-chips" id="chWho"></div>' +
-      '<div class="b-chips ch-quick">' + CHAT_QUICK.map(function (q) { return '<button class="b-chip" data-b="chat-quick" data-v="' + bEsc(q) + '">' + bEsc(q) + '</button>'; }).join('') + '</div>' +
-      '<div class="b-qrow"><input class="b-in" id="chIn" type="text" autocomplete="off" enterkeyhint="send" maxlength="1000" placeholder="Write a message"><button class="b-btn p" data-b="chat-send">Send</button></div>' +
-      '<p class="b-hint" id="chStat"></p>' +
-      '<div class="b-row"><button class="b-btn g" data-b="cancel">Close</button></div></div>');
-    chatPaint();
-    bEl.sheet.scrollTop = bEl.sheet.scrollHeight;
+    showControls(false);
+    if (Baby.sheet) bCloseSheet();
+    Chat.page = true;
+    $('cpQuick').innerHTML = CHAT_QUICK.map(function (q) { return '<button data-cp="quick" data-v="' + bEsc(q) + '">' + bEsc(q) + '</button>'; }).join('');
+    $('chatPage').hidden = false;
+    document.body.classList.add('chat-on');
+    chatPaint('end');
     chatSeen();
     Chat.retry = 3000; chatWatch();
   }
-  function chatGo() { if (Pager.at !== P_BABY) Pager.go(P_BABY); chatOpen(); }
+  function chatClose() {
+    var a = document.activeElement;
+    if (a && a.blur && $('chatPage').contains(a)) a.blur();
+    Chat.page = false;
+    $('chatPage').hidden = true;
+    document.body.classList.remove('chat-on');
+    document.documentElement.style.setProperty('--kb', '0px');
+    chatSeen();
+  }
+  function chatGo() { chatOpen(); }
+  $('chatPage').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-cp]') : null;
+    if (!b) return;
+    var a = b.getAttribute('data-cp'), v = b.getAttribute('data-v');
+    if (a === 'back') chatClose();
+    else if (a === 'send') { chatSend(); if (!A_TOUCH || document.activeElement === $('cpIn')) $('cpIn').focus(); }
+    else if (a === 'quick') chatSend(v);
+    else if (a === 'who' && CHAT_NAMES.indexOf(v) >= 0) { Chat.me = v; save('nursery.chatme', v); chatPaint(); chatBadges(); }
+  });
+  $('cpIn').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); chatSend(); } });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && Chat.page) chatClose(); });
   document.addEventListener('click', function (e) {
     var t = e.target && e.target.closest ? e.target : null;
     if (!t) return;
-    if (t.closest('[data-chat]')) { e.preventDefault(); e.stopPropagation(); showControls(false); chatGo(); return; }
+    if (t.closest('[data-chat]')) { e.preventDefault(); e.stopPropagation(); chatGo(); return; }
     if (t.closest('#chatPopX')) { e.stopPropagation(); chatPopHide(); return; }
     if (t.closest('#chatPop')) { e.stopPropagation(); chatGo(); }
   }, true);
@@ -8874,9 +8946,6 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
       case 'earlier': Baby.day = Date.now(); if (bReady()) bPastSheet(); break;
       case 'summary': bSummarySheet(); break;
       case 'ask': bQaOpen(); break;
-      case 'chat-send': chatSend(); break;
-      case 'chat-quick': chatSend(v); break;
-      case 'chat-who': if (CHAT_NAMES.indexOf(v) >= 0) { Chat.me = v; save('nursery.chatme', v); chatPaint(); chatBadges(); } break;
       case 'ask-send': bQaSend(); break;
       case 'ask-chip': bQaSend(v); break;
       case 'ask-key': bQaKey(); break;
@@ -9162,7 +9231,7 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
     var vv = window.visualViewport;
     if (!vv) return;
     function lift() {
-      if (!Baby.sheet) { document.documentElement.style.setProperty('--kb', '0px'); return; }
+      if (!Baby.sheet && !Chat.page) { document.documentElement.style.setProperty('--kb', '0px'); return; }
       document.documentElement.style.setProperty('--kb', Math.round(Math.max(0, window.innerHeight - vv.height - vv.offsetTop)) + 'px');
     }
     vv.addEventListener('resize', lift); vv.addEventListener('scroll', lift);
@@ -9191,7 +9260,7 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
     var tried = '';
     try { tried = sessionStorage.getItem('nursery.updated') || ''; } catch (e) { /* no storage */ }
     if (tried === newTag) return;   // already reloaded for this one: never go round in circles
-    var busy = Sound.playing || Frame.on || openOverlay || el.controls.classList.contains('show') || Baby.sheet || bTyping() || Camera.on || freshBusy;
+    var busy = Chat.page || Sound.playing || Frame.on || openOverlay || el.controls.classList.contains('show') || Baby.sheet || bTyping() || Camera.on || freshBusy;
     // A wall screen swaps over only in the day look. A phone does it as it is opened, or once it has been left alone for a bit.
     var phone = window.innerHeight > window.innerWidth;
     if (busy || (!phone && modeNow(new Date()) !== 'day') || (!opening && Date.now() - lastTouchAt < 20000)) return;

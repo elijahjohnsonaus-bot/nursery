@@ -119,9 +119,9 @@ Limits: 60 questions a day (it starts again overnight), so a leaked address can'
 
 One shared family chat for every screen: phones, the Echo and a laptop. It's handy when someone's phone isn't working.
 
-- Open it with the speech-bubble button at the top of the Baby, Home and Nursery pages, or Menu, Chat. A red number on the button counts messages you haven't seen.
-- Tap **Elijah**, **Molly** or **Echo** under Sending as. Each screen remembers its own choice, so on the Echo just tap the name of whoever's writing.
-- Type and tap Send (or Enter), or tap a quick message (Can you come here?, On my way, All good, Feed time, Thank you), which saves typing on the Echo.
+- Open it with the speech-bubble button at the top of the Baby, Home and Nursery pages, or Menu, Chat. It opens as a page of its own, laid out like a group chat: everyone's messages on the left with their name, yours on the right, a line for each day. The back arrow (top left) goes back to where you were. A red number on the chat button counts messages you haven't seen.
+- Tap **Elijah**, **Molly** or **Echo** next to Sending as, above the message box. Each screen remembers its own choice, so on the Echo just tap the name of whoever's writing.
+- Type and tap the send arrow (or Enter), or tap a quick message (Can you come here?, On my way, All good, Feed time, Thank you), which saves typing on the Echo.
 - A screen with the app open shows a banner at the top when someone else writes. Tap it to open the chat.
 - Phones with reminders on (Settings, Reminders) get a notification for each new message from someone else while the app isn't open, day or night. Untick **Chat messages** there to stop them.
 - The site keeps the last 300 messages. Like the Echo remote, each screen keeps one connection open while the app is on screen (`/api/chat`, `server/chat.js`), so it counts one Worker request when a screen connects, not one per message.
