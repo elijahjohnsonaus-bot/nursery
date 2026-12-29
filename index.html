@@ -6495,7 +6495,7 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
   }
   function bDayHtml() {
     var now = Date.now(), d0 = bDay0(Baby.day), list = bOn(Baby.day), isToday = d0 >= bDay0(now);
-    return '<div class="b-dn"><div><p class="b-dl">' + bEsc(bDayName(Baby.day)) + '</p><p class="b-soft">' + (isToday ? 'From 12 am to now' : bEsc(bDate(d0)) + ', 12 am to 12 am') + '</p></div>' +
+    return '<div class="b-dn"><div><p class="b-dl">' + bEsc(bDayName(Baby.day)) + '</p><p class="b-soft">' + bEsc(DAYS[new Date(d0).getDay()] + ' ' + bDate(d0)) + '</p></div>' +
       '<button class="b-sq" data-b="prev" aria-label="Previous day">' + bIcon('chevl') + '</button><button class="b-sq" data-b="next" aria-label="Next day"' + (isToday ? ' disabled' : '') + '>' + bIcon('chev') + '</button></div>' +
       bDaySum(d0, now) + '<div class="b-sh"><h2>Entries</h2>' + (list.length ? '<span>' + list.length + (list.length === 1 ? ' entry' : ' entries') + '</span>' : '') + '</div>' +
       '<ul class="b-list">' + (list.length ? list.map(bRow).join('') : '<li><div class="b-none">Nothing logged on this day.</div></li>') + '</ul>' +
