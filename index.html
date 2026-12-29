@@ -1893,7 +1893,7 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
 
     <div class="set" id="feedSet">
       <h3>Next feed</h3>
-      <p class="hint">Feeds, breast or bottle, are timed from when they start, so a feed that starts at 3:00 pm and runs until 3:30 pm still means the next one at 6:00 pm with a 3 hour gap. A top-up (a breast feed, or a bottle of 30 mL or less) that starts within an hour of the feed before it counts as part of it. A bigger bottle is a new feed. The same gap day and night.</p>
+      <p class="hint">Feeds, breast or bottle, are timed from when they start, so a feed that starts at 3:00 pm and runs until 3:30 pm still means the next one at 6:00 pm with a 3 hour gap. Any feed, breast or bottle, that starts within an hour of the start of the feed before it counts as part of it. The same gap day and night.</p>
       <div class="row"><span class="lbl">Between feeds</span><button class="btn" data-gap="gapDay" data-d="-15" aria-label="Shorter">&minus;</button><span class="gapval" id="gapDayV"></span><button class="btn" data-gap="gapDay" data-d="15" aria-label="Longer">+</button></div>
     </div>
 
@@ -1923,7 +1923,7 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
 (function () {
   'use strict';
 
-  var VERSION = '29 Dec 2026, v67';
+  var VERSION = '29 Dec 2026, v68';
 
   // ---------- small helpers ----------
   function $(id) { return document.getElementById(id); }
@@ -3483,12 +3483,12 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
   }
 
   var ANCHOR_WINDOW = 60 * 60000;   // a top-up within this long of the previous feed's start belongs to it
-  var TOPUP_ML = 30;                 // a bottle of more than this is a feed of its own, not a top-up (his ask: 10 to 30 mL)
-  // A top-up: a breast feed, or a bottle of 30 mL or less (or with no amount yet), within the hour of the feed before it.
-  function isTopUp(e) { return e.type === 'breast' || !(e.ml > TOPUP_ML); }
+  // A top-up: any feed, breast or bottle of any size, that starts within the hour of the start of the feed before it.
+  // Until v68 only a breast feed or a bottle of 30 mL or less counted; he chose any bottle (29 Dec: "Same feed").
+  function isTopUp() { return true; }
   // How the numbers count things (v67), the same everywhere (Today, History, Stats, the sleep plan, Ask, the widget):
   // - A feed is one sitting. A top-up (above) that starts within an hour of the start of the feed before it is part of
-  //   that feed, so a 70 mL bottle and a 30 mL top-up 20 minutes later count as 1 feed (the mL still add up).
+  //   that feed, so a 70 mL bottle and a 50 mL bottle 30 minutes later count as 1 feed (the mL still add up).
   // - A nap is one go at sleeping in the day. Day sleeps with NAP_JOIN or less awake between them are one nap: the
   //   sleep adds up, the few minutes awake don't count as sleep, and they aren't an awake time between naps.
   // - At night a wake is being up for WAKE_MIN or more between two sleeps.
@@ -3526,12 +3526,9 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
     list.forEach(function (e) {
       var isFeed = e.type === 'breast' || e.type === 'bottle';
       if (isFeed && !s.feed) s.feed = e;
-      // The next feed is counted from the last feed, breast or bottle. A top-up that starts within an hour of
-      // the one before it is the baby coming back for more, so the schedule stays with the first. A bottle over
-      // 30 mL is a new feed, so the schedule starts again from it.
-      if (isFeed && !s.anchorDone) {
-        if (!s.anchor || (s.anchor.start - e.start < ANCHOR_WINDOW && isTopUp(s.anchor))) s.anchor = e; else s.anchorDone = true;
-      }
+      // The next feed is counted from the start of the feed the last one belongs to: a feed that starts within an
+      // hour of the start of the one before it is the baby coming back for more (feedJoined), so the schedule stays
+      // with the first. Set after the loop.
       if (isFeed && e.running && !s.runFeed) s.runFeed = e;
       if (e.type === 'sleep' && e.running && !s.runSleep) s.runSleep = e;
       if (realSleep(e) && e.end && (!s.lastSleep || e.end > s.lastSleep.end)) s.lastSleep = e;
@@ -3542,6 +3539,7 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
         if (realSleep(e) && e.end) s.c.sleepMs += sleepLen(e);
       }
     });
+    if (s.feed) { var hd = feedJoined()[s.feed.id]; s.anchor = (hd && pip.entries[hd]) || s.feed; }
     return s;
   }
   // How long a sleep lasted, from falling asleep (after any settling) to waking.
@@ -6548,7 +6546,7 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
   function bDayLetter(ts) { return DAYS[new Date(ts + 12 * HOUR).getDay()].charAt(0); }
   // A sleep day: the night before it (from bedtime to 8 am) and its own naps (8 am to bedtime).
   var SLEEP_DAY_CAP = 'Each bar is the night before (from bedtime to 8 am) plus that day’s naps (8 am to bedtime). Today is so far.';
-  var COUNT_CAP = '<p class="b-cap">How it’s counted: a top-up (a breast feed, or a bottle of 30 mL or less) within an hour of a feed is part of that feed. Day sleeps with 20 minutes or less awake between them are one nap, and that stir isn’t an awake time. Longest sleep is the longest single stretch.</p>';
+  var COUNT_CAP = '<p class="b-cap">How it’s counted: any feed or top-up, breast or bottle, that starts within an hour of a feed’s start is part of that feed. Day sleeps with 20 minutes or less awake between them are one nap, and that stir isn’t an awake time. Longest sleep is the longest single stretch.</p>';
   var SLEEP_KEY = '<div class="b-key"><span><i class="sn"></i>Night sleep</span><span><i class="sd"></i>Day sleep</span></div>';
   function bSleepWords(x) { return (x.total / HOUR).toFixed(1) + ' hrs sleep (night ' + (x.night.ms / HOUR).toFixed(1) + ', day ' + (x.day.ms / HOUR).toFixed(1) + ')'; }
   function bSleepBars(days, key, now) {
@@ -7871,7 +7869,7 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
       }) +
       bSec('feeds', 'bottle', 'Next feed', 'Every ' + gapText(gapSetting('gapDay')), function () {
         return bGapField('gapDay', 'Time between feeds') +
-          '<p class="b-hint">Counted from the start of each feed, day and night. A top-up within an hour of the last feed (a breast feed or a bottle of 30 mL or less) counts as the same feed.</p>';
+          '<p class="b-hint">Counted from the start of each feed, day and night. A breast feed or bottle within an hour of the start of the last feed counts as the same feed.</p>';
       }) +
       bSec('bed', 'sleep', 'Bedtime', settings.pip.bed ? bAt(bDay0(Date.now()) + hm(settings.pip.bed) * MIN) : 'Worked out from the sleeps logged', function () {
         return '<div class="b-field"><label for="bBed">Bedtime to aim for</label><input class="b-in" id="bBed" type="time" value="' + bEsc(settings.pip.bed || '') + '">' +
@@ -8370,7 +8368,7 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
       nt = bNight(now); ln = bSleepIn(nt.from, nt.to); l24 = bSleepIn(now - DAY, now);
       dpart = bDayPart(now); t0 = dpart.to > dpart.from ? bSleepIn(dpart.from, dpart.to) : { ms: 0, n: 0, g: 0, longest: 0 }; s8 = bSleepIn(nt.from, now);
       var bedT = clockText(new Date(bBedAt(bDay0(now))));
-      L.push('How the totals count: a top-up (a breast feed, or a bottle of 30 mL or less) within an hour of the start of a feed is part of that feed, so it is not a feed of its own. Day sleeps with 20 minutes or less awake between them are one nap. At night a wake is 5 minutes or more awake between sleeps.');
+      L.push('How the totals count: any breast feed or bottle that starts within an hour of the start of a feed is part of that feed (a top-up), so it is not a feed of its own. Day sleeps with 20 minutes or less awake between them are one nap. At night a wake is 5 minutes or more awake between sleeps.');
       L.push('Her night runs from bedtime (' + bedT + ', or a little earlier if she went down early) to 8 am, and her day from 8 am to bedtime.');
       L.push('Sleep ' + (nt.tonight ? 'tonight so far' : 'last night') + ' (' + nt.label + '): ' + pdur(ln.ms) + ' in ' + ln.n + ' sleeps, longest stretch ' + pdur(ln.longest) + '.');
       L.push('Sleep since bedtime' + (nt.tonight ? '' : ' yesterday') + ': ' + pdur(s8.ms) + ' in ' + s8.n + ' sleeps.');
