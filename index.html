@@ -1923,7 +1923,7 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
 (function () {
   'use strict';
 
-  var VERSION = '27 Dec 2026, v63';
+  var VERSION = '29 Dec 2026, v64';
 
   // ---------- small helpers ----------
   function $(id) { return document.getElementById(id); }
@@ -3501,18 +3501,23 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
       }
       if (isFeed && e.running && !s.runFeed) s.runFeed = e;
       if (e.type === 'sleep' && e.running && !s.runSleep) s.runSleep = e;
-      if (e.type === 'sleep' && e.end && (!s.lastSleep || e.end > s.lastSleep.end)) s.lastSleep = e;
+      if (realSleep(e) && e.end && (!s.lastSleep || e.end > s.lastSleep.end)) s.lastSleep = e;
       if (e.type === 'breast' && !s.next && (e.side || e.lastSide)) s.next = (e.lastSide || e.side) === 'left' ? 'right' : 'left';
       if ((e.end || (e.running ? ms : e.start)) >= from) {
         if (isFeed) s.c.feeds++;
         if (e.type === 'nappy') { if (e.wet) s.c.wet++; if (e.dirty) s.c.dirty++; }
-        if (e.type === 'sleep' && e.end) s.c.sleepMs += sleepLen(e);
+        if (realSleep(e) && e.end) s.c.sleepMs += sleepLen(e);
       }
     });
     return s;
   }
   // How long a sleep lasted, from falling asleep (after any settling) to waking.
   function sleepLen(e) { return Math.max(0, (e.end || Date.now()) - (e.fell || e.start)); }
+  // Settling that never turned into sleep (still settling now, or stopped before she dropped off). It is awake time,
+  // so it is left out of every sleep total, nap count and average. Once Asleep is tapped the entry has fell and counts
+  // from then.
+  function noSleep(e) { return e.type === 'sleep' && !!e.settling && !e.fell; }
+  function realSleep(e) { return e.type === 'sleep' && !noSleep(e); }
   function pdur(ms) {
     if (!(ms > 0)) ms = 0;
     var m = Math.floor(ms / MIN), h = Math.floor(m / 60), r = m % 60;
@@ -4969,7 +4974,7 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
       if (e.start < from || e.start >= now) return;
       var t = e.start >= recent ? r : b;
       if (e.type === 'breast' || e.type === 'bottle') t.feeds++;
-      if (e.type === 'sleep' && e.end) { t.sleep += sleepLen(e); t.naps++; }
+      if (realSleep(e) && e.end) { t.sleep += sleepLen(e); t.naps++; }
       if (e.type === 'mood' && (e.mood === 'fussy' || e.mood === 'crying')) t.fuss++;
     });
     var out = [], rf = r.feeds / 3, bf = b.feeds / 7, rs = r.sleep / 3, bs = b.sleep / 7;
@@ -5013,7 +5018,7 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
     return learnMemo.v;
   }
   function sleepLearnNow(now) {
-    var from = now - 7 * DAY, list = pipList().filter(function (e) { return e.type === 'sleep' && e.end && !e.running && e.start >= from && e.start < now; });
+    var from = now - 7 * DAY, list = pipList().filter(function (e) { return realSleep(e) && e.end && !e.running && e.start >= from && e.start < now; });
     list = list.slice().sort(function (a, b) { return a.start - b.start; });
     var beds = {}, i;
     for (i = 0; i < list.length; i++) {
@@ -5462,7 +5467,7 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
       if (e.type === 'bottle') c.bottleMl += e.ml || 0;
       if (e.type === 'pump') c.pumpMl += (e.leftMl || 0) + (e.rightMl || 0);
       if (e.type === 'nappy') { if (e.wet) c.wet++; if (e.dirty) c.dirty++; }
-      if (e.type === 'sleep' && e.end) { c.sleepMs += sleepLen(e); c.naps++; }
+      if (realSleep(e) && e.end) { c.sleepMs += sleepLen(e); c.naps++; }
       if (e.type === 'mood') { c.moods++; if (e.mood === 'fussy' || e.mood === 'crying') c.fuss++; }
     });
     return c;
@@ -5491,7 +5496,7 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
   }
   function bAvgGap() { var g = bFeedGaps(3); return g.length ? g.reduce(function (s, x) { return s + x; }, 0) / g.length : null; }
   function bLongestSleep(days) {
-    var s = pipList().filter(function (e) { return e.type === 'sleep' && e.end && e.start > Date.now() - (days || 7) * DAY; });
+    var s = pipList().filter(function (e) { return realSleep(e) && e.end && e.start > Date.now() - (days || 7) * DAY; });
     return s.length ? s.reduce(function (m, e) { return Math.max(m, sleepLen(e)); }, 0) : null;
   }
   function bWeights() { return pipList().filter(function (e) { return e.type === 'growth' && e.weightG; }).sort(function (a, b) { return a.start - b.start; }); }
@@ -5522,7 +5527,7 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
     return '<details><summary>Estimated sleep stages</summary>' + bList(rows) + '<p class="b-hint">A guide from her age and the length of the sleep, not a measurement.</p></details>';
   }
   function sleepKinds(e) {
-    if (e.type !== 'sleep' || e.running || !e.end) return null;
+    if (!realSleep(e) || e.running || !e.end) return null;
     var m = Math.floor(sleepLen(e) / MIN);
     if (m < 1 || !youngAt(e.fell || e.start)) return null;
     var act = Math.floor(m / CYCLE) * ACTIVE + Math.min(m % CYCLE, ACTIVE);
@@ -5577,6 +5582,7 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
       case 'sleep':
         if (e.running) return { t: 'Sleep', d: e.settling ? 'settling now' : 'asleep now' };
         var k = sleepKinds(e);
+        if (noSleep(e) && e.end) return { t: 'Settling', d: 'no sleep, ' + pdur(e.end - e.start) };
         return { t: 'Sleep', d: e.end ? pdur(sleepLen(e)) + (e.fell ? ', settled in ' + pdur(e.fell - e.start) : '') + (k ? ' (' + kindText(k) + ')' : '') : 'still going' };
       case 'growth':
         bits = [];
@@ -6482,7 +6488,7 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
   // The sleeps of one sleep day, each saying how much of it was night and how much day.
   function bSleepPick(ts, now) {
     var x = bSleepSplit(ts, now), rows = pipList().filter(function (e) {
-      return e.type === 'sleep' && (e.fell || e.start) < Math.min(x.to, now) && (e.end || now) > x.from;
+      return realSleep(e) && (e.fell || e.start) < Math.min(x.to, now) && (e.end || now) > x.from;
     }).slice().sort(function (a, b) { return (a.fell || a.start) - (b.fell || b.start); });
     function over(s, en, a, b) { return Math.max(0, Math.min(en, b) - Math.max(s, a)); }
     return '<p><i class="sn"></i><b>Night ' + pdur(x.night.ms) + '</b>' + (x.night.longest ? ', longest ' + pdur(x.night.longest) : '') + ' (' + bAt(x.from) + ' to ' + bAt(x.morning) + ')<br>' +
@@ -6524,7 +6530,7 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
       var cuts = [from, bNightStart(addDays(d.ts, -1)), d.ts + NIGHT_TO * HOUR, bNightStart(d.ts), to];
       pipList().forEach(function (e) {
         var i, s, en;
-        if (e.type === 'sleep') {
+        if (realSleep(e)) {
           for (i = 0; i < 4; i++) {
             s = Math.max(e.fell || e.start, cuts[i], from); en = Math.min(e.end || now, cuts[i + 1], to);
             if (en > s) h += '<i class="' + (i % 2 ? 'sn' : 'sd') + '" style="left:' + pc(s - from) + '%;width:' + Math.max(0.4, +pc(en - s)) + '%"></i>';
@@ -6589,7 +6595,7 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
   function bNightStart(day0) {
     var bed = bBedAt(day0), from = bed;
     pipList().forEach(function (e) {
-      if (e.type !== 'sleep') return;
+      if (!realSleep(e)) return;
       var s = e.fell || e.start;
       if (s >= bed - HOUR && s < from && (e.end || Date.now()) >= bed + 30 * MIN) from = s;
     });
@@ -6613,7 +6619,7 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
   function bSleepIn(from, to) {
     var t = 0, n = 0, longest = 0;
     pipList().forEach(function (e) {
-      if (e.type !== 'sleep') return;
+      if (!realSleep(e)) return;
       var s = Math.max(e.fell || e.start, from), en = Math.min(e.end || Date.now(), to);
       if (en > s) { t += en - s; n++; longest = Math.max(longest, en - s); }
     });
@@ -7252,7 +7258,7 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
   function statSleeps() {
     var k = pip.rev + '|' + (settings.pip.bed || '') + '|' + Math.floor(Date.now() / (10 * MIN));
     if (statMemo.key !== k) { statMemo.key = k; statMemo.days = {}; statMemo.sleeps = null; }
-    if (!statMemo.sleeps) statMemo.sleeps = pipList().filter(function (e) { return e.type === 'sleep' && e.end && !e.running; })
+    if (!statMemo.sleeps) statMemo.sleeps = pipList().filter(function (e) { return realSleep(e) && e.end && !e.running; })
       .slice().sort(function (a, b) { return (a.fell || a.start) - (b.fell || b.start); });
     return statMemo.sleeps;
   }
@@ -8243,6 +8249,7 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
     function line(e) {
       var d = bDesc(e), st, took = '';
       if (e.type === 'sleep') {
+        if (noSleep(e)) return when(e.start) + (e.end ? ' to ' + clockText(new Date(e.end)) + ', settling with no sleep (' + pdur(e.end - e.start) + ')' : ', settling now, not asleep yet (' + pdur(now - e.start) + ' so far)');
         st = e.fell || e.start;
         if (e.fell && e.fell - e.start >= 60000) took = ', took ' + pdur(e.fell - e.start) + ' to settle';
         return when(st) + (e.end ? ' to ' + (sameDay(st, e.end) ? clockText(new Date(e.end)) : when(e.end)) + ', Sleep of ' + pdur(sleepLen(e)) + took : ', Sleep, still asleep after ' + pdur(now - st) + took);
@@ -8262,7 +8269,7 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
       var ls = null, lf = null, lp = null, t0, ln, nt, l24, s8, dpart;
       for (i = 0; i < list.length && !(ls && lf && lp); i++) {
         e = list[i];
-        if (!ls && e.type === 'sleep') ls = e;
+        if (!ls && realSleep(e)) ls = e;
         if (!lf && (e.type === 'breast' || e.type === 'bottle')) lf = e;
         if (!lp && e.type === 'nappy') lp = e;
       }
@@ -8705,11 +8712,14 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
     fresh(function () {
       var e = pip.entries[id], now = Date.now();
       if (!e || e.deleted || !e.running) return;
+      var settleOnly = noSleep(e);
       doLog(function (a) {
         a.edit(e, function (x) {
           if (x.type === 'breast') feedFinish(x, now);
+          else if (noSleep(x)) { x.type = 'settle'; x.end = now; x.running = false; x.settling = false; }
           else { x.end = now; x.running = false; }
         });
+        if (settleOnly) return 'Logged: no sleep after ' + pdur(now - e.start);
         return e.type === 'breast' ? 'Feed saved, ' + pdur((e.leftMs || 0) + (e.rightMs || 0)) : (BNAMES[e.type] || 'Entry') + ' saved, ' + pdur(now - e.start);
       });
     });

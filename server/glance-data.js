@@ -50,6 +50,9 @@ const hourOf = (ms, off) => shifted(ms, off).getUTCHours();
 const minutesOf = (ms, off) => { const d = shifted(ms, off); return d.getUTCHours() * 60 + d.getUTCMinutes(); };
 const day0 = (ms, off) => Math.floor((ms + off * MIN) / DAY) * DAY - off * MIN;   // the real time of local midnight
 const sleepLen = (e, now) => Math.max(0, (e.end || now) - (e.fell || e.start));
+// Settling that never turned into sleep (still settling, or stopped before she dropped off) is awake time, so it is
+// left out of every sleep figure, the same as noSleep / realSleep in index.html.
+const realSleep = (e) => e.type === 'sleep' && !(e.settling && !e.fell);
 
 function wakeBand(days) {
   if (typeof days !== 'number') return null;
@@ -60,7 +63,7 @@ function wakeBand(days) {
 // Bedtime learnt from the last week of nights: the usual time the first long sleep after 5 pm starts.
 function sleepLearn(all, now, off) {
   const from = now - 7 * DAY;
-  const list = all.filter((e) => e.type === 'sleep' && e.end && !e.running && e.start >= from && e.start < now)
+  const list = all.filter((e) => realSleep(e) && e.end && !e.running && e.start >= from && e.start < now)
     .sort((a, b) => a.start - b.start);
   const beds = {};
   for (const e of list) {
@@ -81,12 +84,12 @@ const NIGHT_TO = 8;
 function sleepAvg(all, now, off, bed, learntBed) {
   let m = HHMM.test(bed) ? (+bed.slice(0, 2)) * 60 + (+bed.slice(3)) : learntBed !== null ? Math.round(learntBed / 5) * 5 : null;
   if (m === null || m < 16 * 60) m = 20 * 60;
-  const sleeps = all.filter((e) => e.type === 'sleep' && e.end && !e.running).sort((a, b) => (a.fell || a.start) - (b.fell || b.start));
+  const sleeps = all.filter((e) => realSleep(e) && e.end && !e.running).sort((a, b) => (a.fell || a.start) - (b.fell || b.start));
   const nightStart = (d) => {
     const b = d + m * MIN;
     let f = b;
     for (const e of all) {
-      if (e.type !== 'sleep') continue;
+      if (!realSleep(e)) continue;
       const s = e.fell || e.start;
       if (s >= b - HOUR && s < f && (e.end || now) >= b + 30 * MIN) f = s;
     }
@@ -103,7 +106,7 @@ function sleepAvg(all, now, off, bed, learntBed) {
     }
     // Any sleep at all from the night before through the day (Stats leaves out days with none).
     const from = nightStart(d - DAY);
-    for (const e of all) if (e.type === 'sleep') { const s = Math.max(e.fell || e.start, from), en = Math.min(e.end || now, to, now); if (en > s) sleep += en - s; }
+    for (const e of all) if (realSleep(e)) { const s = Math.max(e.fell || e.start, from), en = Math.min(e.end || now, to, now); if (en > s) sleep += en - s; }
     return { gaps, naps, napSum, sleep };
   };
   const t = day0(now, off), memo = {};
@@ -152,7 +155,7 @@ export function sleepPlan({ all, now, off = 0, dob = '', due = '', basis = 'due'
   const sleeps = all.filter((e) => e.type === 'sleep');
   const run = sleeps.filter((e) => e.running).sort((a, b) => b.start - a.start)[0];
   let last = null;
-  for (const e of sleeps) if (e.end && (!last || e.end > last.end)) last = e;
+  for (const e of sleeps) if (realSleep(e) && e.end && (!last || e.end > last.end)) last = e;
   if (run) {
     p.state = run.settling ? 'settling' : 'asleep';
     p.since = run.fell || run.start;
@@ -227,9 +230,9 @@ export function buildGlance({ entries, gap, baby, stash, room, now, off, age, zp
     ml: lastFeed.type === 'bottle' && num(lastFeed.ml) && lastFeed.ml > 0 ? lastFeed.ml : null,
   };
 
-  const lastSleep = newest(all, (e) => e.type === 'sleep');
+  const lastSleep = newest(all, (e) => realSleep(e) || (e.type === 'sleep' && e.running));
   const sleep = lastSleep && (lastSleep.running
-    ? { asleep: true, since: lastSleep.start }
+    ? (realSleep(lastSleep) ? { asleep: true, since: lastSleep.fell || lastSleep.start } : { asleep: false, settling: true, since: lastSleep.start })
     : { asleep: false, since: num(lastSleep.end) ? lastSleep.end : lastSleep.start });
 
   const lastNappy = newest(all, (e) => e.type === 'nappy');
@@ -246,7 +249,7 @@ export function buildGlance({ entries, gap, baby, stash, room, now, off, age, zp
   // feeds and nappies by when they started, all real times. Settling isn't sleep, the same as on the ribbon.
   const last24 = { sleepMs: 0, sleeps: [], feeds: [], wet: [], dirty: [] };
   for (const e of all.slice().sort((a, b) => a.start - b.start)) {
-    if (e.type === 'sleep' && !e.settling && (e.running || num(e.end))) {
+    if (realSleep(e) && (e.running || num(e.end))) {
       const a = Math.max(e.fell || e.start, now - DAY), b = Math.min(e.running ? now : e.end, now);
       if (b > a) { last24.sleeps.push([a, e.running ? null : b]); last24.sleepMs += b - a; }   // null: still asleep
     } else if (e.start >= now - DAY) {
