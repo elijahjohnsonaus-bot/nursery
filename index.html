@@ -1923,7 +1923,7 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
 (function () {
   'use strict';
 
-  var VERSION = '29 Dec 2026, v64';
+  var VERSION = '29 Dec 2026, v65';
 
   // ---------- small helpers ----------
   function $(id) { return document.getElementById(id); }
@@ -3457,6 +3457,7 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
       pip.cursor = d.seq || pip.cursor;
       pip.at = Date.now();
       pip.status = 'ok';
+      pipTidySettles();
       pipStore();   // every entry is kept, because the Baby page shows the whole history
     }).catch(function () {
       clearTimeout(timer);
@@ -3723,6 +3724,21 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
   function pipSoon() { clearTimeout(pip.soon); pip.soon = setTimeout(pipLoad, 400); }
 
   // Save one entry locally and queue it to send.
+  // Settling that was stopped before she dropped off (before v64, History's stop button did this) was saved as a sleep
+  // with no Asleep time. It is a settle with no sleep, the same as No sleep on the settling timer, so after each sync
+  // any such entry is turned into one. Nothing is deleted: the entry keeps its id, times and who logged it, and gains
+  // tidied so it can be told apart. Runs on whichever screen syncs first; the change reaches the others by sync.
+  function pipTidySettles() {
+    var n = 0, k, e, x;
+    for (k in pip.entries) {
+      e = pip.entries[k];
+      if (!e || e.deleted || e.type !== 'sleep' || e.running || !e.end || !noSleep(e) || pip.outbox[k]) continue;
+      x = JSON.parse(JSON.stringify(e));
+      x.type = 'settle'; x.settling = false; x.tidied = 'settle-v65';
+      pipPut(x); n++;
+    }
+    if (n) { save('nursery.tidiedSettles', { n: n + ((load('nursery.tidiedSettles') || {}).n || 0), at: Date.now() }); toast(n === 1 ? '1 past settle with no sleep fixed, it no longer counts as sleep' : n + ' past settles with no sleep fixed, they no longer count as sleep', false); }
+  }
   function pipPut(e) {
     e.updated = Math.max(Date.now(), (e.updated || 0) + 1);   // always newer than the copy it replaces
     e.by = e.by || logBy();
@@ -5545,6 +5561,7 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
       case 'bottle': return { t: d.t, v: (e.ml || 0) + ' mL', d: e.kind === 'formula' ? 'Formula' : 'Expressed' };
       case 'sleep':
         if (!e.end) return { t: d.t, v: '', d: d.d };
+        if (noSleep(e)) return { t: 'Settling', v: pdur(e.end - e.start), d: 'No sleep' };
         k = sleepKinds(e);
         if (e.fell) out.push('settled in ' + pdur(e.fell - e.start));
         if (k) out.push(kindText(k));
@@ -5605,7 +5622,7 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
   }
   function bRow(e) {
     var d = bLine(e), by = e.by === 'Nursery screen' ? 'Nursery' : e.by;
-    return '<li><button class="b-ti" data-t="' + bEsc(e.type) + '" data-b="edit" data-v="' + bEsc(e.id) + '"><span class="b-tt">' + bAt(e.start) + '</span><span class="b-dot"></span><span class="b-tb"><b>' + bEsc(d.t) + '</b>' + (d.v ? '<span class="b-rv">' + bEsc(d.v) + '</span>' : '') +
+    return '<li><button class="b-ti" data-t="' + bEsc(e.type) + '" data-b="edit" data-v="' + bEsc(e.id) + '"><span class="b-tt">' + bAt(e.type === 'sleep' && e.fell ? e.fell : e.start) + '</span><span class="b-dot"></span><span class="b-tb"><b>' + bEsc(d.t) + '</b>' + (d.v ? '<span class="b-rv">' + bEsc(d.v) + '</span>' : '') +
       (e.running ? '<span class="b-live">' + bEsc(d.live || 'live') + '</span>' : '') + (d.d ? '<small>' + bEsc(d.d) + '</small>' : '') + '</span>' + (by ? '<span class="b-by">' + bEsc(by) + '</span>' : '') + '</button></li>';
   }
 
@@ -6749,7 +6766,7 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
   function zpNightOf(ts) {
     var from = bNightStart(ts), to = addDays(ts, 1) + NIGHT_TO * HOUR, n = 0, settle = null;
     pipList().forEach(function (e) {
-      if (e.type !== 'sleep') return;
+      if (!realSleep(e)) return;
       var s = e.fell || e.start;
       if (s >= from - 15 * MIN && s < to && (e.end || Date.now()) > from) {
         n++;
@@ -8797,9 +8814,9 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
   function bExportCsv() {
     var cols = ['date', 'time', 'type', 'detail', 'duration_min', 'ml', 'logged_by', 'est_active_min', 'est_quiet_min'];
     var rows = pipList().slice().sort(function (a, b) { return a.start - b.start; }).map(function (e) {
-      var d = bDesc(e), x = new Date(e.start), ml = e.ml || ((e.leftMl || 0) + (e.rightMl || 0)) || '', k = sleepKinds(e);
-      return [x.getDate() + '/' + (x.getMonth() + 1) + '/' + x.getFullYear(), bPad(x.getHours()) + ':' + bPad(x.getMinutes()) + ':' + bPad(x.getSeconds()), e.type, d.t + (d.d ? ': ' + d.d : ''),
-        e.end ? Math.round((e.type === 'sleep' ? sleepLen(e) : e.end - e.start) / MIN) : '', ml, e.by || '',
+      var d = bDesc(e), x = new Date(e.type === 'sleep' && e.fell ? e.fell : e.start), ml = e.ml || ((e.leftMl || 0) + (e.rightMl || 0)) || '', k = sleepKinds(e);
+      return [x.getDate() + '/' + (x.getMonth() + 1) + '/' + x.getFullYear(), bPad(x.getHours()) + ':' + bPad(x.getMinutes()) + ':' + bPad(x.getSeconds()), noSleep(e) ? 'settle' : e.type, d.t + (d.d ? ': ' + d.d : ''),
+        e.end ? Math.round((realSleep(e) ? sleepLen(e) : e.end - e.start) / MIN) : '', ml, e.by || '',
         k ? k.active / MIN : '', k ? k.quiet / MIN : '']
         .map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(',');
     });
