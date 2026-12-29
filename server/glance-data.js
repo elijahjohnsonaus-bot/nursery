@@ -53,6 +53,20 @@ const sleepLen = (e, now) => Math.max(0, (e.end || now) - (e.fell || e.start));
 // Settling that never turned into sleep (still settling, or stopped before she dropped off) is awake time, so it is
 // left out of every sleep figure, the same as noSleep / realSleep in index.html.
 const realSleep = (e) => e.type === 'sleep' && !(e.settling && !e.fell);
+// How things are counted, the same as index.html (v67): a top-up (a breast feed, or a bottle of 30 mL or less) that
+// starts within an hour of the start of the feed before it is part of that feed; day sleeps with NAP_JOIN or less
+// awake between them are one nap, and that stir isn't an awake time.
+const NAP_JOIN = 20 * MIN;
+const topUp = (e) => e.type === 'breast' || !(num(e.ml) && e.ml > 30);
+function feedHeads(all) {
+  const heads = new Set();
+  let head = null;
+  for (const e of all.filter(isFeed).sort((a, b) => a.start - b.start)) {
+    if (head && e.start - head.start < HOUR && topUp(e)) continue;
+    head = e; heads.add(e);
+  }
+  return heads;
+}
 
 function wakeBand(days) {
   if (typeof days !== 'number') return null;
@@ -97,11 +111,14 @@ function sleepAvg(all, now, off, bed, learntBed) {
   };
   const dayOf = (d) => {
     const morning = d + NIGHT_TO * HOUR, to = nightStart(d), gaps = [];
-    let naps = 0, napSum = 0, sleep = 0, prev = null;
+    let naps = 0, napSum = 0, sleep = 0, prev = null, last = null;
     for (const e of sleeps) {
       const st = e.fell || e.start;
-      if (st >= morning && st < to) { naps++; napSum += sleepLen(e, now); }
-      if (prev && prev.end >= morning && prev.end < to && st < to) { const g = st - prev.end; if (g >= 10 * MIN && g <= 6 * HOUR) gaps.push(g); }
+      if (st >= morning && st < to) {
+        if (last && st - last.end <= NAP_JOIN) { last.end = Math.max(last.end, e.end); napSum += sleepLen(e, now); }
+        else { naps++; napSum += sleepLen(e, now); last = { end: e.end }; }
+      }
+      if (prev && prev.end >= morning && prev.end < to && st < to) { const g = st - prev.end; if (g > NAP_JOIN && g <= 6 * HOUR) gaps.push(g); }
       prev = e;
     }
     // Any sleep at all from the night before through the day (Stats leaves out days with none).
@@ -215,7 +232,6 @@ export function buildGlance({ entries, gap, baby, stash, room, now, off, age, zp
   if (lastFeed) {
     const feeds = all.filter(isFeed).sort((a, b) => b.start - a.start);
     // A top-up is a breast feed or a bottle of 30 mL or less; a bigger bottle is a feed of its own.
-    const topUp = (e) => e.type === 'breast' || !(num(e.ml) && e.ml > 30);
     for (const e of feeds) { if (e === lastFeed) continue; if (anchor.start - e.start < HOUR && topUp(anchor)) anchor = e; else break; }
   }
   const feed = lastFeed && {
@@ -239,10 +255,10 @@ export function buildGlance({ entries, gap, baby, stash, room, now, off, age, zp
   const nappy = lastNappy && { at: lastNappy.start, wet: !!lastNappy.wet, dirty: !!lastNappy.dirty };
 
   // The last 24 hours (not since 12 am), whatever the name says: widgets show it as "Last 24 h".
-  const day = { feeds: 0, wet: 0, dirty: 0 };
+  const day = { feeds: 0, wet: 0, dirty: 0 }, heads = feedHeads(all);
   for (const e of all) {
     if (e.start < now - DAY) continue;
-    if (isFeed(e)) day.feeds++;
+    if (heads.has(e)) day.feeds++;
     else if (e.type === 'nappy') { if (e.wet) day.wet++; if (e.dirty) day.dirty++; }
   }
 
