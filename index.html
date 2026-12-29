@@ -1923,7 +1923,7 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
 (function () {
   'use strict';
 
-  var VERSION = '29 Dec 2026, v65';
+  var VERSION = '29 Dec 2026, v66';
 
   // ---------- small helpers ----------
   function $(id) { return document.getElementById(id); }
@@ -4888,6 +4888,8 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
   function bChev() { return '<svg class="b-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + BICON.chev + '</svg>'; }
   function bPad(n) { return (n < 10 ? '0' : '') + n; }
   function bAt(ms) { return clockText(new Date(ms)); }
+  // A time with its day when it isn't today: '9:15 pm yesterday', '7:30 pm Sat 27 Dec'. Every number says where it counts from.
+  function bFromText(ms) { var d = bDay0(ms), t = bDay0(Date.now()); return bAt(ms) + (d === t ? '' : d === addDays(t, -1) ? ' yesterday' : ' ' + bDayName(ms)); }
   function bDay0(ms) { return startOfDay(new Date(ms)).getTime(); }
   function bDayName(ms) {
     var t = bDay0(Date.now()), d = bDay0(ms), x = new Date(ms);
@@ -5488,6 +5490,7 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
     });
     return c;
   }
+  function bWindow(from, to) { return pipList().filter(function (e) { return e.start >= from && e.start < to; }); }
   function bWindow24() { var from = Date.now() - DAY; return pipList().filter(function (e) { return bEnd(e) >= from; }); }
   function bOn(ms) { var from = bDay0(ms), to = addDays(from, 1); return pipList().filter(function (e) { return e.start >= from && e.start < to; }); }
   function bAgeDays() { var a = ageNow(); return a.born; }
@@ -6290,13 +6293,13 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
     return bAskHtml() + bSetupHtml() + '<div class="b-today"><div class="b-l">' + wnDueHtml() + '<div class="b-sky"><div class="sky" id="bSky" aria-hidden="true"></div><div id="bHero"></div></div>' + bRunHtml() + '<div id="bSleep"></div>' + bActsHtml() +
       '<button class="b-cry" data-b="cry">' + bIcon('cry') + '<span>' + bEsc(say('Crying? See what to check')) + '</span>' + bChev() + '</button></div>' +
       '<div class="b-r">' + wnCardHtml() + bVaxCard() +
-      '<div class="b-sh"><h2>Last 24 hours</h2></div>' +
+      '<div class="b-sh"><h2>Last 24 hours</h2><span>Since ' + bEsc(bFromText(now - DAY)) + '</span></div>' +
       '<div class="b-24">' + bRibbonHtml(now) + '<div class="b-counts"><div class="b-count"><b>' + c.feeds + '</b><span><i class="k-f"></i><i class="k-b"></i>feeds</span></div>' +
       '<div class="b-count' + cls(c.wet, wt) + '"><b>' + c.wet + '</b><span><i class="k-n"></i>wet</span></div>' +
       '<div class="b-count' + cls(c.dirty, dt) + '"><b>' + c.dirty + '</b><span><i class="k-d"></i>dirty</span></div>' +
       '<div class="b-count"><b>' + (c.sleepMs / HOUR).toFixed(1) + '</b><span><i class="k-s"></i>hrs sleep</span></div></div></div>' +
-      (guide || extra.length ? '<p class="b-note">' + bEsc((extra.length ? extra.join(', ') + '. ' : '') + (guide ? 'Guide: ' + wt + ' wet and ' + dt + ' dirty a day.' : '')) + '</p>' : '') +
-      '<div class="b-sh"><h2>Today</h2>' + (today.length ? '<span>' + today.length + (today.length === 1 ? ' entry' : ' entries') + '</span>' : '') + '</div><ul class="b-list">' +
+      (guide || extra.length ? '<p class="b-note">' + bEsc((extra.length ? extra.join(', ') + '. ' : '') + (guide ? 'Guide: ' + wt + ' wet and ' + dt + ' dirty in 24 hours.' : '')) + '</p>' : '') +
+      '<div class="b-sh"><h2>Today</h2><span>Since 12 am' + (today.length ? ', ' + today.length + (today.length === 1 ? ' entry' : ' entries') : '') + '</span></div><ul class="b-list">' +
       (today.length ? shown.map(bRow).join('') : '<li><div class="b-none">Nothing logged today yet.</div></li>') + '</ul>' +
       (today.length > 6 ? '<div class="b-stack"><button class="b-btn g" data-b="today-all">' + (Baby.allDay ? 'Show fewer' : 'Show all ' + today.length) + '</button></div>' : '') +
       '<div class="b-end">' + play + bCheerHtml() + '</div></div></div>';
@@ -6476,10 +6479,25 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
   }
 
   // ---------- History: one day at a time, or the week ----------
+  // The day's own totals, 12 am to 12 am (to now for today): feeds and nappies by when they started, and the sleep that
+  // fell inside the day, so a sleep over midnight counts its part on each side. Settling isn't sleep.
+  function bDaySum(d0, now) {
+    var to = Math.min(addDays(d0, 1), now), c = bCounts(bOn(d0 + 12 * HOUR)), sl = to > d0 ? bSleepIn(d0, to) : { ms: 0, n: 0, longest: 0 }, extra = [];
+    if (c.breastMs) extra.push(pdur(c.breastMs) + ' at the breast');
+    if (c.bottleMl) extra.push(c.bottleMl + ' mL in bottles');
+    if (sl.n) extra.push(sl.n + (sl.n === 1 ? ' sleep' : ' sleeps') + (sl.longest ? ', longest ' + pdur(sl.longest) : ''));
+    return '<div class="b-sh"><h2>Totals</h2><span>' + (to < addDays(d0, 1) ? '12 am to now' : '12 am to 12 am') + '</span></div>' +
+      '<div class="b-counts"><div class="b-count"><b>' + c.feeds + '</b><span><i class="k-f"></i><i class="k-b"></i>' + (c.feeds === 1 ? 'feed' : 'feeds') + '</span></div>' +
+      '<div class="b-count"><b>' + (sl.ms / HOUR).toFixed(1) + '</b><span><i class="k-s"></i>hrs sleep</span></div>' +
+      '<div class="b-count"><b>' + c.wet + '</b><span><i class="k-n"></i>wet</span></div>' +
+      '<div class="b-count"><b>' + c.dirty + '</b><span><i class="k-d"></i>dirty</span></div></div>' +
+      (extra.length ? '<p class="b-note">' + bEsc(extra.join('. ') + '.') + '</p>' : '');
+  }
   function bDayHtml() {
-    var list = bOn(Baby.day), c = bCounts(list), isToday = bDay0(Baby.day) >= bDay0(Date.now());
-    return '<div class="b-dn"><div><p class="b-dl">' + bEsc(bDayName(Baby.day)) + '</p><p class="b-soft">' + c.feeds + (c.feeds === 1 ? ' feed, ' : ' feeds, ') + c.wet + ' wet, ' + c.dirty + ' dirty, ' + bSleepWords(bSleepSplit(bDay0(Baby.day), Date.now())) + '</p></div>' +
+    var now = Date.now(), d0 = bDay0(Baby.day), list = bOn(Baby.day), isToday = d0 >= bDay0(now);
+    return '<div class="b-dn"><div><p class="b-dl">' + bEsc(bDayName(Baby.day)) + '</p><p class="b-soft">' + (isToday ? 'From 12 am to now' : bEsc(bDate(d0)) + ', 12 am to 12 am') + '</p></div>' +
       '<button class="b-sq" data-b="prev" aria-label="Previous day">' + bIcon('chevl') + '</button><button class="b-sq" data-b="next" aria-label="Next day"' + (isToday ? ' disabled' : '') + '>' + bIcon('chev') + '</button></div>' +
+      bDaySum(d0, now) + '<div class="b-sh"><h2>Entries</h2>' + (list.length ? '<span>' + list.length + (list.length === 1 ? ' entry' : ' entries') + '</span>' : '') + '</div>' +
       '<ul class="b-list">' + (list.length ? list.map(bRow).join('') : '<li><div class="b-none">Nothing logged on this day.</div></li>') + '</ul>' +
       '<div class="b-stack" style="margin-top:1em"><button class="b-btn g" data-b="addpast">Add an entry for this day</button></div>';
   }
@@ -6494,6 +6512,8 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
     }).join('') + '</div>';
   }
   function bDayLetter(ts) { return DAYS[new Date(ts + 12 * HOUR).getDay()].charAt(0); }
+  // A sleep day: the night before it (from bedtime to 8 am) and its own naps (8 am to bedtime).
+  var SLEEP_DAY_CAP = 'Each bar is the night before (from bedtime to 8 am) plus that day’s naps (8 am to bedtime). Today is so far.';
   var SLEEP_KEY = '<div class="b-key"><span><i class="sn"></i>Night sleep</span><span><i class="sd"></i>Day sleep</span></div>';
   function bSleepWords(x) { return (x.total / HOUR).toFixed(1) + ' hrs sleep (night ' + (x.night.ms / HOUR).toFixed(1) + ', day ' + (x.day.ms / HOUR).toFixed(1) + ')'; }
   function bSleepBars(days, key, now) {
@@ -6574,21 +6594,28 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
   function bWeekStatsHtml() {
     var now = Date.now(), days = bLastDays(7), gaps = bFeedGaps(7), gap = gaps.length ? gaps.reduce(function (s, x) { return s + x; }, 0) / gaps.length : null, longGap = gaps.length ? Math.max.apply(null, gaps) : null;
     var sleep = bLongestSleep(7), w = bWeights(), latest = w[w.length - 1], cs = days.map(function (d) { return bCounts(d.list); });
-    var split = days.map(function (d) { return bSleepSplit(d.ts, now); });
+    // The averages are over the 7 whole days before today, so half a day doesn't pull them down. The bars show today so far.
+    var t0 = bDay0(now), full = [], i;
+    for (i = 7; i >= 1; i--) full.push(addDays(t0, -i));
+    var fc = full.map(function (ts) { return bCounts(bOn(ts + 12 * HOUR)); }), split = full.map(function (ts) { return bSleepSplit(ts, now); });
+    var span = bShortDate(full[0]) + ' to ' + bShortDate(full[6]);
     function mean(f) { return (split.reduce(function (t, x) { return t + f(x); }, 0) / split.length / HOUR).toFixed(1); }
-    function avg(k) { return cs.reduce(function (s, c) { return s + c[k]; }, 0) / cs.length; }
+    function avg(k) { return fc.reduce(function (s, c) { return s + c[k]; }, 0) / fc.length; }
     return '<div class="b-sh"><h2>Rhythm</h2><span>Last 7 days</span></div>' + bRhythm(days) +
+      '<div class="b-sh"><h2>Daily averages</h2><span>' + bEsc(span) + '</span></div>' +
+      '<div class="b-stats"><div class="b-stat"><b>' + avg('feeds').toFixed(1) + '</b><span>Feeds a day (each day 12 am to 12 am)</span></div>' +
+      '<div class="b-stat"><b>' + mean(function (x) { return x.total; }) + ' h</b><span>Sleep a day (night ' + mean(function (x) { return x.night.ms; }) + ' h from bedtime to 8 am, day ' + mean(function (x) { return x.day.ms; }) + ' h)</span></div>' +
+      '<div class="b-stat"><b>' + avg('wet').toFixed(1) + ' / ' + avg('dirty').toFixed(1) + '</b><span>Wet and dirty nappies a day (12 am to 12 am)</span></div></div>' +
+      '<p class="b-cap">The 7 whole days before today.</p>' +
+      '<div class="b-sh"><h2>The last 7 days</h2><span>' + bEsc('Since ' + bFromText(now - 7 * DAY)) + '</span></div>' +
       '<div class="b-stats"><div class="b-stat"><b>' + (gap ? pdur(gap) : '–') + '</b><span>Usual time between feeds (start to start)</span></div>' +
       '<div class="b-stat"><b>' + (longGap ? pdur(longGap) : '–') + '</b><span>Longest stretch between feeds</span></div>' +
       '<div class="b-stat"><b>' + (sleep ? pdur(sleep) : '–') + '</b><span>Longest sleep</span></div>' +
-      '<div class="b-stat"><b>' + avg('feeds').toFixed(1) + '</b><span>Feeds a day</span></div>' +
-      '<div class="b-stat"><b>' + mean(function (x) { return x.total; }) + ' h</b><span>Sleep a day (night ' + mean(function (x) { return x.night.ms; }) + ' h, day ' + mean(function (x) { return x.day.ms; }) + ' h)</span></div>' +
-      '<div class="b-stat"><b>' + avg('wet').toFixed(1) + ' / ' + avg('dirty').toFixed(1) + '</b><span>Wet and dirty nappies a day</span></div>' +
-      '<div class="b-stat"><b>' + (latest ? kgText(latest.weightG) : '–') + '</b><span>Latest weight</span></div>' +
-      '<div class="b-stat"><b>' + cs.reduce(function (s, c) { return s + c.fuss; }, 0) + '</b><span>Fussy or crying moods logged</span></div></div>' +
-      '<div class="b-charts"><div class="b-chart"><h2>Feeds a day</h2>' + bBars(days.map(function (d, i) { return { ts: d.ts, label: bDayLetter(d.ts), v: cs[i].feeds }; }), 'var(--t-breast)', String, 'feeds') + bChartPick('feeds', days, now) + '</div>' +
-      '<div class="b-chart"><h2>Sleep a day</h2>' + bSleepBars(days, 'sleep', now) + bChartPick('sleep', days, now) + '<p class="b-cap">Night runs from bedtime (' + bAt(bBedAt(bDay0(now))) + ') to 8 am.</p></div>' +
-      '<div class="b-chart"><h2>Nappies a day</h2>' + bBars(days.map(function (d, i) { return { ts: d.ts, label: bDayLetter(d.ts), v: cs[i].wet + cs[i].dirty }; }), 'var(--t-nappy)', String, 'nappy') + bChartPick('nappy', days, now) + '</div></div>' +
+      '<div class="b-stat"><b>' + bCounts(bWindow(now - 7 * DAY, now)).fuss + '</b><span>Fussy or crying moods logged</span></div>' +
+      '<div class="b-stat"><b>' + (latest ? kgText(latest.weightG) : '–') + '</b><span>Latest weight' + (latest ? ', ' + bEsc(bShortDate(latest.start)) : '') + '</span></div></div>' +
+      '<div class="b-charts"><div class="b-chart"><h2>Feeds a day</h2>' + bBars(days.map(function (d, i) { return { ts: d.ts, label: bDayLetter(d.ts), v: cs[i].feeds }; }), 'var(--t-breast)', String, 'feeds') + bChartPick('feeds', days, now) + '<p class="b-cap">Each bar is one day, 12 am to 12 am. Today is so far.</p></div>' +
+      '<div class="b-chart"><h2>Sleep a day</h2>' + bSleepBars(days, 'sleep', now) + bChartPick('sleep', days, now) + '<p class="b-cap">' + SLEEP_DAY_CAP + ' Bedtime is ' + bAt(bBedAt(bDay0(now))) + '.</p></div>' +
+      '<div class="b-chart"><h2>Nappies a day</h2>' + bBars(days.map(function (d, i) { return { ts: d.ts, label: bDayLetter(d.ts), v: cs[i].wet + cs[i].dirty }; }), 'var(--t-nappy)', String, 'nappy') + bChartPick('nappy', days, now) + '<p class="b-cap">Each bar is one day, 12 am to 12 am. Today is so far.</p></div></div>' +
       '<div class="b-sh"><h2>Summary for appointments</h2></div><div class="b-stack"><button class="b-btn g" data-b="summary">Build a summary to read out</button></div>';
   }
   function bHistoryHtml() {
@@ -6649,10 +6676,10 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
     var last24 = bSleepIn(now - DAY, now);
     var bedT = bAt(bBedAt(bDay0(now)));
     h += '<div class="b-sh"><h2>So far</h2><span>Night from ' + bedT + '</span></div><div class="b-stats">' +
-      '<div class="b-stat"><b>' + (lastNight.ms ? pdur(lastNight.ms) : '–') + '</b><span>' + (night.tonight ? 'Tonight so far' : 'Last night') + (lastNight.longest ? ', longest ' + pdur(lastNight.longest) : '') + '</span></div>' +
-      '<div class="b-stat"><b>' + (dayNaps.ms ? pdur(dayNaps.ms) : '–') + '</b><span>' + dayNaps.n + (dayNaps.n === 1 ? ' nap' : ' naps') + ' today</span></div>' +
-      '<div class="b-stat"><b>' + (since8.ms ? pdur(since8.ms) : '–') + '</b><span>Since bedtime' + (night.tonight ? '' : ' yesterday') + '</span></div>' +
-      '<div class="b-stat"><b>' + (last24.ms ? pdur(last24.ms) : '–') + '</b><span>Last 24 hours</span></div></div>';
+      '<div class="b-stat"><b>' + (lastNight.ms ? pdur(lastNight.ms) : '–') + '</b><span>' + (night.tonight ? 'Tonight so far, since ' + bAt(night.from) : 'Last night, ' + bAt(night.from) + ' to ' + bAt(night.to)) + (lastNight.longest ? '. Longest ' + pdur(lastNight.longest) : '') + '</span></div>' +
+      '<div class="b-stat"><b>' + (dayNaps.ms ? pdur(dayNaps.ms) : '–') + '</b><span>' + dayNaps.n + (dayNaps.n === 1 ? ' nap' : ' naps') + ' today, 8 am to ' + (dp.to > dp.from && dp.to < now ? bAt(dp.to) : 'now') + '</span></div>' +
+      '<div class="b-stat"><b>' + (since8.ms ? pdur(since8.ms) : '–') + '</b><span>Since bedtime, ' + bEsc(bFromText(night.from)) + '</span></div>' +
+      '<div class="b-stat"><b>' + (last24.ms ? pdur(last24.ms) : '–') + '</b><span>Last 24 hours, since ' + bEsc(bFromText(now - DAY)) + '</span></div></div>';
     if (p) {
       var rows = [
         ['Awake between sleeps', pdur(p.gap), p.learned ? say('{Her}') + ' average over the last ' + p.avg.gapDays + ' days (' + p.avg.gapN + ' awake times), the same as Stats. Usual at this age ' + pdur(p.lo) + ' to ' + pdur(p.hi) : 'Not enough logged yet, so this is the middle of the usual ' + pdur(p.lo) + ' to ' + pdur(p.hi) + ' for ' + say('{her}') + ' age'],
@@ -6668,8 +6695,8 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
       }).join('') + '</ul>';
     }
     var days = bLastDays(7);
-    h += '<div class="b-sh"><h2>The week</h2><span>Hours asleep</span></div><div class="b-chart">' +
-      bSleepBars(days, 'zsleep', now) + bChartPick('zsleep', days, now) + '</div>';
+    h += '<div class="b-sh"><h2>The week</h2><span>Hours asleep, last 7 days</span></div><div class="b-chart">' +
+      bSleepBars(days, 'zsleep', now) + bChartPick('zsleep', days, now) + '<p class="b-cap">' + SLEEP_DAY_CAP + '</p></div>';
     h += '<div class="b-sh"><h2>When ' + bEsc(say('{she}')) + ' sleeps</h2><span>Last 7 days</span></div>' + bRhythm(days);
     var sleeps = pipList().filter(function (e) { return e.type === 'sleep' && bEnd(e) >= night.from; });
     h += '<div class="b-sh"><h2>Sleeps since bedtime' + (night.tonight ? '' : ' yesterday') + '</h2></div><ul class="b-list">' + (sleeps.length ? sleeps.map(bRow).join('') : '<li><div class="b-none">No sleeps logged since then.</div></li>') + '</ul>';
@@ -7355,7 +7382,7 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
     var h = '';
     cards = statCore().map(function (m) { var av = statAvg(m, days); return av ? statCard(m, av, ref) : ''; }).join('');
     if (!cards) return h + '<div class="b-none">Nothing logged in the last ' + n + ' days yet.</div>';
-    return h + '<ul class="b-cl2">' + cards + '</ul><p class="b-cap">Daily averages, not counting today.</p>';
+    return h + '<ul class="b-cl2">' + cards + '</ul><p class="b-cap">' + bEsc('Daily averages over the ' + n + ' whole days before today (' + bShortDate(addDays(t, -n)) + ' to ' + bShortDate(addDays(t, -1)) + '). Feeds and nappies count each day from 12 am to 12 am. Sleep counts the night before from bedtime to 8 am, then the naps until bedtime.') + '</p>';
   }
   // The value of every metric for one bar: a day's own number, or a week's average. null when it wasn't logged.
   function statPoint(kind, p, m) {
@@ -7373,7 +7400,9 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
       return '<button class="b-sb' + (p.v === null ? ' zero' : '') + (p.part ? ' part' : '') + '" data-b="pick" data-v="sx:' + p.ts + '" aria-pressed="' + (Baby.pick.sx === String(p.ts)) + '" aria-label="' +
         bEsc(p.name + ': ' + (p.v === null ? 'nothing logged' : m.fmt(p.v))) + '"><em>' + (p.v === null ? '' : bEsc(m.lab(p.v))) + '</em><u>' + band + bar + '</u><span>' + p.axis + '</span></button>';
     }).join('') + '</div>';
-    return h + '<div class="b-key"><span><i class="bd"></i>Usual range for ' + bEsc(say('{her}')) + ' age</span>' + (kind === 'week' ? '<span>Each bar is a day’s average over that week</span>' : '') + '</div>';
+    return h + '<div class="b-key"><span><i class="bd"></i>Usual range for ' + bEsc(say('{her}')) + ' age</span>' + (kind === 'week' ? '<span>Each bar is a day’s average over that week</span>' : '') + '</div>' +
+      '<p class="b-cap">' + (m.g === 'Sleep' ? (kind === 'week' ? 'A day’s sleep is the night before (from bedtime to 8 am) plus that day’s naps (8 am to bedtime).' : SLEEP_DAY_CAP) :
+        (kind === 'week' ? 'Each day counts from 12 am to 12 am. Weeks run to yesterday.' : 'Each bar is one day, 12 am to 12 am. Today is so far.')) + '</p>';
   }
   function statSeries(a, kind) {
     var m = statMetric(Baby.sx.m), t = bDay0(Date.now()), h = '', pts = [], rows = [], i;
@@ -8228,7 +8257,7 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
       '<div class="b-row"><button class="b-btn g" data-b="cancel">Cancel</button><button class="b-btn p" data-b="dates-save">Save</button></div>');
   }
   function bSummarySheet() {
-    var c24 = bCounts(bWindow24()), days = bLastDays(7).map(function (d) { return bCounts(d.list); });
+    var c24 = bCounts(bWindow24()), t0 = bDay0(Date.now()), full = [1, 2, 3, 4, 5, 6, 7].map(function (k) { return addDays(t0, -k); }), days = full.map(function (ts) { return bCounts(bOn(ts + 12 * HOUR)); });
     function avg(k) { return days.reduce(function (s, c) { return s + c[k]; }, 0) / days.length; }
     var w = bWeights(), latest = w[w.length - 1], gap = bAvgGap(), sex = settings.pip.sex, pct = '';
     if (latest && (sex === 'girl' || sex === 'boy')) { var d = growAt(latest.start), lms = d !== null ? lmsAt('w', sex, d) : null; if (lms) pct = ' (' + pctWords(zScore(latest.weightG / 1000, lms)) + ')'; }
@@ -8236,11 +8265,11 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
     var t = pipLast('temp');
     var lines = [
       babyName() + (ageLine() ? ', ' + ageLine() : ''),
-      'Last 24 hours: ' + c24.feeds + ' feeds, ' + c24.wet + ' wet nappies, ' + c24.dirty + ' dirty, ' + (c24.sleepMs / HOUR).toFixed(1) + ' hours of logged sleep.',
+      'Last 24 hours (since ' + bFromText(Date.now() - DAY) + '): ' + c24.feeds + ' feeds, ' + c24.wet + ' wet nappies, ' + c24.dirty + ' dirty, ' + (c24.sleepMs / HOUR).toFixed(1) + ' hours of logged sleep.',
       c24.bottleMl ? 'Bottles: ' + c24.bottleMl + ' mL in 24 hours.' : '',
       c24.breastMs ? 'Time at the breast: ' + pdur(c24.breastMs) + ' in 24 hours.' : '',
-      gap ? 'Usual time between feeds: ' + pdur(gap) + '.' : '',
-      'Seven day average: ' + avg('feeds').toFixed(1) + ' feeds, ' + avg('wet').toFixed(1) + ' wet, ' + avg('dirty').toFixed(1) + ' dirty, ' + (bLastDays(7).reduce(function (t, d) { return t + bSleepSplit(d.ts, Date.now()).total; }, 0) / 7 / HOUR).toFixed(1) + ' hours of sleep a day.',
+      gap ? 'Usual time between feeds over the last 3 days: ' + pdur(gap) + '.' : '',
+      'Daily average over the 7 whole days ' + bShortDate(full[6]) + ' to ' + bShortDate(full[0]) + ' (each day 12 am to 12 am, sleep from bedtime the night before): ' + avg('feeds').toFixed(1) + ' feeds, ' + avg('wet').toFixed(1) + ' wet, ' + avg('dirty').toFixed(1) + ' dirty, ' + (full.reduce(function (t, ts) { return t + bSleepSplit(ts, Date.now()).total; }, 0) / 7 / HOUR).toFixed(1) + ' hours of sleep a day.',
       latest ? 'Latest weight: ' + kgText(latest.weightG) + ' on ' + dateText(new Date(latest.start)) + pct + '.' : '',
       w.length > 1 ? 'Change since the first weight logged: ' + (latest.weightG - w[0].weightG >= 0 ? '+' : '') + (latest.weightG - w[0].weightG) + ' g.' : '',
       t && Date.now() - t.start < 3 * DAY ? 'Last temperature: ' + (+t.c).toFixed(1) + '°C on ' + dateText(new Date(t.start)) + '.' : '',
@@ -8302,7 +8331,7 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
       L.push('Naps today so far (8 am to bedtime): ' + pdur(t0.ms) + ' in ' + t0.n + ' sleeps.');
       L.push('Sleep in the last 24 hours: ' + pdur(l24.ms) + ' in ' + l24.n + ' sleeps, longest stretch ' + pdur(l24.longest) + '.');
       L.push('');
-      L.push('Daily totals. Each day shows the night before it (bedtime to 8 am), the naps in its day (8 am to bedtime) and the sleep day, which is the two added up:');
+      L.push('Daily totals. Feeds and nappies count from 12 am to 12 am (today only so far). Each day also shows the night before it (bedtime to 8 am), the naps in its day (8 am to bedtime) and the sleep day, which is the two added up:');
       bLastDays(14).forEach(function (x) {
         c = bCounts(x.list);
         var sp = bSleepSplit(x.ts, now);

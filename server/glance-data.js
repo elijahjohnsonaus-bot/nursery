@@ -238,6 +238,7 @@ export function buildGlance({ entries, gap, baby, stash, room, now, off, age, zp
   const lastNappy = newest(all, (e) => e.type === 'nappy');
   const nappy = lastNappy && { at: lastNappy.start, wet: !!lastNappy.wet, dirty: !!lastNappy.dirty };
 
+  // The last 24 hours (not since 12 am), whatever the name says: widgets show it as "Last 24 h".
   const day = { feeds: 0, wet: 0, dirty: 0 };
   for (const e of all) {
     if (e.start < now - DAY) continue;

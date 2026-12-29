@@ -1,7 +1,7 @@
 // Nursery widget for Scriptable (iPhone).
 //
 // Says it the way the app does: how long since the last feed and when the next one is due, and how long she has been
-// awake or asleep and when the next sleep is due. Under that: the last nappy, today's nappies and the room
+// awake or asleep and when the next sleep is due. Under that: the last nappy, the last 24 hours' nappies and the room
 // temperature. It goes dark and amber at night, like the app. It only reads, from your own nursery site's
 // /api/glance. Tap the widget to open the app.
 //
@@ -172,7 +172,7 @@ function build(got, family) {
   bottom.layoutHorizontally();
   const chips = [];
   if (d.nappy) chips.push(['Nappy', dur(now - d.nappy.at)]);
-  chips.push(['Today', d.day.wet + ' wet, ' + d.day.dirty + ' dirty']);
+  chips.push(['Last 24 h', d.day.wet + ' wet, ' + d.day.dirty + ' dirty']);   // d.day is the last 24 hours, not since 12 am
   if (d.room && d.room.age < 30 * MIN) chips.push(['Room', d.room.temp.toFixed(1) + '°C']);
   chips.forEach(function (c, i) {
     if (i) bottom.addSpacer();
