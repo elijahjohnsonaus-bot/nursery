@@ -44,8 +44,8 @@ export default async (req) => {
     if (url.searchParams.get('health') !== null) return reply({ ok: true });
     // A quick read-only check of the settling entries (29 Dec 2026): every sleep that went through settling, and every settle.
     if (url.searchParams.get('settles') !== null) {
-      const state = await load(s);
-      const all = Object.values(state.entries).filter((e) => !e.deleted && (e.type === 'settle' || (e.type === 'sleep' && 'settling' in e)));
+      const state = JSON.parse(await store().syncEntries(0, []));
+      const all = (state.entries || []).filter((e) => e && typeof e === 'object').filter((e) => !e.deleted && (e.type === 'settle' || (e.type === 'sleep' && 'settling' in e)));
       const pick = (e) => ({ id: e.id, type: e.type, start: e.start, fell: e.fell || null, end: e.end || null, running: !!e.running, settling: !!e.settling, tidied: e.tidied || null });
       return reply({ count: all.length, noSleepAsSleep: all.filter((e) => e.type === 'sleep' && e.settling && !e.fell && !e.running).map(pick), running: all.filter((e) => e.running).map(pick), settles: all.filter((e) => e.type === 'settle').map(pick), sleepsWithFell: all.filter((e) => e.type === 'sleep' && e.fell).length, sleepsSettlingNoFellEver: all.filter((e) => e.type === 'sleep' && !e.fell).map(pick) });
     }
