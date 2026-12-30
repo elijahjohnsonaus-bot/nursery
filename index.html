@@ -1923,7 +1923,7 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
 (function () {
   'use strict';
 
-  var VERSION = '29 Dec 2026, v68';
+  var VERSION = '31 Dec 2026, v69';
 
   // ---------- small helpers ----------
   function $(id) { return document.getElementById(id); }
@@ -5604,7 +5604,7 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
       case 'mood': return { t: d.t, v: moodName(e.mood), d: e.text || '' };
       case 'temp': return { t: d.t, v: d.d, d: '' };
       case 'med': return { t: d.t, v: e.dose || '', d: '' };
-      case 'wean': k = wnFeedOf(e); return { t: d.t, v: e.ml + ' mL', d: k ? 'Fed ' + Math.round((k - e.start) / MIN) + ' min later' : '' };
+      case 'wean': return { t: d.t, v: e.ml + ' mL', d: '' };
       default: return { t: d.t, v: '', d: d.d };
     }
   }
@@ -5647,7 +5647,7 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
       case 'vax': return { t: vaxName(e.key), d: e.text || 'given' };
       case 'first': return { t: say(e.title || firstTitle(e.key) || 'A first'), d: e.text || '' };
       case 'play': return { t: 'Play', d: say(e.name || '') };
-      case 'wean': var fed = wnFeedOf(e); return { t: wnName(settings.pip.wean), d: e.ml + ' mL' + (fed ? ', fed ' + Math.round((fed - e.start) / MIN) + ' min later' : '') };
+      case 'wean': return { t: wnName(settings.pip.wean), d: e.ml + ' mL' };
       case 'weancheck': return { t: 'Reflux check-in', d: wnCheckWords(e) };
       case 'settle': return { t: 'Settling', d: 'no sleep after ' + pdur((e.end || e.start) - e.start) };
       default: return { t: String(e.type || 'Entry'), d: '' };
@@ -5945,15 +5945,6 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
     if (!d.doses.length) return d.p === 4 ? 'No dose, stopped' : 'Rest day, no dose today';
     return d.doses.map(function (x) { return x.ml + ' mL ' + (x.slot === 'pm' ? 'evening' : 'morning'); }).join(' and ');
   }
-  // The feed after a dose: the one marked from the card, or else the first feed logged in the next 3 hours.
-  function wnFeedOf(e) {
-    if (e.feed) return e.feed;
-    var best = 0;
-    pipList().forEach(function (f) {
-      if ((f.type === 'breast' || f.type === 'bottle') && f.start >= e.start && f.start < e.start + 3 * HOUR && (!best || f.start < best)) best = f.start;
-    });
-    return best;
-  }
   function wnBottle(w, days, now) {
     var used = 0, need = 0, y = bYmd(now);
     pipList().forEach(function (e) { if (e.type === 'wean' && e.start >= (w.from || 0)) used += +e.ml || 0; });
@@ -5995,7 +5986,8 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
   function wnUp(w, t, now) {
     return t.doses.filter(function (x) { return !wnEntry(wnDoseId(t.ymd, x.slot)) && now >= wnTimeOf(w, t, x.slot) - 30 * MIN; }).map(function (x) { return x.slot; });
   }
-  // A dose that is due, or one just given and waiting on its feed, in one line above everything else.
+  // A dose that is due, in one line above everything else. Once given it only shows as given in the card (30 Dec: no feed
+  // countdown or Feed started button after Given, "it's just to track we give the meds").
   function wnDueHtml() {
     var w = wnCfg(), now = Date.now(), t = w && wnToday(wnDays(w), now), h = '';
     if (!t) return '';
@@ -6006,9 +5998,6 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
         h += '<div class="wn-due"><span class="wn-i">' + bIcon('med') + '</span><div class="wn-pro-t"><b>' + bEsc(wnName(w) + ' ' + x.ml + ' mL') + (x.ml < 1 ? ' <span>(1 mL syringe)</span>' : '') + '</b><small>' +
           bEsc(when + ' dose, ' + (x.slot === 'am' ? 'from ' : 'around ') + bAt(wnTimeOf(w, t, x.slot)) + '. Shake well, 15 to 30 min before a feed.') + '</small></div>' +
           '<button class="b-btn p" data-b="wn-give" data-v="' + x.slot + '">Given</button></div>';
-      } else if (e && !wnFeedOf(e) && now - e.start < 90 * MIN) {
-        h += '<div class="wn-due"><span class="wn-i">' + bIcon('med') + '</span><div class="wn-pro-t"><b class="wn-timer" data-wn="' + bEsc(e.id) + '"></b><small>' + bEsc(when + ' dose given ' + bAt(e.start)) + '</small></div>' +
-          '<button class="b-btn p" data-b="wn-fed" data-v="' + bEsc(e.id) + '">Feed started</button></div>';
       }
     });
     return h;
@@ -6022,7 +6011,7 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
     var last = wnLastDoseDay(days), total = days.length - 14, bottle = wnBottle(w, days, now), alert = wnAlert(w, days, now), up = wnUp(w, t, now);
     var h = '<div class="b-card wn-card"><div class="wn-top"><b>' + bEsc(wnName(w)) + '</b><span class="wn-k">' + WN_PHASE[t.p] + (!t.p ? ' · day ' + t.n : t.p < 4 ? ' · day ' + t.n + ' of ' + total : ' · day ' + (t.n - total) + ' of 14') + '</span></div>';
     if (!t.doses.length) h += '<p class="b-soft">' + bEsc(wnDoseWords(t)) + '.</p>';
-    // One row for each dose today: given (with the feed after it) or still to give, with its button.
+    // One row for each dose today: given, or still to give with its button.
     t.doses.forEach(function (x) {
       if (up.indexOf(x.slot) >= 0) return;   // it is at the top of the page
       var e = wnEntry(wnDoseId(t.ymd, x.slot)), when = x.slot === 'pm' ? 'Evening' : 'Morning';
@@ -6032,28 +6021,13 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
           '<button class="b-btn" data-b="wn-give" data-v="' + x.slot + '">Given</button></div>';
         return;
       }
-      var fed = wnFeedOf(e);
-      h += '<div class="wn-dose"><div class="wn-pro-t"><b>' + when + '</b> ' + e.ml + ' mL<small>' + bEsc('Given ' + bAt(e.start) + ' by ' + (e.by === 'Nursery screen' ? 'Nursery' : e.by) +
-        (fed ? ', fed ' + Math.round((fed - e.start) / MIN) + ' min later' : '')) + '</small></div><span class="b-done" aria-label="Given">&#10003;</span></div>';
+      h += '<div class="wn-dose"><div class="wn-pro-t"><b>' + when + '</b> ' + e.ml + ' mL<small>' + bEsc('Given ' + bAt(e.start) + ' by ' + (e.by === 'Nursery screen' ? 'Nursery' : e.by)) + '</small></div><span class="b-done" aria-label="Given">&#10003;</span></div>';
     });
     if (alert) h += wnWarn(alert.text);
     bottle.warn.forEach(function (x) { h += wnWarn(x); });
     h += bDailyRows(true) + wnAlertsHtml() + '<div class="wn-foot"><button class="b-btn" data-b="wn-check">' + (wnEntry('weancheck-' + t.ymd) ? 'Check-in ✓' : 'Check-in') + '</button><button class="b-btn" data-b="wn-more">Schedule and bottle</button></div></div>';
     return h;
   }
-  // The pre-feed countdown, redrawn each second.
-  function wnTick() {
-    var nodes = document.querySelectorAll('.wn-timer'), now = Date.now();
-    Array.prototype.forEach.call(nodes, function (n) {
-      var e = wnEntry(n.getAttribute('data-wn'));
-      if (!e) return;
-      var s = Math.max(0, Math.floor((now - e.start) / 1000)), left = 15 * 60 - s;
-      n.className = 'wn-timer' + (s >= 30 * 60 ? ' late' : s >= 15 * 60 ? ' go' : '');
-      n.textContent = left > 0 ? 'Feed in ' + Math.floor(left / 60) + ':' + bPad(left % 60)
-        : s < 30 * 60 ? 'Ready to feed (' + Math.floor(s / 60) + ' min)' : 'Feed window closing (' + Math.floor(s / 60) + ' min)';
-    });
-  }
-
   // The full tracker, on the Health tab.
   function wnHealthHtml() {
     var w = wnCfg(), now = Date.now();
@@ -6196,12 +6170,12 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
   }
   function wnSummary() {
     var w = wnCfg(), now = Date.now(), days = wnDays(w), t = wnToday(days, now), y = bYmd(now), checks = wnChecks();
-    var due = 0, given = 0, gaps = [], lines = [];
+    var due = 0, given = 0, lines = [];
     days.forEach(function (d) {
       var bits = [];
       d.doses.forEach(function (x) {
         var e = wnEntry(wnDoseId(d.ymd, x.slot));
-        if (e) { due++; given++; var f = wnFeedOf(e); if (f) gaps.push((f - e.start) / MIN); bits.push(e.ml + ' mL at ' + bAt(e.start) + (f ? ' (fed ' + Math.round((f - e.start) / MIN) + ' min later)' : '')); }
+        if (e) { due++; given++; bits.push(e.ml + ' mL at ' + bAt(e.start)); }
         else if (d.ymd < y) { due++; bits.push('missed ' + x.ml + ' mL'); }
       });
       if (checks[d.ymd]) bits.push(wnCheckWords(checks[d.ymd]));
@@ -6217,9 +6191,8 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
     var plan = { std: 'standard', alt: 'week 3 at 1.5 mL every 2nd day', split: 'split dose' }[w.plan] || 'standard';
     return [babyName() + ': ' + wnName(w) + ' taper (' + plan + ')', 'Started ' + bDate(ymdMs(w.start)) + '. ' + (!t ? '' : !t.p ? 'Back on the full dose since ' + bDate(ymdMs(wnFull(w))) + '.' : WN_PHASE[t.p] + ', day ' + t.n + ' of ' + days.length + ' including 2 weeks watching.'),
       'Doses given: ' + given + ' of ' + due + (due ? ' (' + Math.round(given / due * 100) + '%)' : '') + '.',
-      gaps.length ? 'Average time from dose to feed: ' + Math.round(gaps.reduce(function (a, b) { return a + b; }, 0) / gaps.length) + ' min.' : '',
       'Extensions: ' + ((w.ext || []).length ? w.ext.map(function (x) { return 'phase ' + x.p + ' +' + x.d + ' days on ' + bDate(ymdMs(x.on)) + (x.why ? ' (' + x.why + ')' : ''); }).join('; ') : 'none') + '.',
-      '', trend.join('\n'), '', lines.join('\n')].filter(function (x, i) { return x || i > 3; }).join('\n');
+      '', trend.join('\n'), '', lines.join('\n')].filter(function (x, i) { return x || i > 2; }).join('\n');
   }
   function wnSumSheet() {
     if (!wnCfg()) return;
@@ -6253,11 +6226,6 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
       if (!e || !bReady()) return;
       doLog(function (x) { x.edit(e, function (y) { y.deleted = true; }); return 'Dose removed'; });
       bCloseSheet(); wnRedraw();
-    } else if (a === 'wn-fed') {
-      e = wnEntry(v);
-      if (!e || !bReady()) return;
-      doLog(function (x) { x.edit(e, function (y) { y.feed = Date.now(); }); return 'Feed started'; });
-      wnRedraw();
     } else if (a === 'wn-more') { Baby.tab = 'stats'; Baby.sx.v = 'health'; Baby.html = ''; bEl.body.scrollTop = 0; Baby.paint(); }
     else if (a === 'wn-day') wnDaySheet(v);
     else if (a === 'wn-check') wnCheckSheet(v);
@@ -6273,7 +6241,7 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
     }
   }
   // The reminders: each dose at its time, then again an hour later and every 2 hours after that until it is logged
-  // (not past 10 pm, and in the split plan not close to the evening dose), and the pre-feed wait.
+  // (not past 10 pm, and in the split plan not close to the evening dose). Nothing after a dose is given.
   function wnPlanItems(now, items) {
     var w = wnCfg();
     if (!w) return;
@@ -6288,13 +6256,7 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
     days.forEach(function (d) {
       d.doses.forEach(function (x) {
         var e = wnEntry(wnDoseId(d.ymd, x.slot));
-        if (e) {
-          if (!wnFeedOf(e)) {
-            add(e.start + 15 * MIN, 'Ready to feed', '15 minutes since the ' + wnName(w) + '.', 'r' + Math.round(e.start / MIN));
-            add(e.start + 30 * MIN, 'Feed window closing', '30 minutes since the ' + wnName(w) + '. Feed now.', 'c' + Math.round(e.start / MIN));
-          }
-          return;
-        }
+        if (e) return;
         var at = wnTimeOf(w, d, x.slot), late = b.discard && d.ts > b.discard ? ' The bottle is past its date, check first.' : '';
         var id = wnDoseId(d.ymd, x.slot), key = d.ymd + x.slot + Math.round(at / MIN);
         add(at, x.slot === 'am' ? wnName(w) + ' before first feed' : wnName(w) + ' evening dose', 'Shake the bottle and draw up ' + x.ml + ' mL. Give it 15 to 30 minutes before the feed.' + late, key, id);
@@ -7940,7 +7902,7 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
       Baby.html = html; Baby.hero = ''; Baby.sleepHtml = '';
     }
     if (t === 'settings') bDevAdopt(); else bDevRelease();
-    if (t === 'today') { bPaintHero(); bTimes(); wnTick(); }
+    if (t === 'today') { bPaintHero(); bTimes(); }
     if (t === 'sleep') zpTick();
     if (t === 'settings') bPaintImp();
   };
@@ -7948,7 +7910,7 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
     if (Pager.at !== P_BABY || document.hidden) return;
     var m = Math.floor(Date.now() / MIN);
     if (m !== Baby.minute) { Baby.minute = m; Baby.paint(); }
-    if (Baby.tab === 'today') { bPaintHero(); bTimes(); wnTick(); }
+    if (Baby.tab === 'today') { bPaintHero(); bTimes(); }
     if (Baby.tab === 'sleep') zpTick();
     bPaintHead();
   };
