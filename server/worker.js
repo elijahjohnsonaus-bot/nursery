@@ -16,6 +16,16 @@ export { Store } from './store.js';
 const routes = { '/api/sync': sync, '/api/settings': settings, '/api/calendar': calendar, '/api/photos': photos, '/api/room': room, '/api/glance': glance, '/api/push': push, '/api/ask': ask };
 const headers = { 'content-type': 'application/json', 'cache-control': 'no-store' };
 const send = (body, status) => new Response(JSON.stringify(body), { status, headers });
+// Which version of the page is live, read out of the page itself (its VERSION line) the first time, so an app that's
+// been left open can tell there's a newer one and swap to it by itself (index.html, checkForUpdate).
+let live = '';
+async function version(request, env) {
+  if (!live) {
+    try { live = (/var VERSION = '([^']+)'/.exec(await (await env.ASSETS.fetch(new URL('/', request.url))).text()) || [])[1] || ''; }
+    catch (e) { live = ''; }
+  }
+  return live ? send({ version: live }, 200) : send({ error: 'unknown' }, 503);
+}
 
 export default {
   async fetch(request, env) {
@@ -29,6 +39,7 @@ export default {
       if (!passOk(url.searchParams.get('pass'))) return send({ error: 'passcode' }, 401);
       return env.STORE.getByName(pathname === '/api/chat' ? 'nursery-chat' : 'nursery-remote', { locationHint: 'oc' }).fetch(request);
     }
+    if (pathname === '/api/version') return version(request, env);
     const handler = routes[pathname];
     if (handler) {
       try { return await handler(request); }
