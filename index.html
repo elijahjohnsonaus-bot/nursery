@@ -1923,7 +1923,7 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
 (function () {
   'use strict';
 
-  var VERSION = '31 Dec 2026, v70';
+  var VERSION = '31 Dec 2026, v71';
 
   // ---------- small helpers ----------
   function $(id) { return document.getElementById(id); }
@@ -6693,11 +6693,12 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
     var x = bDayAhead(now, p, soFar);
     if (!x) return '';
     var r5 = function (ms) { return bAt(Math.round(ms / (5 * MIN)) * 5 * MIN); };
-    var off = x.ms - DAY_GOAL, goal = Math.abs(off) < 10 * MIN ? 'Right on ' + pdur(DAY_GOAL) : off < 0 ? 'About ' + pdur(-off) + ' short of ' + pdur(DAY_GOAL) : 'About ' + pdur(off) + ' over ' + pdur(DAY_GOAL);
+    var g = DAY_GOAL % HOUR ? pdur(DAY_GOAL) : DAY_GOAL / HOUR + 'h', off = x.ms - DAY_GOAL, goal = Math.abs(off) < 10 * MIN ? 'Right on ' + g : off < 0 ? 'About ' + pdur(-off) + ' short of ' + g : 'About ' + pdur(off) + ' over ' + g;
     var n = x.naps.length, when = x.naps.map(function (z) { return r5(z.at) + (z.short ? ' (short, ' + pdur(z.len) + ')' : ''); });
     var list = when.length > 1 ? when.slice(0, -1).join(', ') + ' and ' + when[when.length - 1] : when[0] || '';
     var more = n === 0 ? 'No more naps' : n === 1 ? '1 more nap' : n + ' more naps';
-    var detail = (x.wake ? 'Likely awake about ' + r5(x.wake) + (n ? ', then' : '') : '') + (n ? (x.wake ? ' a' : 'A') + (n === 1 ? ' nap' : ' naps') + ' about ' + list : (x.wake ? '' : 'Not enough time for another before bed')) + '. Awake ' + pdur(p.gap) + ' between, naps ' + pdur(p.napLen) + ', as in ' + say('{her}') + ' sleep plan';
+    var naps = n ? (n === 1 ? 'nap' : 'naps') + ' about ' + list : '';
+    var detail = (x.wake ? 'Likely awake about ' + r5(x.wake) + (n ? ', then ' + naps : '') : n ? (n === 1 ? 'A ' : '') + naps.charAt(0).toUpperCase() + naps.slice(1) : 'Not enough time for another before bed') + '. Awake ' + pdur(p.gap) + ' between, naps ' + pdur(p.napLen) + ', as in ' + say('{her}') + ' sleep plan';
     return '<div class="b-sh"><h2>By bedtime</h2><span>8 am to ' + bAt(x.end) + '</span></div><div class="b-stats s2">' +
       '<div class="b-stat"><b>' + pdur(x.ms) + '</b><span>Projected day sleep, 8 am to ' + bAt(x.end) + '. ' + goal + '</span></div>' +
       '<div class="b-stat"><b>' + more + '</b><span>' + bEsc(detail) + '</span></div></div>';
