@@ -716,12 +716,8 @@ body.night .b-none{border-color:var(--hair)}
 .wn-pro .b-btn{flex:none; min-height:2.1em; padding:.3em .75em} .wn-pro .b-done{flex:none; color:var(--sage); font-weight:700; font-size:1.15em; padding:0 .2em} .b-rows .b-ti .b-btn + .b-btn{margin-left:.4em}
 .b-rows .b-tb small.b-low{color:var(--rose)}
 .b-rows .b-tb small{display:block; color:var(--mute); font-size:.84em} .b-rows .b-done{flex:none; margin-left:auto; color:var(--sage); font-weight:700; font-size:1.2em; padding:0 .4em}
-.b-ti.zn{flex-wrap:wrap; row-gap:.45em}
-.b-ti.zn .b-tb{flex:1 1 11em}
-.zn-t{display:flex; align-items:center; gap:.4em; flex:0 0 auto; margin-left:auto}
-.zn-t span{color:var(--mute); font-size:.85em}
-.baby .zn-t .b-in{width:6.9em; min-height:2.4em; padding:.35em .5em}
-.b-rows .zn-x{min-height:2.4em; padding:.2em .7em; font-size:1.05em}
+.zn-big b{font-size:2em; color:var(--slate)}
+.b-cap.zn-l{margin:0 0 .4em}
 .b-zv{flex:none; font-family:var(--fd); font-size:1.15em; font-weight:600; color:var(--slate); text-align:right; max-width:40%}
 
 /* prompts */
@@ -1929,7 +1925,7 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
 (function () {
   'use strict';
 
-  var VERSION = '1 Jan 2027, v72';
+  var VERSION = '1 Jan 2027, v73';
 
   // ---------- small helpers ----------
   function $(id) { return document.getElementById(id); }
@@ -6671,113 +6667,70 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
     });
     return { ms: t, n: n, g: napGroups(got).length, longest: longest };
   }
-  // Where today's day sleep (8 am to bedtime) is heading, so they can see by mid afternoon whether it will reach about
-  // DAY_GOAL and change the rest of the day if not. It starts from what she has slept so far and plays the rest of the
-  // day forward with the sleep plan's own numbers (her average nap and awake time, the same as the plan shows): the
-  // nap going now ends at her usual nap length (or now, if she's past it), then an awake time, a nap, and so on. The
-  // last nap is cut short so she still gets one awake time before bed, and one that would be under 20 minutes is left
-  // out. Nothing after bedtime counts. Null before 8 am, after bedtime, or when nothing recent is logged.
-  // "Plan today's naps" lets them change any of those times (znLoad): the nap going now can be given its own wake-up,
-  // and any nap its own start and end. A nap they've set is kept where they put it; the naps after it are filled in
-  // from her averages again, from when it ends. An average nap is only put before one of theirs if it fits with an
-  // awake time either side.
-  var DAY_GOAL = 7 * HOUR;
-  // The times changed on "Plan today's naps", kept on this device for today only. wake: when the nap going now ends
-  // ({ id: that sleep's id, at }). pins: naps they've set ({ at, len }).
+  // "Today's naps": today's day sleep (8 am to bedtime) so far and where it is heading, so they can see by mid
+  // afternoon whether it will reach about DAY_GOAL and change the rest of the day if not. It lists the naps that have
+  // happened since 8 am, the nap going now, then plays the rest of the day forward with her average awake time and a
+  // nap length: her average nap, or one length they pick for every nap left (znLoad). The nap going now ends at that
+  // length (or now, if she's past it); the last nap is cut short so she still gets one awake time before bed, and one
+  // that would be under 20 minutes is left out. Nothing after bedtime counts. Null before 8 am, after bedtime, or when
+  // nothing recent is logged.
+  var DAY_GOAL = 7 * HOUR, ZN_LENS = [30, 45, 60, 75, 90];
+  // The nap length picked for today on this device (ms), or null for her average.
   function znLoad(now) {
     var z = load('nursery.dayplan');
-    if (!z || z.day !== bDay0(now)) z = { day: bDay0(now), wake: null, pins: [] };
-    z.pins = (z.pins || []).filter(function (q) { return q && q.at > 0 && q.len > 0; });
-    return z;
+    return z && z.day === bDay0(now) && z.len > 0 ? z : { day: bDay0(now), len: null };
+  }
+  // The naps that have happened today since 8 am (sleeps with NAP_JOIN or less awake between them are one nap).
+  function znDone(from, now) {
+    var out = [], g = null;
+    pipList().filter(function (e) { return realSleep(e) && e.end && !e.running && e.end > from && (e.fell || e.start) < now; })
+      .sort(function (a, b) { return (a.fell || a.start) - (b.fell || b.start); }).forEach(function (e) {
+        var st = Math.max(e.fell || e.start, from), en = Math.min(e.end, now);
+        if (en <= st) return;
+        if (g && st - g.end <= NAP_JOIN) { g.end = Math.max(g.end, en); g.ms += en - st; }
+        else { g = { start: st, end: en, ms: en - st }; out.push(g); }
+      });
+    return out;
   }
   function bDayAhead(now, p, soFar, z) {
     if (!p || p.state === 'unknown') return null;
     var d0 = bDay0(now), from = d0 + NIGHT_TO * HOUR, end = bBedAt(d0);
     if (now < from || now >= end || !p.gap || !p.napLen) return null;
-    var add = 0, naps = [], wake = null, wakeMine = false, t, i, run = pipStats(now).runSleep;
-    if (p.state === 'asleep') {
-      var own = z && z.wake && run && z.wake.id === run.id && z.wake.at > now ? z.wake.at : null;
-      wake = Math.min(own || Math.max(now, p.since + p.napLen), end); wakeMine = !!own;
-      add += wake - now; t = wake;
-    } else t = p.state === 'awake' ? p.woke : now - p.gap;   // settling: the next nap starts now
-    var pins = (z ? z.pins : []).filter(function (q) { return q.at >= now - MIN && q.at < end; }).sort(function (a, b) { return a.at - b.at; });
-    function take(at, len, mine) {
-      var stop = Math.min(at + len, mine ? end : end - p.gap);
-      naps.push({ at: at, len: stop - at, mine: mine, short: stop < at + len - 5 * MIN, awake: at - t });
+    var len = z && z.len ? z.len : p.napLen, add = 0, naps = [], wake = null, t, i;
+    if (p.state === 'asleep') { wake = Math.min(Math.max(now, p.since + len), end); add += wake - now; t = wake; }
+    else t = p.state === 'awake' ? p.woke : now - p.gap;   // settling: the next nap starts now
+    for (i = 0; i < 12; i++) {
+      var at = Math.max(t + p.gap, now), stop = Math.min(at + len, end - p.gap);
+      if (stop - at < 20 * MIN) break;
+      naps.push({ at: at, len: stop - at, short: stop < at + len - 5 * MIN, awake: at - t });
       add += stop - at; t = stop;
     }
-    for (i = 0; i < 12; i++) {
-      while (pins.length && pins[0].at < t - MIN) pins.shift();   // starts inside the nap before it
-      var auto = Math.max(t + p.gap, now), pin = pins[0];
-      if (pin && auto + p.napLen + p.gap > pin.at) { pins.shift(); take(pin.at, pin.len, true); continue; }
-      if (Math.min(auto + p.napLen, end - p.gap) - auto < 20 * MIN) { if (pin) { pins.shift(); take(pin.at, pin.len, true); continue; } break; }
-      take(auto, p.napLen, false);
-    }
-    return { ms: soFar + add, naps: naps, wake: wake, wakeMine: wakeMine, since: p.state === 'asleep' ? p.since : null, end: end, lastUp: t, mine: wakeMine || naps.some(function (n) { return n.mine; }) };
+    return { ms: soFar + add, done: znDone(from, now), naps: naps, wake: wake, since: p.state === 'asleep' ? p.since : null, from: from, end: end, lastUp: t, len: len, picked: !!(z && z.len) };
   }
   function bDayAheadHtml(now, p, soFar) {
     var x = bDayAhead(now, p, soFar, znLoad(now));
-    Baby.zn = x;
     if (!x) return '';
     var r5 = function (ms) { return bAt(Math.round(ms / (5 * MIN)) * 5 * MIN); };
-    var g = DAY_GOAL % HOUR ? pdur(DAY_GOAL) : DAY_GOAL / HOUR + 'h', off = x.ms - DAY_GOAL, goal = Math.abs(off) < 10 * MIN ? 'Right on ' + g : off < 0 ? 'About ' + pdur(-off) + ' short of ' + g : 'About ' + pdur(off) + ' over ' + g;
-    var n = x.naps.length, more = n === 0 ? 'No more naps' : n === 1 ? '1 more nap' : n + ' more naps';
-    var bed = x.end - x.lastUp;
-    var detail = (n ? 'Last wake-up about ' + r5(x.lastUp) : x.wake ? 'Waking about ' + r5(x.wake) : 'Not enough time for another before bed') + ', then ' + pdur(bed) + ' awake before bed' + (x.mine ? '. Uses the times you set below' : '');
-    var hhmm = function (ms) { var d = new Date(ms); return (d.getHours() < 10 ? '0' : '') + d.getHours() + ':' + (d.getMinutes() < 10 ? '0' : '') + d.getMinutes(); };
-    var tin = function (kind, i, ms, label) { return '<input class="b-in" type="time" data-zn="' + kind + '" data-i="' + i + '" value="' + hhmm(ms) + '" aria-label="' + bEsc(label) + '">'; };
-    var rows = [];
-    if (x.wake) rows.push('<li><div class="b-ti zn"><span class="b-tb"><b>Nap now</b><small>Asleep since ' + bAt(x.since) + ', ' + pdur(x.wake - x.since) + ' in all. ' + (x.wakeMine ? 'Your time' : say('{Her}') + ' average nap') + '</small></span>' +
-      '<span class="zn-t"><span>Wakes</span>' + tin('wake', 0, x.wake, 'Nap now wakes at') + '</span></div></li>');
-    x.naps.forEach(function (z, i) {
-      rows.push('<li><div class="b-ti zn"><span class="b-tb"><b>Nap ' + (i + 1) + ', ' + pdur(z.len) + '</b><small>' + pdur(z.awake) + ' awake before. ' + (z.mine ? 'Your times' : z.short ? 'Cut short to leave time before bed' : say('{Her}') + ' averages') + '</small></span>' +
-        '<span class="zn-t">' + tin('at', i, z.at, 'Nap ' + (i + 1) + ' starts') + '<span>to</span>' + tin('to', i, z.at + z.len, 'Nap ' + (i + 1) + ' ends') +
-        (z.mine ? '<button class="b-btn g zn-x" data-b="zn-del" data-v="' + i + '" aria-label="Remove nap ' + (i + 1) + '">×</button>' : '') + '</span></div></li>');
-    });
-    rows.push('<li><div class="b-ti zn"><span class="b-tb"><b>Bedtime, ' + bAt(x.end) + '</b><small>' + pdur(bed) + ' awake before bed. Day sleep ' + pdur(x.ms) + '</small></span></div></li>');
-    return '<div class="b-sh"><h2>By bedtime</h2><span>8 am to ' + bAt(x.end) + '</span></div><div class="b-stats s2">' +
-      '<div class="b-stat"><b>' + pdur(x.ms) + '</b><span>Projected day sleep, 8 am to ' + bAt(x.end) + '. ' + goal + '</span></div>' +
-      '<div class="b-stat"><b>' + more + '</b><span>' + bEsc(detail) + '</span></div></div>' +
-      '<div class="b-sh"><h2>Plan today’s naps</h2><span>Until ' + bAt(x.end) + '</span></div><ul class="b-rows">' + rows.join('') + '</ul>' +
-      '<p class="b-cap">Filled in from ' + bEsc(say('{her}')) + ' averages (awake ' + pdur(p.gap) + ', naps ' + pdur(p.napLen) + '). Change a time to see the new total; the naps after it fill in again. Kept on this device for today.</p>' +
-      (bed >= p.gap + 20 * MIN || x.mine ? '<div class="b-stack">' + (bed >= p.gap + 20 * MIN ? '<button class="b-btn" data-b="zn-add">Add a nap</button>' : '') +
-        (x.mine ? '<button class="b-btn g" data-b="zn-reset">Back to ' + bEsc(say('{her}')) + ' averages</button>' : '') + '</div>' : '');
+    var g = DAY_GOAL % HOUR ? pdur(DAY_GOAL) : DAY_GOAL / HOUR + 'h', off = x.ms - DAY_GOAL, goal = Math.abs(off) < 10 * MIN ? 'Right on ' + g : off < 0 ? pdur(-off) + ' short of ' + g : pdur(off) + ' over ' + g;
+    var row = function (title, sub, tail) { return '<li><div class="b-ti"><span class="b-tb"><b>' + title + '</b><small>' + bEsc(sub) + '</small></span>' + (tail ? '<span class="b-zv">' + tail + '</span>' : '') + '</div></li>'; };
+    var rows = [], k = 0, prevEnd = null;
+    x.done.forEach(function (d) { k++; rows.push(row('Nap ' + k + ', ' + bAt(d.start) + ' to ' + bAt(d.end), 'Done' + (prevEnd ? ', ' + pdur(d.start - prevEnd) + ' awake before' : ''), pdur(d.ms))); prevEnd = d.end; });
+    if (x.wake) { k++; rows.push(row('Nap ' + k + ', now', 'Asleep since ' + bAt(x.since) + ', likely awake about ' + r5(x.wake), pdur(x.wake - x.since))); }
+    x.naps.forEach(function (n) { k++; rows.push(row('Nap ' + k + ', about ' + r5(n.at) + ' to ' + r5(n.at + n.len), 'Estimate, ' + pdur(n.awake) + ' awake before' + (n.short ? '. Shorter, to leave time before bed' : ''), pdur(n.len))); });
+    rows.push(row('Bedtime, ' + bAt(x.end), pdur(x.end - x.lastUp) + ' awake before bed', ''));
+    var chip = function (v, label, on) { return '<button class="b-chip" data-b="zn-len" data-v="' + v + '" aria-pressed="' + on + '">' + label + '</button>'; };
+    var chips = chip(0, bEsc(say('{Her}')) + ' average, ' + pdur(p.napLen), !x.picked) + ZN_LENS.map(function (m) { return chip(m, pdur(m * MIN), x.picked && Math.round(x.len / MIN) === m); }).join('');
+    return '<div class="b-sh"><h2>Today’s naps</h2><span>8 am to ' + bAt(x.end) + '</span></div>' +
+      '<div class="b-stats s2"><div class="b-stat zn-big"><b>' + pdur(x.ms) + '</b><span>Estimated day sleep, 8 am to ' + bAt(x.end) + '. ' + goal + '</span></div>' +
+      '<div class="b-stat"><b>' + pdur(soFar) + '</b><span>Slept so far today, ' + x.done.length + (x.done.length === 1 ? ' nap done' : ' naps done') + (x.wake ? ' and one going' : '') + '. ' + (x.naps.length === 1 ? '1 more nap' : x.naps.length + ' more naps') + ' to come</span></div></div>' +
+      '<p class="b-cap zn-l">Nap length for the rest of today</p><div class="b-chips tight">' + chips + '</div>' +
+      '<ul class="b-rows">' + rows.join('') + '</ul>' +
+      '<p class="b-cap">Estimates use ' + bEsc(say('{her}')) + ' average awake time of ' + pdur(p.gap) + ' and ' + (x.picked ? pdur(x.len) + ' naps, the length you picked (on this device, for today)' : bEsc(say('{her}')) + ' average nap') + '.</p>';
   }
-  // The buttons on "Plan today's naps": back to her averages, remove a nap they set, or add one in the time left
-  // before bed (a third of the way into it, a third of it long, at most her usual awake time and nap).
-  function znAct(a, v) {
-    var now = Date.now(), z = znLoad(now), x = Baby.zn, p = sleepPlan(now);
-    if (a === 'zn-reset') { save('nursery.dayplan', null); return; }
-    if (!x || !p) return;
-    if (a === 'zn-del') { var n = x.naps[+v]; if (n) z.pins = z.pins.filter(function (q) { return q.at !== n.at; }); }
-    else {
-      var room = x.end - x.lastUp, at = x.lastUp + Math.min(p.gap, room / 3);
-      z.pins.push({ at: Math.round(at / (5 * MIN)) * 5 * MIN, len: Math.round(Math.min(p.napLen, room / 3) / (5 * MIN)) * 5 * MIN });
-    }
-    save('nursery.dayplan', z);
-  }
-  // A time changed on "Plan today's naps".
-  function znChange(t) {
-    var now = Date.now(), z = znLoad(now), x = Baby.zn, kind = t.getAttribute('data-zn'), i = +t.getAttribute('data-i') || 0, v = t.value;
-    if (!x || !timeOk(v)) return;
-    var at = bDay0(now) + hm(v) * MIN;
-    if (kind === 'wake') {
-      var run = pipStats(now).runSleep;
-      if (!run) return;
-      if (at <= now) { toast('Pick a time after now'); Baby.html = ''; return; }
-      z.wake = { id: run.id, at: at };
-    } else {
-      var n = x.naps[i];
-      if (!n) return;
-      var before = i ? x.naps[i - 1].at + x.naps[i - 1].len : (x.wake || now);
-      var start = kind === 'at' ? at : n.at, len = kind === 'at' ? n.len : at - n.at;
-      if (start < before - MIN) { toast(i ? 'That’s before the nap above ends' : 'Pick a time after now'); Baby.html = ''; return; }
-      if (len < 10 * MIN) { toast('Make the nap at least 10 minutes'); Baby.html = ''; return; }
-      z.pins = z.pins.filter(function (q) { return q.at !== n.at; });   // this nap, if it was set before
-      z.pins.push({ at: start, len: len });
-    }
-    save('nursery.dayplan', z);
-    Baby.html = '';
+  // The nap length buttons on "Today's naps": 0 is back to her average.
+  function znAct(v) {
+    var now = Date.now(), m = +v || 0;
+    save('nursery.dayplan', m ? { day: bDay0(now), len: m * MIN } : null);
   }
   function bSleepTabHtml() {
     if (Baby.zv === 'plan') return zpHtml();
@@ -9042,7 +8995,7 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
     if (a.indexOf('wn-') === 0) { wnAct(a, v, node); return; }
     if (a.indexOf('zp-') === 0) { zpAct(a, v, node); return; }
     if (a.indexOf('ms-') === 0) { msAct(a, v, node); return; }
-    if (a === 'zn-reset' || a === 'zn-add' || a === 'zn-del') { znAct(a, v); Baby.html = ''; Baby.paint(); return; }
+    if (a === 'zn-len') { znAct(v); Baby.html = ''; Baby.paint(); return; }
     switch (a) {
       case 'tab': if (v !== 'settings' || Baby.tab === 'settings') Baby.sec = ''; Baby.tab = v; Baby.html = ''; Baby.confirm = ''; bEl.body.scrollTop = 0; if (Baby.sheet) bCloseSheet(); Baby.paint(); bFade(); if (v === 'settings') Remind.check(); break;
       case 'sec': {
@@ -9397,7 +9350,6 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
   // Typed settings are saved as soon as the field is left.
   bEl.body.addEventListener('change', function (e) {
     var t = e.target, id = t && t.id, v = t ? t.value : '';
-    if (t && t.getAttribute && t.getAttribute('data-zn')) { znChange(t); setTimeout(function () { Baby.paint(); }, 0); return; }
     if (id === 'bBy') { settings.pip.by = v.trim().slice(0, 40) || 'Nursery screen'; save('nursery.byok', true); }
     else if (id === 'bBaby') settings.pip.baby = v.trim().slice(0, 40);
     else if (id === 'bDob') { settings.pip.dob = okYmd(v) ? v : ''; }
