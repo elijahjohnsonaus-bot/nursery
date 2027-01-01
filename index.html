@@ -1930,7 +1930,7 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
 (function () {
   'use strict';
 
-  var VERSION = '1 Jan 2027, v74';
+  var VERSION = '1 Jan 2027, v75';
 
   // ---------- small helpers ----------
   function $(id) { return document.getElementById(id); }
@@ -6751,7 +6751,8 @@ body.night .snd .sound.on .snd-w{stroke:var(--amber-dim)}
       '<div class="b-stat"><b>' + pdur(soFar) + '</b><span>Slept so far today, ' + x.done.length + (x.done.length === 1 ? ' nap done' : ' naps done') + (x.wake ? ' and one going' : '') + '. ' + (left === 1 ? '1 more nap' : left + ' more naps') + ' to come</span></div></div>' +
       '<p class="b-cap zn-l">Every nap left</p><div class="b-chips tight">' + chips + '</div>' +
       '<ul class="b-rows">' + rows.join('') + '</ul>' +
-      '<p class="b-cap">Use − and + to change one nap by 15 minutes. Estimates use ' + bEsc(say('{her}')) + ' average awake time of ' + pdur(p.gap) + '. What you pick stays on this device, for today.</p>';
+      '<div class="b-stack"><button class="b-btn' + (x.picked || x.anyMine ? '' : ' g') + '" data-b="zn-len" data-v="0">Reset to ' + bEsc(say('{her}')) + ' averages</button></div>' +
+      '<p class="b-cap">Use − and + to change one nap by 15 minutes. Reset clears your changes and keeps the naps she’s had. Estimates use ' + bEsc(say('{her}')) + ' average awake time of ' + pdur(p.gap) + '. What you pick stays on this device, for today.</p>';
   }
   // The buttons on "Today's naps": zn-len sets every nap left (0 is back to her average, and clears single naps);
   // zn-nap is one nap (by its number) 15 minutes shorter or longer.
